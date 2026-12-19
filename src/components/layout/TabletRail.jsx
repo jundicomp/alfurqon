@@ -1,3 +1,5 @@
+import BadgeBaru from '../common/BadgeBaru';
+import { isBaru } from '../../config/fiturBaru';
 import { useEffect, useState } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
@@ -10,7 +12,7 @@ function NodeLinks({ node, canAccess }) {
       .filter((it) => canAccess(it.pageId))
       .map((it) => (
         <NavLink key={it.to} to={it.to} className={({ isActive }) => 'rail-link' + (isActive ? ' active' : '')}>
-          {it.label}
+          {it.label}<BadgeBaru id={'menu.' + it.pageId} />
         </NavLink>
       ));
   }
@@ -23,7 +25,7 @@ function NodeLinks({ node, canAccess }) {
           <div className="rail-subgroup-label">{sg.groupLabel || sg.label}</div>
           {items.map((it) => (
             <NavLink key={it.to} to={it.to} className={({ isActive }) => 'rail-link' + (isActive ? ' active' : '')}>
-              {it.label}
+              {it.label}<BadgeBaru id={'menu.' + it.pageId} />
             </NavLink>
           ))}
         </div>
@@ -53,7 +55,7 @@ function FullMenu({ nodes, canAccess }) {
 function RailIcon({ node, active, onClick }) {
   return (
     <button type="button" className={'rail-icon-btn' + (active ? ' active' : '')} onClick={onClick} title={node.label} data-tour={`nav-${node.id}`}>
-      <span className="rail-icon-emoji">{node.icon}</span>
+      <span className="rail-icon-emoji">{node.icon}{isBaru(`grup.${node.id}`) && <span className="badge-baru-dot" title="Ada fitur baru" />}</span>
       <span className="rail-icon-label">{node.label}</span>
     </button>
   );

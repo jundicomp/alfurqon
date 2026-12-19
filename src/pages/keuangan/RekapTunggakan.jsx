@@ -1,50 +1,28 @@
 import { useMemo, useState } from 'react';
 import Page from '../../components/layout/Page';
 import DataTable from '../../components/common/DataTable';
-import { useAppData } from '../../context/AppContext';
-import { statusTagihan } from '../../db/tagihanHelpers';
-import { nominalEfektifTagihan } from '../../db/beasiswaFields';
-import { formatRupiah, parseTanggalFleksibel, formatTanggalTampil } from '../../db/helpers';
+import { formatRupiah, formatTanggalTampil } from '../../db/helpers';
 import { isConfigured } from '../../services/googleSheets';
 import { exportToExcel } from '../../utils/exportTable';
 import PemutihanModal from './PemutihanModal';
+import WajibLunasTab from './WajibLunasTab';
+import LaporanWaliKelasTab from './LaporanWaliKelasTab';
 import InfoCard from '../../components/common/InfoCard';
 import { IconUsers, IconFileText, IconAlertCircle } from '../../components/common/icons';
-
-function hariTerlambat(jatuhTempo) {
-  const d = parseTanggalFleksibel(jatuhTempo);
-  if (!d) return 0;
-  const now = new Date();
-  const diff = Math.floor((now - d) / (1000 * 60 * 60 * 24));
-  return diff > 0 ? diff : 0;
-}
+import useTunggakan from '../../hooks/useTunggakan';
+import useTabAccess from '../../hooks/useTabAccess';
+import BadgeBaru from '../../components/common/BadgeBaru';
 
 const STATUS_FILTER_OPTIONS = ['Semua Siswa', 'Aktif', 'Lulus', 'Pindah', 'Berhenti'];
 
+// Sejak v1.32.0 halaman ini punya 3 tab: Daftar Tunggakan (isi lama, tidak berubah),
+// Wajib Lunas (daftar cetak sebelum ujian/rapor), dan Wali Kelas (laporan per rombel).
+// Perhitungan tunggakan ada di hooks/useTunggakan.js supaya ketiganya selalu sama.
 export default function RekapTunggakan() {
-  const { allTagihan, tagihanTerbayar, siswa, tagihanSppLoaded, tagihanLainLoaded, beasiswaSiswa, beasiswaKategori } = useAppData();
+  const { tab, setTab, bolehTab } = useTabAccess('tunggakan', ['daftar', 'wajib', 'wali']);
+  const { tunggakanSemua, dataSiap } = useTunggakan();
   const [putihkanTarget, setPutihkanTarget] = useState(null);
   const [filterStatusSiswa, setFilterStatusSiswa] = useState('Semua Siswa');
-
-  const siswaStatusByNisn = useMemo(() => {
-    const map = {};
-    siswa.forEach(s => { map[s.nisn] = s.status || 'Aktif'; });
-    return map;
-  }, [siswa]);
-
-  const tunggakanSemua = useMemo(() => {
-    const cutoffMs = Date.now();
-    return allTagihan
-      .map(t => {
-        const terbayar = tagihanTerbayar(t.refType, t.no, t.nisn);
-        const { nominalEfektif, potongan } = nominalEfektifTagihan(t, beasiswaSiswa, beasiswaKategori, cutoffMs, terbayar);
-        const sisa = nominalEfektif - terbayar;
-        const terlambat = hariTerlambat(t.jatuhTempo);
-        const statusSiswa = siswaStatusByNisn[t.nisn] || 'Aktif';
-        return { ...t, nominalAsli: t.nominal, nominal: nominalEfektif, potonganBeasiswa: potongan, terbayar, sisa, terlambat, statusSiswa, status: statusTagihan(nominalEfektif, terbayar) };
-      })
-      .filter(t => t.sisa > 0 && t.terlambat > 0); // genuinely menunggak: sisa ada DAN sudah lewat jatuh tempo
-  }, [allTagihan, tagihanTerbayar, siswaStatusByNisn, beasiswaSiswa, beasiswaKategori]);
 
   const tunggakan = useMemo(
     () => filterStatusSiswa === 'Semua Siswa' ? tunggakanSemua : tunggakanSemua.filter(t => t.statusSiswa === filterStatusSiswa),
@@ -56,8 +34,6 @@ export default function RekapTunggakan() {
     const totalNominal = tunggakan.reduce((s, t) => s + t.sisa, 0);
     return { jumlahSiswa: siswaSet.size, jumlahTagihan: tunggakan.length, totalNominal };
   }, [tunggakan]);
-
-  const dataSiap = tagihanSppLoaded || tagihanLainLoaded;
 
   const columns = [
     { key: 'namaSiswa', label: 'Nama Siswa', accessor: r => r.namaSiswa, sortable: true },
@@ -103,31 +79,44 @@ export default function RekapTunggakan() {
       )}
 
       <div className="card">
-        <div className="card-head">
-          <div><h3>📋 Daftar Tunggakan</h3><p>Tagihan yang sudah lewat jatuh tempo dan belum lunas.</p></div>
-          <div style={{ display: 'flex', gap: 8 }}>
-            <select value={filterStatusSiswa} onChange={e => setFilterStatusSiswa(e.target.value)} style={{ padding: '8px 12px', border: '1px solid var(--border)', borderRadius: 7, fontSize: 13 }}>
-              {STATUS_FILTER_OPTIONS.map(s => <option key={s} value={s}>{s}</option>)}
-            </select>
-            <button className="btn btn-sm" onClick={exportExcelTunggakan} disabled={tunggakan.length === 0}>📊 Excel</button>
-          </div>
+        <div className="seg-tabs">
+          {bolehTab('daftar') && <button className={`seg-tab ${tab === 'daftar' ? 'active' : ''}`} onClick={() => setTab('daftar')}>📋 DAFTAR TUNGGAKAN</button>}
+          {bolehTab('wajib') && <button className={`seg-tab ${tab === 'wajib' ? 'active' : ''}`} onClick={() => setTab('wajib')}>📝 WAJIB LUNAS<BadgeBaru id="tab.tunggakan.wajib" /></button>}
+          {bolehTab('wali') && <button className={`seg-tab ${tab === 'wali' ? 'active' : ''}`} onClick={() => setTab('wali')}>👩‍🏫 WALI KELAS<BadgeBaru id="tab.tunggakan.wali" /></button>}
         </div>
-        <div className="card-body">
-          {!dataSiap && <p style={{ fontSize: 13, color: 'var(--muted)' }}>Memuat data...</p>}
-          {dataSiap && tunggakanSemua.length === 0 && (
-            <p style={{ fontSize: 13, color: 'var(--muted)' }}>Tidak ada tunggakan saat ini. 🎉</p>
+        <div className="card-body" style={{ background: 'transparent', padding: 20 }}>
+          {tab === 'daftar' && bolehTab('daftar') && (
+            <div className="card">
+              <div className="card-head">
+                <div><h3>📋 Daftar Tunggakan</h3><p>Tagihan yang sudah lewat jatuh tempo dan belum lunas.</p></div>
+                <div style={{ display: 'flex', gap: 8 }}>
+                  <select value={filterStatusSiswa} onChange={e => setFilterStatusSiswa(e.target.value)} style={{ padding: '8px 12px', border: '1px solid var(--border)', borderRadius: 7, fontSize: 13 }}>
+                    {STATUS_FILTER_OPTIONS.map(s => <option key={s} value={s}>{s}</option>)}
+                  </select>
+                  <button className="btn btn-sm" onClick={exportExcelTunggakan} disabled={tunggakan.length === 0}>📊 Excel</button>
+                </div>
+              </div>
+              <div className="card-body">
+                {!dataSiap && <p style={{ fontSize: 13, color: 'var(--muted)' }}>Memuat data...</p>}
+                {dataSiap && tunggakanSemua.length === 0 && (
+                  <p style={{ fontSize: 13, color: 'var(--muted)' }}>Tidak ada tunggakan saat ini. 🎉</p>
+                )}
+                {dataSiap && tunggakanSemua.length > 0 && (
+                  <DataTable
+                    columns={columns}
+                    data={tunggakan}
+                    searchFn={(r, t) => (r.namaSiswa || '').toLowerCase().includes(t) || (r.nisn || '').includes(t) || (r.label || '').toLowerCase().includes(t)}
+                    emptyMessage="Tidak ada tunggakan yang cocok dengan filter/pencarian ini."
+                    rowKey={r => r.id}
+                    defaultSortKey="terlambat"
+                    defaultSortDir="desc"
+                  />
+                )}
+              </div>
+            </div>
           )}
-          {dataSiap && tunggakanSemua.length > 0 && (
-            <DataTable
-              columns={columns}
-              data={tunggakan}
-              searchFn={(r, t) => (r.namaSiswa || '').toLowerCase().includes(t) || (r.nisn || '').includes(t) || (r.label || '').toLowerCase().includes(t)}
-              emptyMessage="Tidak ada tunggakan yang cocok dengan filter/pencarian ini."
-              rowKey={r => r.id}
-              defaultSortKey="terlambat"
-              defaultSortDir="desc"
-            />
-          )}
+          {tab === 'wajib' && bolehTab('wajib') && <WajibLunasTab />}
+          {tab === 'wali' && bolehTab('wali') && <LaporanWaliKelasTab />}
         </div>
       </div>
 

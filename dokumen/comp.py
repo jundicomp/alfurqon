@@ -10,6 +10,9 @@ OV={
  'Unduh laporan':('a','Ekspor Excel dan cetak/simpan PDF dari browser.'),
  'Kwitansi otomatis':('a','Kwitansi bisa dicetak atau disimpan sebagai gambar.'),
  'Pengaturan hak akses':('a','Menu per jabatan diatur di Manajemen Hak Akses.'),
+ 'Kartu SPP siswa':('a','Kartu 12 bulan dengan tanggal bayar; bisa dicetak atau dikirim sebagai gambar.'),
+ 'Daftar siswa wajib lunas':('a','Rekap Tunggakan > Wajib Lunas: per rombel, siap cetak dengan kolom paraf.'),
+ 'Laporan wali kelas':('a','Rekap Tunggakan > Wali Kelas: ringkasan per rombel dan rincian siswa.'),
 }
 groups=[]
 for no,jud,desc,ico,rows in S: groups.append((no,jud,ico,[(f'{no}.{i+1}',)+r for i,r in enumerate(rows)]))

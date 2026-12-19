@@ -1,7 +1,10 @@
-import { useMemo, useRef, useState } from 'react';
+import { useId, useMemo, useRef, useState } from 'react';
+import { printElementById } from '../../utils/exportTable';
+import BadgeBaru from '../../components/common/BadgeBaru';
 import { useAppData } from '../../context/AppContext';
 import { statusTagihan } from '../../db/tagihanHelpers';
-import { initials, avatarColor } from '../../db/helpers';
+import { initials, avatarColor, formatTanggalTampil } from '../../db/helpers';
+import { METODE_PEMUTIHAN } from '../../db/pembayaranFields';
 import SuggestionDropdown from '../../components/common/SuggestionDropdown';
 import { shareCardAsImage } from '../../utils/shareCardImage';
 import { bulanTahunAjaran } from '../../db/laporanHelpers';
@@ -59,6 +62,7 @@ function BarisRingkasan({ label, jumlahKolom, labelKolomKe, nilaiKolomKe, isTota
 // kolom. Tombol share pojok kanan atas.
 function KartuTagihan({ namaSekolah, namaSiswa, kelasLabel, rombelLabel, tahunAjaran, judulKartu, headerKolom, rows, renderBaris, totalTagihan, totalBayar, filenamePrefix, labelKolomKe, nilaiKolomKe }) {
   const cardRef = useRef(null);
+  const printId = 'print-kartu-' + useId().replace(/:/g, '');
   const sisa = totalTagihan - totalBayar;
   const status = statusTagihan(totalTagihan, totalBayar);
   const jumlahKolom = headerKolom.length;
@@ -67,10 +71,17 @@ function KartuTagihan({ namaSekolah, namaSiswa, kelasLabel, rombelLabel, tahunAj
     <div style={{ position: 'relative', border: '1px solid var(--border)', borderRadius: 10, overflow: 'hidden', background: '#fff' }}>
       <button
         className="no-print spp-share-btn"
+        style={{ right: 52 }}
+        title="Cetak / simpan PDF"
+        onClick={() => printElementById(printId)}
+      >🖨️</button>
+      <BadgeBaru id="kartu-spp.cetak" style={{ position: 'absolute', top: 21, right: 92, zIndex: 2 }} />
+      <button
+        className="no-print spp-share-btn"
         title="Share sebagai gambar (WhatsApp, dll)"
         onClick={() => shareCardAsImage(cardRef, `${filenamePrefix} - ${namaSiswa} - ${tahunAjaran}`)}
       >📤</button>
-      <div ref={cardRef} style={{ padding: 20, background: '#fff' }}>
+      <div id={printId} ref={cardRef} style={{ padding: 20, background: '#fff' }}>
         <div style={{ textAlign: 'center', marginBottom: 14 }}>
           <div style={{ fontWeight: 800, fontSize: 14 }}>{namaSekolah}</div>
           <div style={{ fontWeight: 700, fontSize: 13, marginTop: 2 }}>{judulKartu}</div>
@@ -157,7 +168,10 @@ function TahunSection({ namaSekolah, namaSiswa, kelasLabel, rombelLabel, tahunAj
                       ) : formatRupiah(t.nominal)
                     ) : <span style={{ fontStyle: 'italic', color: 'var(--muted)' }}>-</span>}
                   </td>
-                  <td>{t.sudahTerbit ? <StatusBadge status={t.status} /> : <span style={{ fontStyle: 'italic', color: 'var(--muted)' }}>(belum terbit)</span>}</td>
+                  <td>
+                    {t.sudahTerbit ? <StatusBadge status={t.status} /> : <span style={{ fontStyle: 'italic', color: 'var(--muted)' }}>(belum terbit)</span>}
+                    {t.tanggalBayar && <span style={{ display: 'block', fontSize: 10.5, color: 'var(--muted)', marginTop: 2 }}>{formatTanggalTampil(t.tanggalBayar)}</span>}
+                  </td>
                   <td style={{ fontSize: 11.5, color: 'var(--purple-dark)' }}>
                     {t.potonganBeasiswa
                       ? `Beasiswa`
@@ -185,7 +199,10 @@ function TahunSection({ namaSekolah, namaSiswa, kelasLabel, rombelLabel, tahunAj
                       </>
                     ) : formatRupiah(t.nominal)}
                   </td>
-                  <td><StatusBadge status={t.status} /></td>
+                  <td>
+                    <StatusBadge status={t.status} />
+                    {t.tanggalBayar && <span style={{ display: 'block', fontSize: 10.5, color: 'var(--muted)', marginTop: 2 }}>{formatTanggalTampil(t.tanggalBayar)}</span>}
+                  </td>
                   <td style={{ fontSize: 11.5, color: 'var(--purple-dark)' }}>
                     {t.potonganBeasiswa
                       ? `Beasiswa`
@@ -209,7 +226,7 @@ function TahunSection({ namaSekolah, namaSiswa, kelasLabel, rombelLabel, tahunAj
 // riwayat -> langsung bayar) tidak perlu pindah-pindah menu. Isi/logikanya TIDAK
 // berubah sama sekali, cuma <Page> pembungkusnya dilepas krn sekarang jadi tab.
 export default function DataSiswaTab() {
-  const { siswa, siswaLoading, siswaError, siswaLoaded, allTagihan, tagihanTerbayar, tagihanSppLoaded, tagihanLainLoaded, profilSekolah, kelas, beasiswaSiswa, beasiswaKategori, riwayatAkademik } = useAppData();
+  const { pembayaran, siswa, siswaLoading, siswaError, siswaLoaded, allTagihan, tagihanTerbayar, tagihanSppLoaded, tagihanLainLoaded, profilSekolah, kelas, beasiswaSiswa, beasiswaKategori, riwayatAkademik } = useAppData();
   const [term, setTerm] = useState('');
   const inputRef = useRef(null);
   const [selectedId, setSelectedId] = useState(null);
@@ -265,9 +282,13 @@ export default function DataSiswaTab() {
       .map(t => {
         const terbayar = tagihanTerbayar(t.refType, t.no, t.nisn);
         const { nominalEfektif, potongan } = nominalEfektifTagihan(t, beasiswaSiswa, beasiswaKategori, cutoffMs, terbayar);
-        return { ...t, nominalAsli: t.nominal, nominal: nominalEfektif, potonganBeasiswa: potongan, terbayar, status: statusTagihan(nominalEfektif, terbayar) };
+        // Tanggal pembayaran TERAKHIR utk tagihan ini (ditampilkan kecil di bawah status
+        // Kartu SPP, supaya orang tua tahu kapan tiap bulan dibayar).
+        const bayarIni = pembayaran.filter(p => p.metode !== METODE_PEMUTIHAN && p.refType === t.refType && String(p.refNo) === String(t.no) && (!p.nisn || p.nisn === t.nisn));
+        const tanggalBayar = bayarIni.length ? bayarIni[bayarIni.length - 1].tanggalBayar : '';
+        return { ...t, nominalAsli: t.nominal, nominal: nominalEfektif, potonganBeasiswa: potongan, terbayar, tanggalBayar, status: statusTagihan(nominalEfektif, terbayar) };
       });
-  }, [selected, allTagihan, tagihanTerbayar, beasiswaSiswa, beasiswaKategori]);
+  }, [selected, allTagihan, tagihanTerbayar, beasiswaSiswa, beasiswaKategori, pembayaran]);
 
   const perTahunAjaran = useMemo(() => {
     const map = {};

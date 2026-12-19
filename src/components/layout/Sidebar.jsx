@@ -6,6 +6,7 @@ import pkg from '../../../package.json';
 import { LogoBawaan, namaSekolahAtauDefault } from '../brand/SchoolBrand';
 import { UNITS, isUnitSekolah } from '../../config/units';
 import { isModeYayasan } from '../../services/unitAktif';
+import BadgeBaru from '../common/BadgeBaru';
 
 const Arrow = () => (
   <svg className="nav-group-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><path d="M9 6l6 6-6 6" /></svg>
@@ -92,16 +93,16 @@ export default function Sidebar() {
         {akunYayasan && <Item to="/pilih-unit/semua" canAccess>← Kembali ke Yayasan</Item>}
         <Item to="/dashboard" tour="nav-dashboard" canAccess={canAccess('dashboard')}>Dashboard</Item>
 
-        <NavGroup id="spp" label="🎓 SPP" open={openGroups.spp} onToggle={toggle}>
+        <NavGroup id="spp" label={<>🎓 SPP<BadgeBaru id="grup.spp" /></>} open={openGroups.spp} onToggle={toggle}>
           <Item to="/dashboard-spp" canAccess={canAccess('dashboard-spp')}>Dashboard SPP</Item>
-          <Item to="/pembayaran" canAccess={canAccess('pembayaran')}>Pembayaran</Item>
+          <Item to="/pembayaran" canAccess={canAccess('pembayaran')}>Pembayaran<BadgeBaru id="menu.pembayaran" /></Item>
         </NavGroup>
 
-        <NavGroup id="keuangan" label="💰 KEUANGAN" open={openGroups.keuangan} onToggle={toggle}>
+        <NavGroup id="keuangan" label={<>💰 KEUANGAN<BadgeBaru id="grup.keuangan" /></>} open={openGroups.keuangan} onToggle={toggle}>
           <Item to="/tagihan" canAccess={canAccess('tagihan')}>Tagihan &amp; Biaya</Item>
           <Item to="/bersihkan-duplikat" canAccess={canAccess('bersihkan-duplikat')}>Cek Data dan Sistem</Item>
           <Item to="/pemasukan-pengeluaran" canAccess={canAccess('pemasukan-pengeluaran')}>Pemasukan &amp; Pengeluaran Lain</Item>
-          <Item to="/tunggakan" canAccess={canAccess('tunggakan')}>Rekap Tunggakan</Item>
+          <Item to="/tunggakan" canAccess={canAccess('tunggakan')}>Rekap Tunggakan<BadgeBaru id="menu.tunggakan" /></Item>
           <Item to="/beasiswa" canAccess={canAccess('beasiswa')}>Beasiswa</Item>
           <Item to="/laporan-keuangan" canAccess={canAccess('laporan-keuangan')}>Laporan Keuangan</Item>
         </NavGroup>

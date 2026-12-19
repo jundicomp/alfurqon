@@ -78,7 +78,7 @@ ada di `dokumen/gen.py`; kalau fitur aplikasi bertambah, perbarui status di sana
 ## Status & pekerjaan berikutnya
 
 Sudah jalan: multi-unit tahap 1+2 (unit switcher, akun per unit, Dashboard Yayasan, Profil
-Yayasan, data contoh). Dari 60 fitur rancangan Unit SD: 33 ada di demo, 4 sebagian, 23 baru
+Yayasan, data contoh) + v1.32.0 (Wajib Lunas, Laporan Wali Kelas, Kartu SPP dilengkapi). Dari 60 fitur rancangan Unit SD: 36 ada di demo, 4 sebagian, 20 baru
 (detail per fitur di `dokumen/hasil/Perbandingan Demo vs Fitur Terbaru - Unit SD.pdf`).
 
 Kandidat pekerjaan (tanya J dulu mana yang didahulukan):

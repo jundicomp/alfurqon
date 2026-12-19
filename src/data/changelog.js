@@ -4,6 +4,18 @@
 // rilis baru, tambahkan 1 entri baru di PALING ATAS array ini.
 export const CHANGELOG = [
   {
+    versi: '1.32.0',
+    tanggal: '2026-12-19',
+    poin: [
+      'BARU -- menu Rekap Tunggakan sekarang punya 3 tab: Daftar Tunggakan (seperti sebelumnya), Wajib Lunas, dan Wali Kelas',
+      'BARU -- tab "Wajib Lunas": daftar siswa aktif yang perlu melunasi tunggakan sebelum ujian, pembagian rapor, atau kegiatan lain. Pilih keperluannya, batas tanggal tunggakan, dan kelas; daftar langsung dikelompokkan per rombel lengkap dengan wali kelas, rincian bulan yang belum dibayar, kolom paraf, dan tanda tangan Kepala Sekolah & Bendahara. Bisa dicetak/simpan PDF atau diunduh ke Excel',
+      'BARU -- tab "Wali Kelas": ringkasan tiap rombel (wali kelas, jumlah siswa, berapa yang menunggak, total tunggakan) dan laporan per rombel berisi semua siswa beserta status bayarnya. Kalau yang login adalah wali kelas (namanya sama dengan wali kelas di Data Kelas), rombelnya langsung terbuka. Bisa dicetak atau diunduh ke Excel',
+      'Kartu SPP siswa (Pembayaran > Data Siswa) sekarang menampilkan tanggal pembayaran di bawah status tiap bulan, dan ada tombol 🖨️ untuk mencetak/menyimpan kartu sebagai PDF selain tombol 📤 kirim sebagai gambar',
+      'Hak akses ketiga tab Rekap Tunggakan bisa diatur per jabatan di Manajemen Hak Akses -- misalnya akun wali kelas hanya boleh membuka tab Wali Kelas',
+      'Menu, tab, dan tombol yang baru ditambahkan di versi ini diberi tanda merah "BARU" (di tablet/HP berupa titik merah pada ikon menu), supaya mudah dibedakan dari fitur lama. Tanda ini tidak ikut tercetak',
+    ],
+  },
+  {
     versi: '1.31.32',
     tanggal: '2026-09-30',
     poin: [

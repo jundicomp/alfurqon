@@ -446,3 +446,10 @@ tr:hover td{background:var(--row-hover);}
 .yys-bar i{display:block;height:100%}
 .login-demo{margin-top:16px;padding:10px 12px;border-radius:10px;background:#F4FAF5;border:1px dashed #c5dccb;font-size:12px;color:#3b4a40;text-align:left;line-height:1.7}
 .login-demo code{background:#fff;border:1px solid #DCE5DE;border-radius:4px;padding:0 5px;font-size:11.5px}
+
+/* Penanda "BARU" (lihat src/config/fiturBaru.js) */
+.badge-baru{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:999px;background:#E53935;color:#fff;font-size:9.5px;font-weight:800;letter-spacing:.04em;line-height:1.5;vertical-align:middle;white-space:nowrap;box-shadow:0 0 0 2px rgba(229,57,53,.18);animation:badge-baru-denyut 2.4s ease-in-out infinite;}
+@keyframes badge-baru-denyut{0%,100%{box-shadow:0 0 0 2px rgba(229,57,53,.18);}50%{box-shadow:0 0 0 5px rgba(229,57,53,0);}}
+@media print{.badge-baru{display:none !important;}}
+.badge-baru-dot{position:absolute;top:-2px;right:-6px;width:8px;height:8px;border-radius:50%;background:#E53935;box-shadow:0 0 0 2px #fff;}
+.rail-icon-emoji,.mobile-navbtn-icon{position:relative;}

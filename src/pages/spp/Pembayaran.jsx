@@ -12,6 +12,7 @@ import { formatRupiah, parseTanggalFleksibel, todayWIB } from '../../db/helpers'
 import InfoCard from '../../components/common/InfoCard';
 import { IconReceipt, IconMoney, IconCalendarClock, IconFileText, IconAlertCircle } from '../../components/common/icons';
 import useTabAccess from '../../hooks/useTabAccess';
+import BadgeBaru from '../../components/common/BadgeBaru';
 
 // Sejak v1.31.14: 3 tab digabung jadi 1 halaman (SPP / Pembayaran) --
 // "SPP Peserta Didik" (pencarian & riwayat siswa) yg dulu berdiri sendiri, digabung
@@ -61,7 +62,7 @@ export default function Pembayaran() {
 
       <div className="card">
         <div className="seg-tabs">
-          {bolehTab('siswa') && <button className={`seg-tab ${tab === 'siswa' ? 'active' : ''}`} onClick={() => setTab('siswa')}>👤 DATA SISWA</button>}
+          {bolehTab('siswa') && <button className={`seg-tab ${tab === 'siswa' ? 'active' : ''}`} onClick={() => setTab('siswa')}>👤 DATA SISWA<BadgeBaru id="tab.pembayaran.siswa" /></button>}
           {bolehTab('pembayaran') && <button className={`seg-tab ${tab === 'pembayaran' ? 'active' : ''}`} onClick={() => setTab('pembayaran')}>💳 PEMBAYARAN</button>}
           {bolehTab('invoice') && <button className={`seg-tab ${tab === 'invoice' ? 'active' : ''}`} onClick={() => setTab('invoice')}>📄 INVOICE</button>}
         </div>

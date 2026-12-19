@@ -8,15 +8,15 @@ S=[
  ('Kenaikan kelas sekaligus','Seluruh siswa dinaikkan kelasnya dalam satu langkah; riwayat kelas tetap tersimpan.',T),
  ('Pemeriksaan data ganda','Tanda otomatis jika ada siswa terdaftar dua kali atau NISN yang sama.',T),
  ('Kelulusan ke SMP yayasan','Siswa kelas 6 yang lulus langsung pindah ke SMP yayasan tanpa daftar ulang.',P),
- ('Kartu SPP siswa','Kartu digital berisi catatan pembayaran setahun, bisa dikirim ke orang tua.',P),
- ('Daftar siswa wajib lunas','Daftar siswa yang perlu melunasi tunggakan sebelum ujian atau pembagian rapor.',P)]),
+ ('Kartu SPP siswa','Kartu digital berisi catatan pembayaran setahun, bisa dikirim ke orang tua.',T),
+ ('Daftar siswa wajib lunas','Daftar siswa yang perlu melunasi tunggakan sebelum ujian atau pembagian rapor.',T)]),
 ('2','Data Guru','Mengelola data guru, staf, dan pengguna aplikasi.','👩‍🏫',[
  ('Data guru & staf','Nama, NIP/NUPTK, jabatan, mata pelajaran, dan status kepegawaian.',T),
  ('Wali kelas','Setiap rombongan belajar memiliki wali kelas yang tercatat.',T),
  ('Akun pengguna','Kepala sekolah, bendahara, staf TU, dan kasir memiliki akun masing-masing.',T),
  ('Pengaturan hak akses','Sekolah menentukan menu yang boleh dibuka tiap jabatan, mis. kasir hanya mencatat pembayaran.',T),
  ('Catatan aktivitas','Setiap perubahan data tercatat: siapa yang mengubah dan kapan.',T),
- ('Laporan wali kelas','Wali kelas dapat melihat siswa di kelasnya yang belum membayar.',P)]),
+ ('Laporan wali kelas','Wali kelas dapat melihat siswa di kelasnya yang belum membayar.',T)]),
 ('3','Data Orang Tua','Menghubungkan sekolah dengan orang tua atau wali siswa.','👨‍👩‍👧',[
  ('Data orang tua','Nama ayah dan ibu beserta pekerjaannya.',T),
  ('Satu keluarga, banyak anak','Satu data orang tua terhubung ke beberapa anak, termasuk di TK, SMP, atau SMA yayasan.',P),

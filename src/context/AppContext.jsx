@@ -86,6 +86,11 @@ const HAK_AKSES_TABS = {
     { id: 'labarugi', label: 'Laba Rugi' },
     { id: 'neraca', label: 'Neraca' },
   ],
+  tunggakan: [
+    { id: 'daftar', label: 'Daftar Tunggakan' },
+    { id: 'wajib', label: 'Wajib Lunas' },
+    { id: 'wali', label: 'Laporan Wali Kelas' },
+  ],
   beasiswa: [
     { id: 'kategori', label: 'Kategori Beasiswa' },
     { id: 'siswa', label: 'Siswa Penerima' },

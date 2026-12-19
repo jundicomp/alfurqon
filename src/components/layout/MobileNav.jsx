@@ -1,3 +1,5 @@
+import BadgeBaru from '../common/BadgeBaru';
+import { isBaru } from '../../config/fiturBaru';
 import { useEffect, useState } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
@@ -10,7 +12,7 @@ function SheetItems({ node, canAccess }) {
       .filter((it) => canAccess(it.pageId))
       .map((it) => (
         <NavLink key={it.to} to={it.to} className={({ isActive }) => 'mobile-sheet-link' + (isActive ? ' active' : '')}>
-          {it.label}
+          {it.label}<BadgeBaru id={'menu.' + it.pageId} />
         </NavLink>
       ));
   }
@@ -23,7 +25,7 @@ function SheetItems({ node, canAccess }) {
           <div className="mobile-sheet-sublabel">{sg.groupLabel || sg.label}</div>
           {items.map((it) => (
             <NavLink key={it.to} to={it.to} className={({ isActive }) => 'mobile-sheet-link' + (isActive ? ' active' : '')}>
-              {it.label}
+              {it.label}<BadgeBaru id={'menu.' + it.pageId} />
             </NavLink>
           ))}
         </div>
@@ -76,7 +78,7 @@ export default function MobileNav() {
               }
             }}
           >
-            <span className="mobile-navbtn-icon">{node.icon}</span>
+            <span className="mobile-navbtn-icon">{node.icon}{isBaru(`grup.${node.id}`) && <span className="badge-baru-dot" title="Ada fitur baru" />}</span>
             <span className="mobile-navbtn-label">{node.mobileLabel || node.label}</span>
           </button>
         ))}
