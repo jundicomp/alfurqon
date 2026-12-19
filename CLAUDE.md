@@ -78,18 +78,53 @@ ada di `dokumen/gen.py`; kalau fitur aplikasi bertambah, perbarui status di sana
 ## Status & pekerjaan berikutnya
 
 Sudah jalan: multi-unit tahap 1+2 (unit switcher, akun per unit, Dashboard Yayasan, Profil
-Yayasan, data contoh) + v1.32.0 (Wajib Lunas, Laporan Wali Kelas, Kartu SPP dilengkapi). Dari 60 fitur rancangan Unit SD: 36 ada di demo, 4 sebagian, 20 baru
-(detail per fitur di `dokumen/hasil/Perbandingan Demo vs Fitur Terbaru - Unit SD.pdf`).
+Yayasan, data contoh), v1.32.0 (Rekap Tunggakan: tab Wajib Lunas & Wali Kelas, Kartu SPP
+dengan tanggal bayar + cetak, penanda BARU) dan v1.32.1 (ikon menu + sidebar bisa diciutkan).
+Dari 60 fitur rancangan Unit SD: **36 ada, 4 sebagian, 20 baru** (data di `dokumen/gen.py`;
+PDF di `dokumen/hasil/` belum dibuat ulang karena Python belum terpasang).
 
-Kandidat pekerjaan (tanya J dulu mana yang didahulukan):
-- **Sisi orang tua**: satu keluarga banyak anak lintas unit, tagihan keluarga, pengingat
-  WhatsApp, halaman cek tagihan orang tua (NISN + tanggal lahir).
-- **Master Siswa Yayasan (tahap 3)**: ID siswa yayasan, kelulusan kelas 6 → SMP yayasan
-  otomatis, diskon saudara, beasiswa ikut naik jenjang.
-- **Beasiswa lanjutan**: potongan persen, masa berlaku/tanggal berakhir, riwayat per tahun,
-  batas penerima, sumber dana, pengajuan & persetujuan, laporan donatur.
-- **Keuangan**: tabungan siswa, konfirmasi transfer, biaya kegiatan per kelas, layanan
-  pilihan (catering/antar-jemput), anggaran vs realisasi.
-- **Performa Dashboard Yayasan** saat data besar (4 unit × 2 Sheets): ringkasan dihitung di
-  Apps Script, cache, fetch paralel, arsip tahun lama.
-- Dokumen versi TK / SMP / SMA (pola sama dengan Unit SD).
+### Cara kerja yang disepakati J (Des 2026)
+
+- Kerjakan **per kelompok**, satu kelompok = satu rilis (naik versi minor: 1.33.0, 1.34.0, ...).
+  Isi satu kelompok dikerjakan sekaligus sampai tuntas, build, cek browser, lalu tunggu J
+  untuk commit & push.
+- **Satu sesi Claude Code per kelompok** (hemat kuota; paket Pro). Mulai sesi dengan membaca
+  bagian ini.
+- Setiap rilis: ganti isi `src/config/fiturBaru.js` (VERSI_FITUR_BARU + daftar id) supaya
+  penanda BARU hanya menunjuk fitur rilis itu. Perbarui status di `dokumen/gen.py` (P → T)
+  dan `OV` di `dokumen/comp.py`, serta angka di atas.
+- Kalau kolom sheet / file `.gs` berubah: tambah kolom di AKHIR (kompatibel mundur, pola yang
+  sudah dipakai di Code.gs), dan ingatkan J deploy ulang Apps Script (New version).
+- Deploy GitHub Pages: Source sudah **GitHub Actions**, bukan "Deploy from a branch" (dulu
+  itu menimpa hasil build dengan file mentah sehingga web kosong).
+- Server lokal untuk cek browser: `.claude/launch.json` (nama `spp-dev`, port 5173).
+
+### Urutan pekerjaan
+
+1. **Beasiswa lanjutan** (berikutnya, v1.33.0). Halaman `src/pages/keuangan/BeasiswaPage.jsx`
+   (+ `BeasiswaKategoriTab`, `BeasiswaSiswaTab`, `src/db/beasiswaFields.js`). Sheet
+   `Beasiswa Kategori` & `Beasiswa Siswa` di `Code-Keuangan.gs`.
+   - Disempurnakan: potongan **persen atau rupiah** (sekarang hanya rupiah, lihat
+     `nominalEfektifTagihan`), **tanggal berakhir** (sekarang hanya Tanggal Mulai),
+     **riwayat beasiswa per tahun ajaran**.
+   - Baru: batas jumlah penerima, sumber dana (yayasan/donatur/BAZNAS/pemerintah), proses
+     persetujuan (TU → kepala sekolah/yayasan), evaluasi berkala (mis. per semester),
+     pengingat masa berlaku, rekap nilai beasiswa per kategori & bulan, laporan donatur
+     (penerima, nilai tersalur, sisa dana), bantuan dari luar (PIP) dicatat sebagai
+     pembayaran atas nama siswa.
+   - Hati-hati: potongan beasiswa dipakai di tagihan, tunggakan (`src/hooks/useTunggakan.js`),
+     Kartu SPP, dan laporan keuangan; semuanya harus tetap konsisten.
+2. **Sisi orang tua** (v1.34.0). Perlu kolom baru di Data Siswa: **No WA orang tua** dan
+   **ID keluarga** (belum ada sama sekali). Fitur: satu keluarga banyak anak (lintas unit),
+   tagihan keluarga, pengingat WhatsApp, halaman cek tagihan orang tua (NISN + tanggal lahir;
+   kolom tanggal lahir sudah ada), konfirmasi transfer (unggah bukti), pengajuan beasiswa
+   oleh orang tua.
+3. **Penghubung antar-unit / Master Siswa Yayasan** (v1.35.0, butuh ID keluarga dari no. 2).
+   ID siswa yayasan, kelulusan kelas 6 → SMP yayasan otomatis (proses lulus sudah ada di
+   Kenaikan Kelas), diskon saudara otomatis, beasiswa ikut naik jenjang.
+4. **Keuangan tambahan** (bisa dicicil, masing-masing berdiri sendiri): tabungan siswa,
+   biaya kegiatan per kelas, biaya layanan pilihan (catering/antar-jemput), anggaran &
+   realisasi.
+5. **Lain-lain** (sela kapan saja): performa Dashboard Yayasan saat data besar (ringkasan di
+   Apps Script, cache, fetch paralel, arsip tahun lama); dokumen versi TK / SMP / SMA;
+   buat ulang PDF di `dokumen/hasil/`.
