@@ -39,6 +39,16 @@ export const RILIS_BARU = [
       { id: 'tab.beasiswa.laporan', nama: 'Tab Laporan Beasiswa: rekap, donatur, bantuan luar', ke: '/beasiswa?tab=laporan' },
     ],
   },
+  {
+    versi: '1.34.0',
+    tanda: [
+      { id: 'login.orang-tua', nama: 'Halaman Cek Tagihan untuk orang tua (NISN + tanggal lahir)', ke: '/orang-tua', petunjuk: 'Tautannya ada di layar login; bisa dibagikan ke orang tua' },
+      { id: 'tab.pembayaran.konfirmasi', nama: 'Tab Konfirmasi Transfer dari orang tua', ke: '/pembayaran?tab=konfirmasi' },
+      { id: 'tab.tunggakan.wa', nama: 'Tab Pengingat WA', ke: '/tunggakan?tab=wa' },
+      { id: 'menu.keluarga', nama: 'Menu Data Keluarga (kakak-adik lintas unit, tagihan keluarga)', ke: '/keluarga', petunjuk: 'Ada di tampilan Yayasan' },
+      { id: 'form-siswa.ortu', nama: 'Kolom No. WhatsApp Orang Tua & ID Keluarga di Data Siswa', ke: '/siswa', petunjuk: 'Buka/edit salah satu siswa' },
+    ],
+  },
 ];
 
 export const VERSI_FITUR_BARU = RILIS_BARU[RILIS_BARU.length - 1].versi;

@@ -7,6 +7,7 @@ import { exportToExcel } from '../../utils/exportTable';
 import PemutihanModal from './PemutihanModal';
 import WajibLunasTab from './WajibLunasTab';
 import LaporanWaliKelasTab from './LaporanWaliKelasTab';
+import PengingatWaTab from './PengingatWaTab';
 import InfoCard from '../../components/common/InfoCard';
 import { IconUsers, IconFileText, IconAlertCircle } from '../../components/common/icons';
 import useTunggakan from '../../hooks/useTunggakan';
@@ -19,7 +20,7 @@ const STATUS_FILTER_OPTIONS = ['Semua Siswa', 'Aktif', 'Lulus', 'Pindah', 'Berhe
 // Wajib Lunas (daftar cetak sebelum ujian/rapor), dan Wali Kelas (laporan per rombel).
 // Perhitungan tunggakan ada di hooks/useTunggakan.js supaya ketiganya selalu sama.
 export default function RekapTunggakan() {
-  const { tab, setTab, bolehTab } = useTabAccess('tunggakan', ['daftar', 'wajib', 'wali']);
+  const { tab, setTab, bolehTab } = useTabAccess('tunggakan', ['daftar', 'wajib', 'wali', 'wa']);
   const { tunggakanSemua, dataSiap } = useTunggakan();
   const [putihkanTarget, setPutihkanTarget] = useState(null);
   const [filterStatusSiswa, setFilterStatusSiswa] = useState('Semua Siswa');
@@ -83,6 +84,7 @@ export default function RekapTunggakan() {
           {bolehTab('daftar') && <button className={`seg-tab ${tab === 'daftar' ? 'active' : ''}`} onClick={() => setTab('daftar')}>📋 DAFTAR TUNGGAKAN</button>}
           {bolehTab('wajib') && <button className={`seg-tab ${tab === 'wajib' ? 'active' : ''}`} onClick={() => setTab('wajib')}>📝 WAJIB LUNAS<BadgeBaru id="tab.tunggakan.wajib" /></button>}
           {bolehTab('wali') && <button className={`seg-tab ${tab === 'wali' ? 'active' : ''}`} onClick={() => setTab('wali')}>👩‍🏫 WALI KELAS<BadgeBaru id="tab.tunggakan.wali" /></button>}
+          {bolehTab('wa') && <button className={`seg-tab ${tab === 'wa' ? 'active' : ''}`} onClick={() => setTab('wa')}>📲 PENGINGAT WA<BadgeBaru id="tab.tunggakan.wa" /></button>}
         </div>
         <div className="card-body" style={{ background: 'transparent', padding: 20 }}>
           {tab === 'daftar' && bolehTab('daftar') && (
@@ -117,6 +119,7 @@ export default function RekapTunggakan() {
           )}
           {tab === 'wajib' && bolehTab('wajib') && <WajibLunasTab />}
           {tab === 'wali' && bolehTab('wali') && <LaporanWaliKelasTab />}
+          {tab === 'wa' && bolehTab('wa') && <PengingatWaTab />}
         </div>
       </div>
 

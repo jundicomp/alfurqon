@@ -4,6 +4,20 @@
 // rilis baru, tambahkan 1 entri baru di PALING ATAS array ini.
 export const CHANGELOG = [
   {
+    versi: '1.34.0',
+    tanggal: '2026-12-19',
+    poin: [
+      'BARU -- halaman Cek Tagihan untuk orang tua (tautan di layar login, bisa dibagikan): orang tua masuk dengan NISN dan tanggal lahir anak, lalu melihat semua tagihan yang belum lunas. Kakak/adik di TK, SD, SMP, atau SMA yayasan ikut tampil bila satu keluarga',
+      'BARU -- dari halaman itu orang tua bisa mengirim Konfirmasi Transfer beserta foto bukti, dan Mengajukan Beasiswa beserta dokumen pendukung (SKTM, rapor, sertifikat)',
+      'BARU -- tab "Konfirmasi Transfer" di menu Pembayaran: petugas memeriksa bukti, lalu Terima (pembayaran langsung tercatat ke tagihan yang dipilih orang tua) atau Tolak dengan alasan, dan bisa mengabari orang tua lewat WhatsApp',
+      'BARU -- tab "Pengingat WA" di Rekap Tunggakan: daftar orang tua yang anaknya menunggak dengan tombol Kirim WA berisi rincian tagihan dan tautan Cek Tagihan. Kakak-adik di sekolah yang sama digabung satu pesan, dan yang sudah dikirim hari ini ditandai',
+      'BARU -- menu Data Keluarga di tampilan Yayasan: kakak-adik lintas unit dalam satu keluarga, tunggakan gabungan, Kirim WA ke keluarga, cetak Tagihan Keluarga, dan pembuatan ID Keluarga otomatis dari nama ayah & ibu yang sama',
+      'BARU -- Data Siswa punya kolom No. WhatsApp Orang Tua dan ID Keluarga',
+      'Pengajuan beasiswa dari orang tua masuk ke Beasiswa > Siswa Penerima dengan status Diajukan dan tanda "dari orang tua", lengkap dengan alasan dan tautan dokumennya',
+      'Penting untuk admin: perbarui kode Apps Script Data Induk dan Keuangan (Deploy > Manage deployments > New version). Saat pertama kali orang tua mengunggah bukti, Apps Script Keuangan meminta izin menyimpan file ke Google Drive; setujui sekali',
+    ],
+  },
+  {
     versi: '1.33.0',
     tanggal: '2026-12-19',
     poin: [

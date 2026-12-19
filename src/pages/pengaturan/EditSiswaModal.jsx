@@ -1,3 +1,4 @@
+import BadgeBaru from '../../components/common/BadgeBaru';
 import { useState } from 'react';
 import Modal from '../../components/common/Modal';
 import PasswordConfirmModal from '../../components/common/PasswordConfirmModal';
@@ -90,7 +91,7 @@ export default function EditSiswaModal({ row, onClose, onSaved }) {
         <div className="form-grid">
           {SISWA_FIELDS.map(f => (
             <div key={f.key} className={`field ${f.type === 'textarea' ? 'span2' : ''}`}>
-              <label>{f.label}{f.required && <span style={{ color: 'var(--red)' }}> *</span>}</label>
+              <label>{f.label}{f.required && <span style={{ color: 'var(--red)' }}> *</span>}{f.key === 'No WA Orang Tua' && <BadgeBaru id="form-siswa.ortu" />}</label>
               {f.type === 'select' ? (
                 <select value={form[f.key]} onChange={e => setField(f.key, e.target.value)}>
                   <option value="">— pilih —</option>

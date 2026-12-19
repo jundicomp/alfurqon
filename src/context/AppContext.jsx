@@ -33,6 +33,7 @@ const HAK_AKSES_PAGES = [
   { id: 'dashboard', label: 'Dashboard', grup: 'Umum' },
   { id: 'profil-saya', label: 'Profil Saya', grup: 'Umum' },
   { id: 'changelog', label: 'Riwayat Pembaruan (Changelog)', grup: 'Umum' },
+  { id: 'keluarga', label: 'Data Keluarga (Yayasan)', grup: 'Umum' },
   { id: 'dashboard-spp', label: 'Dashboard SPP', grup: 'SPP' },
   { id: 'pembayaran', label: 'Pembayaran', grup: 'SPP' },
   { id: 'tagihan', label: 'Tagihan & Biaya', grup: 'Keuangan' },
@@ -68,6 +69,7 @@ const HAK_AKSES_TABS = {
     { id: 'siswa', label: 'Data Siswa' },
     { id: 'pembayaran', label: 'Pembayaran' },
     { id: 'invoice', label: 'Invoice' },
+    { id: 'konfirmasi', label: 'Konfirmasi Transfer' },
   ],
   'bersihkan-duplikat': [
     { id: 'duplikat', label: 'Cek Data Duplikat' },
@@ -90,6 +92,7 @@ const HAK_AKSES_TABS = {
     { id: 'daftar', label: 'Daftar Tunggakan' },
     { id: 'wajib', label: 'Wajib Lunas' },
     { id: 'wali', label: 'Laporan Wali Kelas' },
+    { id: 'wa', label: 'Pengingat WA' },
   ],
   beasiswa: [
     { id: 'kategori', label: 'Kategori Beasiswa' },

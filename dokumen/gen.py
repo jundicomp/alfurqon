@@ -19,10 +19,10 @@ S=[
  ('Laporan wali kelas','Wali kelas dapat melihat siswa di kelasnya yang belum membayar.',T)]),
 ('3','Data Orang Tua','Menghubungkan sekolah dengan orang tua atau wali siswa.','👨‍👩‍👧',[
  ('Data orang tua','Nama ayah dan ibu beserta pekerjaannya.',T),
- ('Satu keluarga, banyak anak','Satu data orang tua terhubung ke beberapa anak, termasuk di TK, SMP, atau SMA yayasan.',P),
- ('Tagihan keluarga','Tagihan semua anak dijumlahkan sehingga orang tua cukup membayar sekali.',P),
- ('Pengingat lewat WhatsApp','Pesan otomatis menjelang jatuh tempo, lengkap dengan rincian tagihan.',P),
- ('Halaman khusus orang tua','Orang tua mengecek tagihan dan riwayat bayar sendiri dengan NISN dan tanggal lahir.',P)]),
+ ('Satu keluarga, banyak anak','Satu data orang tua terhubung ke beberapa anak, termasuk di TK, SMP, atau SMA yayasan.',T),
+ ('Tagihan keluarga','Tagihan semua anak dijumlahkan sehingga orang tua cukup membayar sekali.',T),
+ ('Pengingat lewat WhatsApp','Pesan otomatis menjelang jatuh tempo, lengkap dengan rincian tagihan.',T),
+ ('Halaman khusus orang tua','Orang tua mengecek tagihan dan riwayat bayar sendiri dengan NISN dan tanggal lahir.',T)]),
 ]
 K=[
 ('a','Pemasukan',[
@@ -32,7 +32,7 @@ K=[
  ('Pemasukan lain','Dana di luar SPP seperti donasi, bantuan, atau dana BOS.',T),
  ('Rekap harian & bulanan','Jumlah uang masuk hari ini dan bulan ini.',T),
  ('Tabungan siswa','Mencatat setoran dan penarikan tabungan siswa.',P),
- ('Konfirmasi transfer','Orang tua mengirim bukti transfer, bendahara memeriksa lalu mencatatnya.',P)]),
+ ('Konfirmasi transfer','Orang tua mengirim bukti transfer, bendahara memeriksa lalu mencatatnya.',T)]),
 ('b','Biaya-biaya',[
  ('Daftar tarif','Besaran SPP dan biaya lain (uang pangkal, buku, seragam) diatur per kelas.',T),
  ('Penerbitan tagihan','Tagihan SPP diterbitkan setiap bulan untuk seluruh siswa.',T),
@@ -63,7 +63,7 @@ B=[
  ('Penetapan penerima','Siswa didaftarkan ke kategori beasiswa yang sesuai.',T),
  ('Potongan otomatis','Saat tagihan diterbitkan, potongan langsung diterapkan tanpa hitung manual.',T),
  ('Riwayat beasiswa','Catatan beasiswa yang pernah diterima setiap siswa.',T),
- ('Pengajuan oleh orang tua','Orang tua mengajukan dan mengunggah dokumen (SKTM, rapor, sertifikat).',P),
+ ('Pengajuan oleh orang tua','Orang tua mengajukan dan mengunggah dokumen (SKTM, rapor, sertifikat).',T),
  ('Proses persetujuan','Diperiksa TU, lalu disetujui kepala sekolah atau yayasan.',T),
  ('Evaluasi berkala','Misalnya beasiswa prestasi ditinjau ulang setiap semester.',T),
  ('Pengingat masa berlaku','Pemberitahuan saat beasiswa siswa akan berakhir.',T)]),

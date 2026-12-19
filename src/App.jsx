@@ -1,4 +1,4 @@
-import { HashRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { HashRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AppProvider } from './context/AppContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import LoginScreen from './components/auth/LoginScreen';
@@ -18,6 +18,8 @@ import LogHistori from './pages/pengaturan/LogHistori';
 import ProfilSaya from './pages/pengaturan/ProfilSaya';
 import ChangelogPage from './pages/pengaturan/ChangelogPage';
 import TandaBaruPage from './pages/pengaturan/TandaBaruPage';
+import PortalOrangTua from './pages/orangtua/PortalOrangTua';
+import DataKeluarga from './pages/yayasan/DataKeluarga';
 import TagihanBiaya from './pages/keuangan/TagihanBiaya';
 import CekDataSistem from './pages/keuangan/CekDataSistem';
 import PemasukanPengeluaran from './pages/keuangan/PemasukanPengeluaran';
@@ -35,6 +37,9 @@ const PLACEHOLDER_PAGES = [];
 
 function Gate() {
   const { currentUser } = useAuth();
+  const { pathname } = useLocation();
+  // Halaman orang tua (v1.34.0) dibuka tanpa login, terpisah dari tampilan petugas.
+  if (pathname.startsWith('/orang-tua')) return <PortalOrangTua />;
   if (!currentUser) return <LoginScreen />;
 
   return (
@@ -42,6 +47,7 @@ function Gate() {
       <Route element={<AppShell />}>
         <Route path="/dashboard-yayasan" element={<DashboardYayasan />} />
         <Route path="/profil-yayasan" element={<ProfilYayasan />} />
+        <Route path="/keluarga" element={<DataKeluarga />} />
         <Route path="/pilih-unit/:unitId" element={<PilihUnit />} />
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/dashboard-spp" element={<DashboardSpp />} />

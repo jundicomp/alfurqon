@@ -184,7 +184,7 @@ export default function BeasiswaSiswaTab() {
         <div className="card-body">
           <DataTable
             columns={[
-              { key: 'namaSiswa', label: 'Nama Siswa', accessor: r => r.namaSiswa, sortable: true },
+              { key: 'namaSiswa', label: 'Nama Siswa', accessor: r => r.namaSiswa, sortable: true, render: r => <KolomNama r={r} /> },
               { key: 'kelasTingkat', label: 'Kelas', accessor: r => r.kelasTingkat !== '-' ? `Kelas ${r.kelasTingkat}` : '-' },
               { key: 'kategoriBeasiswa', label: 'Kategori', accessor: r => r.kategoriBeasiswa },
               { key: 'potongan', label: 'Potongan', accessor: r => labelPotongan(r.kategori) },
@@ -305,5 +305,21 @@ export default function BeasiswaSiswaTab() {
         </Modal>
       )}
     </>
+  );
+}
+
+// Nama + keterangan singkat. Pengajuan dari orang tua (v1.34.0) ditandai, dan tautan
+// dokumen di keterangan jadi tombol "Dokumen".
+function KolomNama({ r }) {
+  const url = (r.keterangan.match(/https?:\/\/\S+/) || [])[0];
+  const teks = r.keterangan.replace(/\s*·?\s*Dokumen:\s*https?:\/\/\S+/, '').replace(/^Diajukan orang tua:\s*/, '');
+  const dariOrtu = r.keterangan.startsWith('Diajukan orang tua');
+  return (
+    <div>
+      <b>{r.namaSiswa}</b>
+      {dariOrtu && <span className="badge badge-blue" style={{ marginLeft: 6 }}>dari orang tua</span>}
+      {teks && <div style={{ fontSize: 11.5, color: 'var(--muted)', maxWidth: 280 }}>{teks}</div>}
+      {url && <a href={url} target="_blank" rel="noopener noreferrer" style={{ fontSize: 11.5 }}>📎 Dokumen</a>}
+    </div>
   );
 }

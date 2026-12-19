@@ -78,6 +78,7 @@ const NAV_YAYASAN = [
     id: 'yayasan', type: 'group', label: 'Yayasan', mobileLabel: 'Atur', groupLabel: '⚙️ YAYASAN', icon: '⚙️',
     items: [
       { to: '/profil-yayasan', pageId: 'profil-yayasan', label: 'Profil Yayasan' },
+      { to: '/keluarga', pageId: 'keluarga', label: 'Data Keluarga' },
       { to: '/manajemen-user', pageId: 'manajemen-user', label: 'Manajemen User' },
       { to: '/hakakses', pageId: 'hakakses', label: 'Manajemen Hak Akses' },
       { to: '/log-histori', pageId: 'log-histori', label: 'Log Histori' },

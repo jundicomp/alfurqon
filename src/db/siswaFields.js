@@ -7,6 +7,8 @@ export const SISWA_HEADERS = [
   'Nama Lengkap', 'NISN', 'NIK', 'Tempat Lahir', 'Tanggal Lahir',
   'Jenis Kelamin', 'Alamat', 'Nama Ayah Kandung', 'Nama Ibu Kandung', 'Pekerjaan',
   'Status', 'Jenis Pendaftaran',
+  // Sejak v1.34.0 (sisi orang tua). 'Rombel' ada di sheet di antara keduanya, diisi lewat menu Rombel.
+  'No WA Orang Tua', 'ID Keluarga',
 ];
 
 export const STATUS_SISWA_OPTIONS = ['Aktif', 'Lulus', 'Pindah', 'Berhenti'];
@@ -29,6 +31,8 @@ export const SISWA_FIELDS = [
   { key: 'Nama Ayah Kandung', label: 'Nama Ayah Kandung', type: 'text' },
   { key: 'Nama Ibu Kandung', label: 'Nama Ibu Kandung', type: 'text' },
   { key: 'Pekerjaan', label: 'Pekerjaan (Orang Tua)', type: 'text' },
+  { key: 'No WA Orang Tua', label: 'No. WhatsApp Orang Tua', type: 'text', placeholder: 'mis. 081234567890' },
+  { key: 'ID Keluarga', label: 'ID Keluarga', type: 'text', placeholder: 'sama untuk kakak-adik, mis. KEL-0012' },
   { key: 'Status', label: 'Status Siswa', type: 'select', options: STATUS_SISWA_OPTIONS, required: true },
   { key: 'Jenis Pendaftaran', label: 'Jenis Pendaftaran', type: 'select', options: JENIS_PENDAFTARAN_OPTIONS, required: true },
 ];
@@ -67,6 +71,8 @@ export function normalizeSheetSiswa(row, idx) {
     // perilaku lama (semua ikut tertagih) tetap jalan persis sama.
     status: String(row['Status'] ?? '').trim() || 'Aktif',
     jenisPendaftaran: String(row['Jenis Pendaftaran'] ?? '').trim() || 'Siswa Baru',
+    noWaOrtu: String(row['No WA Orang Tua'] ?? '').trim(),
+    idKeluarga: String(row['ID Keluarga'] ?? '').trim().toUpperCase(),
   };
 }
 

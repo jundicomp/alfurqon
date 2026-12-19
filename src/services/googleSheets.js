@@ -369,3 +369,15 @@ export async function postKeUnit(unit, body, target = 'master') {
   if (!json.ok) throw new Error(json.error || 'Gagal menyimpan data.');
   return json;
 }
+
+// ---- Sisi orang tua (v1.34.0) ----
+// Konfirmasi transfer dari orang tua (sheet "<Unit> - Konfirmasi Transfer" di Keuangan).
+export const fetchKonfirmasiTransferFromSheet = () => fetchFromSheet('konfirmasiTransfer', 'keuangan');
+export const updateKonfirmasiTransferInSheet = (row) => updateInSheet('konfirmasiTransfer', row, 'keuangan');
+// Simpan file (bukti transfer / dokumen beasiswa) ke Google Drive milik sekolah lewat
+// Apps Script Keuangan. fileData: { nama, mimeType, dataBase64 }. Hasil: URL file.
+export async function unggahFileKeUnit(unit, fileData) {
+  const json = await postKeUnit(unit, { action: 'uploadFile', ...fileData }, 'keuangan');
+  if (!json.url) throw new Error('File tidak tersimpan. Pastikan Apps Script Keuangan sudah versi terbaru.');
+  return json.url;
+}

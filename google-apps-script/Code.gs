@@ -86,6 +86,8 @@ const SHEETS = {
       'Nama Lengkap', 'NISN', 'NIK', 'Tempat Lahir', 'Tanggal Lahir',
       'Jenis Kelamin', 'Alamat', 'Nama Ayah Kandung', 'Nama Ibu Kandung', 'Pekerjaan',
       'Status', 'Jenis Pendaftaran', 'Rombel',
+      // Sejak v1.34.0 (sisi orang tua) -- di AKHIR, kompatibel mundur.
+      'No WA Orang Tua', 'ID Keluarga',
     ],
   },
   kelas: {

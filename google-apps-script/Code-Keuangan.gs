@@ -136,6 +136,13 @@ const SHEETS = {
     headers: ['No', 'NISN', 'Nama Siswa', 'Kategori Beasiswa', 'Tanggal Mulai', 'Keterangan',
       'Tanggal Berakhir', 'Status', 'Tahun Ajaran', 'Diproses Oleh', 'Evaluasi Terakhir'],
   },
+  // Sejak v1.34.0: konfirmasi transfer yg dikirim orang tua dari halaman Cek Tagihan.
+  // "Ref Tagihan" = daftar tagihan yg dibayar, format "SPP:12,LAIN:4" (RefType:No).
+  konfirmasiTransfer: {
+    name: 'Konfirmasi Transfer',
+    headers: ['No', 'Waktu', 'NISN', 'Nama Siswa', 'Rincian Tagihan', 'Ref Tagihan', 'Nominal',
+      'Tanggal Transfer', 'Bank / Pengirim', 'Bukti', 'Status', 'Catatan', 'Diproses Oleh', 'No WA'],
+  },
 };
 
 function doGet(e) {
@@ -203,6 +210,12 @@ function doPost(e) {
       return jsonResponse_({ ok: false, error: 'Kata sandi tidak cocok. Cek pengaturan koneksi.' });
     }
     setUnit_(body.unit);
+    // Sejak v1.34.0: simpan file (bukti transfer / dokumen beasiswa dari orang tua) ke
+    // Google Drive, folder "Bukti dari Orang Tua". Balasan: { ok, url }. Saat pertama kali
+    // dipakai, Apps Script akan minta izin akses Drive -- setujui sekali.
+    if (body.action === 'uploadFile') {
+      return jsonResponse_(simpanFile_(body));
+    }
     const which = SHEETS[body.sheet] ? body.sheet : 'tarif';
     if (unitTidakValidUntuk_(which)) {
       return jsonResponse_({ ok: false, error: 'Pilih unit sekolah terlebih dahulu sebelum mengubah data ini.' });
@@ -446,6 +459,20 @@ function bulkDeleteRows_(sheet, headers, nosRaw) {
   } finally {
     lock.releaseLock();
   }
+}
+
+function simpanFile_(body) {
+  const data = String(body.dataBase64 || '');
+  if (!data) return { ok: false, error: 'File kosong.' };
+  if (data.length > 7000000) return { ok: false, error: 'File terlalu besar (maks. sekitar 5 MB).' };
+  const namaFolder = 'Bukti dari Orang Tua';
+  const it = DriveApp.getFoldersByName(namaFolder);
+  const folder = it.hasNext() ? it.next() : DriveApp.createFolder(namaFolder);
+  const nama = (UNIT_ ? UNIT_.toUpperCase() + ' - ' : '') + String(body.nama || 'bukti').slice(0, 120);
+  const blob = Utilities.newBlob(Utilities.base64Decode(data), String(body.mimeType || 'application/octet-stream'), nama);
+  const file = folder.createFile(blob);
+  file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  return { ok: true, url: file.getUrl() };
 }
 
 function jsonResponse_(obj) {

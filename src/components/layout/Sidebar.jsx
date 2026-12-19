@@ -117,6 +117,7 @@ export default function Sidebar() {
         </NavGroup>
         <NavGroup id="yayasan" label="⚙️ YAYASAN" open={openGroups.yayasan !== false} onToggle={toggleDefaultBuka}>
           <Item ciut={ciut} to="/profil-yayasan" icon={NavIcon.profilYayasan} label="Profil Yayasan" canAccess={canAccess('profil-yayasan')} />
+          <Item ciut={ciut} to="/keluarga" icon={NavIcon.siswa} label="Data Keluarga" canAccess={canAccess('keluarga')} />
           <Item ciut={ciut} to="/manajemen-user" icon={NavIcon.user} label="Manajemen User" canAccess={canAccess('manajemen-user')} />
           <Item ciut={ciut} to="/hakakses" icon={NavIcon.akses} label="Manajemen Hak Akses" canAccess={canAccess('hakakses')} />
           <Item ciut={ciut} to="/log-histori" icon={NavIcon.log} label="Log Histori" canAccess={canAccess('log-histori')} />

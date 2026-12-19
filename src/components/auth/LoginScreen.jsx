@@ -1,3 +1,4 @@
+import BadgeBaru from '../common/BadgeBaru';
 import { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useAppData } from '../../context/AppContext';
@@ -51,6 +52,7 @@ export default function LoginScreen() {
         )}
 
         {loginError && <p className="login-error">{loginError}</p>}
+        <a href="#/orang-tua" style={{ display: 'block', margin: '12px 0 4px', fontSize: 13, fontWeight: 700 }}>👪 Orang tua / wali murid? Cek tagihan di sini<BadgeBaru id="login.orang-tua" /></a>
         <div className="login-demo">
           <b>Akun demo</b> · password <code>123456</code>
           <div><code>demo</code> Admin Yayasan (semua unit)</div>

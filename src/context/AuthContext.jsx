@@ -7,7 +7,7 @@ import { getUnitAktif, isModeYayasan, pindahUnit } from '../services/unitAktif';
 
 // Halaman tingkat YAYASAN -- hanya untuk akun ber-unit "semua" dan hanya dibuka di
 // tampilan "Semua Unit". Halaman lain adalah halaman unit (butuh unit aktif).
-export const HALAMAN_YAYASAN = ['dashboard-yayasan', 'profil-yayasan', 'manajemen-user', 'hakakses', 'log-histori', 'koneksi-sheets'];
+export const HALAMAN_YAYASAN = ['dashboard-yayasan', 'profil-yayasan', 'keluarga', 'manajemen-user', 'hakakses', 'log-histori', 'koneksi-sheets'];
 const HALAMAN_UMUM = ['profil-saya', 'changelog'];
 
 // Setelah login: akun unit dikunci ke unitnya; akun yayasan mulai dari "Semua Unit".

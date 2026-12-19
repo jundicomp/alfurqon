@@ -12,6 +12,7 @@ import { formatRupiah, parseTanggalFleksibel, todayWIB } from '../../db/helpers'
 import InfoCard from '../../components/common/InfoCard';
 import { IconReceipt, IconMoney, IconCalendarClock, IconFileText, IconAlertCircle } from '../../components/common/icons';
 import useTabAccess from '../../hooks/useTabAccess';
+import KonfirmasiTransferTab from './KonfirmasiTransferTab';
 import BadgeBaru from '../../components/common/BadgeBaru';
 
 // Sejak v1.31.14: 3 tab digabung jadi 1 halaman (SPP / Pembayaran) --
@@ -20,7 +21,7 @@ import BadgeBaru from '../../components/common/BadgeBaru';
 // berubah, cuma dipindah & disatukan lokasinya supaya 1 alur kerja (cari siswa ->
 // lihat riwayat -> langsung bayar -> lihat invoice) tidak perlu pindah-pindah menu.
 export default function Pembayaran() {
-  const { tab, setTab, bolehTab } = useTabAccess('pembayaran', ['siswa', 'pembayaran', 'invoice']);
+  const { tab, setTab, bolehTab } = useTabAccess('pembayaran', ['siswa', 'pembayaran', 'invoice', 'konfirmasi']);
   const { pembayaran, pembayaranLoaded, allTagihan, tagihanTerbayar, tagihanSppLoaded, tagihanLainLoaded } = useAppData();
 
   const ringkasan = useMemo(() => {
@@ -65,9 +66,11 @@ export default function Pembayaran() {
           {bolehTab('siswa') && <button className={`seg-tab ${tab === 'siswa' ? 'active' : ''}`} onClick={() => setTab('siswa')}>👤 DATA SISWA<BadgeBaru id="tab.pembayaran.siswa" /></button>}
           {bolehTab('pembayaran') && <button className={`seg-tab ${tab === 'pembayaran' ? 'active' : ''}`} onClick={() => setTab('pembayaran')}>💳 PEMBAYARAN</button>}
           {bolehTab('invoice') && <button className={`seg-tab ${tab === 'invoice' ? 'active' : ''}`} onClick={() => setTab('invoice')}>📄 INVOICE</button>}
+          {bolehTab('konfirmasi') && <button className={`seg-tab ${tab === 'konfirmasi' ? 'active' : ''}`} onClick={() => setTab('konfirmasi')}>💸 KONFIRMASI TRANSFER<BadgeBaru id="tab.pembayaran.konfirmasi" /></button>}
         </div>
         <div className="card-body" style={{ background: 'transparent', padding: 20 }}>
           {tab === 'siswa' && bolehTab('siswa') && <DataSiswaTab />}
+          {tab === 'konfirmasi' && bolehTab('konfirmasi') && <KonfirmasiTransferTab />}
           {tab === 'pembayaran' && bolehTab('pembayaran') && (
             <>
               <PembayaranTab />

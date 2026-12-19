@@ -79,8 +79,8 @@ ada di `dokumen/gen.py`; kalau fitur aplikasi bertambah, perbarui status di sana
 
 Sudah jalan: multi-unit tahap 1+2 (unit switcher, akun per unit, Dashboard Yayasan, Profil
 Yayasan, data contoh), v1.32.0 (Rekap Tunggakan: tab Wajib Lunas & Wali Kelas, Kartu SPP
-dengan tanggal bayar + cetak, penanda BARU), v1.32.1 (ikon menu + sidebar bisa diciutkan), dan v1.33.0 (Beasiswa lanjutan: potongan persen/rupiah, tanggal berakhir, riwayat per tahun ajaran, persetujuan, kuota, sumber dana, evaluasi, pengingat, tab Laporan, metode bayar "Bantuan Pihak Luar").
-Dari 60 fitur rancangan Unit SD: **47 ada, 1 sebagian, 12 baru** (data di `dokumen/gen.py`;
+dengan tanggal bayar + cetak, penanda BARU), v1.32.1 (ikon menu + sidebar bisa diciutkan), v1.33.0 (Beasiswa lanjutan: potongan persen/rupiah, tanggal berakhir, riwayat per tahun ajaran, persetujuan, kuota, sumber dana, evaluasi, pengingat, tab Laporan, metode bayar "Bantuan Pihak Luar"), penanda BARU bernomor + halaman Daftar Tanda BARU, dan v1.34.0 (Sisi orang tua: kolom No WA & ID Keluarga, halaman #/orang-tua tanpa login, konfirmasi transfer + unggah bukti ke Drive, pengajuan beasiswa oleh ortu, tab Pengingat WA, menu Data Keluarga di yayasan).
+Dari 60 fitur rancangan Unit SD: **51 ada, 3 sebagian, 6 baru** (data di `dokumen/gen.py`;
 PDF di `dokumen/hasil/` belum dibuat ulang karena Python belum terpasang).
 
 ### Cara kerja yang disepakati J (Des 2026)
@@ -115,12 +115,12 @@ PDF di `dokumen/hasil/` belum dibuat ulang karena Python belum terpasang).
      pembayaran atas nama siswa.
    - Hati-hati: potongan beasiswa dipakai di tagihan, tunggakan (`src/hooks/useTunggakan.js`),
      Kartu SPP, dan laporan keuangan; semuanya harus tetap konsisten.
-2. **Sisi orang tua** (berikutnya, v1.34.0). Perlu kolom baru di Data Siswa: **No WA orang tua** dan
+2. **Sisi orang tua** (SELESAI di v1.34.0; sisa: pengingat WA terjadwal otomatis, satu kali bayar untuk tagihan keluarga lintas unit). Perlu kolom baru di Data Siswa: **No WA orang tua** dan
    **ID keluarga** (belum ada sama sekali). Fitur: satu keluarga banyak anak (lintas unit),
    tagihan keluarga, pengingat WhatsApp, halaman cek tagihan orang tua (NISN + tanggal lahir;
    kolom tanggal lahir sudah ada), konfirmasi transfer (unggah bukti), pengajuan beasiswa
    oleh orang tua.
-3. **Penghubung antar-unit / Master Siswa Yayasan** (v1.35.0, butuh ID keluarga dari no. 2).
+3. **Penghubung antar-unit / Master Siswa Yayasan** (berikutnya, v1.35.0; ID Keluarga sudah ada sejak v1.34.0).
    ID siswa yayasan, kelulusan kelas 6 → SMP yayasan otomatis (proses lulus sudah ada di
    Kenaikan Kelas), diskon saudara otomatis, beasiswa ikut naik jenjang.
 4. **Keuangan tambahan** (bisa dicicil, masing-masing berdiri sendiri): tabungan siswa,
@@ -129,3 +129,10 @@ PDF di `dokumen/hasil/` belum dibuat ulang karena Python belum terpasang).
 5. **Lain-lain** (sela kapan saja): performa Dashboard Yayasan saat data besar (ringkasan di
    Apps Script, cache, fetch paralel, arsip tahun lama); dokumen versi TK / SMP / SMA;
    buat ulang PDF di `dokumen/hasil/`.
+
+### Catatan keamanan halaman orang tua (v1.34.0)
+
+Halaman `#/orang-tua` memakai API yang sama dengan aplikasi (URL + SECRET dari
+`sheetsDefaults.js`, yang memang sudah ikut ter-bundle di JS publik) lalu menyaring di
+browser. Untuk pemakaian nyata di sekolah, sebaiknya dibuat endpoint khusus di Apps Script
+yang hanya mengembalikan data 1 keluarga setelah NISN + tanggal lahir cocok.
