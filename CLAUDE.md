@@ -90,8 +90,9 @@ PDF di `dokumen/hasil/` belum dibuat ulang karena Python belum terpasang).
   untuk commit & push.
 - **Satu sesi Claude Code per kelompok** (hemat kuota; paket Pro). Mulai sesi dengan membaca
   bagian ini.
-- Setiap rilis: ganti isi `src/config/fiturBaru.js` (VERSI_FITUR_BARU + daftar id) supaya
-  penanda BARU hanya menunjuk fitur rilis itu. Perbarui status di `dokumen/gen.py` (P → T)
+- Setiap rilis: TAMBAHKAN entri baru di paling bawah `RILIS_BARU` di `src/config/fiturBaru.js`
+  (jangan hapus rilis lama; J ingin penanda BARU menumpuk dan bernomor urut supaya jumlah
+  fitur tambahan bisa dihitung). Perbarui status di `dokumen/gen.py` (P → T)
   dan `OV` di `dokumen/comp.py`, serta angka di atas.
 - Kalau kolom sheet / file `.gs` berubah: tambah kolom di AKHIR (kompatibel mundur, pola yang
   sudah dipakai di Code.gs), dan ingatkan J deploy ulang Apps Script (New version).

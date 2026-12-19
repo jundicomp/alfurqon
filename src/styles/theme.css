@@ -452,6 +452,7 @@ tr:hover td{background:var(--row-hover);}
 .badge-baru{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:999px;background:#E53935;color:#fff;font-size:9.5px;font-weight:800;letter-spacing:.04em;line-height:1.5;vertical-align:middle;white-space:nowrap;box-shadow:0 0 0 2px rgba(229,57,53,.18);animation:badge-baru-denyut 2.4s ease-in-out infinite;}
 @keyframes badge-baru-denyut{0%,100%{box-shadow:0 0 0 2px rgba(229,57,53,.18);}50%{box-shadow:0 0 0 5px rgba(229,57,53,0);}}
 @media print{.badge-baru{display:none !important;}}
+.badge-baru-no{display:inline-block;margin-left:4px;padding:0 4px;min-width:13px;text-align:center;border-radius:999px;background:#fff;color:#C62828;font-weight:900;}
 .badge-baru-dot{position:absolute;top:-2px;right:-6px;width:8px;height:8px;border-radius:50%;background:#E53935;box-shadow:0 0 0 2px #fff;}
 .rail-icon-emoji,.mobile-navbtn-icon{position:relative;}
 

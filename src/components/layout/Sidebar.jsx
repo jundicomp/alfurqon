@@ -7,7 +7,7 @@ import { LogoBawaan, namaSekolahAtauDefault } from '../brand/SchoolBrand';
 import { UNITS, isUnitSekolah } from '../../config/units';
 import { isModeYayasan } from '../../services/unitAktif';
 import BadgeBaru from '../common/BadgeBaru';
-import { isBaru } from '../../config/fiturBaru';
+import { isBaru, JUMLAH_FITUR_BARU, TAMPILKAN_LABEL_BARU } from '../../config/fiturBaru';
 import { NavIcon } from './navIcons';
 
 const KUNCI_CIUT = 'sidebarCiut_v1';
@@ -46,9 +46,10 @@ function NavGroup({ id, label, baru, children, sub, open, onToggle }) {
 }
 
 // icon: elemen ikon; label: teks menu (juga jadi tooltip saat sidebar ciut);
-// baru: id penanda BARU (lihat config/fiturBaru.js).
-function Item({ to, icon, label, baru, canAccess, tour, ciut }) {
+// baru: id penanda BARU (lihat config/fiturBaru.js); bawaannya 'menu.<alamat>'.
+function Item({ to, icon, label, baru: baruProp, canAccess, tour, ciut }) {
   if (canAccess === false) return null;
+  const baru = baruProp || 'menu.' + to.replace(/^\//, '');
   return (
     <NavLink to={to} data-tour={tour} title={ciut ? label : undefined} className={({ isActive }) => 'nav-item' + (isActive ? ' active' : '')}>
       <span className="nav-ico">
@@ -156,6 +157,9 @@ export default function Sidebar() {
       )}
 
       <div className="sidebar-foot">
+        {!ciut && TAMPILKAN_LABEL_BARU && JUMLAH_FITUR_BARU > 0 && (
+          <div title="Jumlah fitur bertanda BARU di aplikasi" style={{ marginBottom: 6 }}><span className="badge-baru" style={{ marginLeft: 0 }}>BARU<b className="badge-baru-no">{JUMLAH_FITUR_BARU}</b></span> fitur tambahan</div>
+        )}
         {!ciut && 'Jundicomp © 2026'}
         <div style={{ fontSize: 10.5, opacity: .7, marginTop: ciut ? 0 : 3 }}>
           {canAccess('changelog') ? (
