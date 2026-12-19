@@ -453,3 +453,35 @@ tr:hover td{background:var(--row-hover);}
 @media print{.badge-baru{display:none !important;}}
 .badge-baru-dot{position:absolute;top:-2px;right:-6px;width:8px;height:8px;border-radius:50%;background:#E53935;box-shadow:0 0 0 2px #fff;}
 .rail-icon-emoji,.mobile-navbtn-icon{position:relative;}
+
+/* ---- Sidebar desktop: ikon menu + mode ciut (tombol burger) ---- */
+.sidebar{transition:width .22s ease;}
+.sidebar-head{position:relative;}
+.brand-text{min-width:0;flex:1;}
+.sidebar-burger{margin-left:auto;flex-shrink:0;width:34px;height:34px;display:flex;align-items:center;justify-content:center;border:none;border-radius:8px;background:rgba(255,255,255,.08);color:#EAF3EC;cursor:pointer;transition:background .15s;}
+.sidebar-burger:hover{background:rgba(255,255,255,.18);}
+.sidebar-burger svg{width:20px;height:20px;}
+.nav-ico{display:inline-flex;align-items:center;justify-content:center;width:20px;flex-shrink:0;position:relative;}
+.nav-item .nav-ico svg{width:18px;height:18px;opacity:.95;}
+.nav-label{min-width:0;}
+.nav-unit-chip{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:16px;padding:0 3px;border-radius:4px;color:#fff;font-size:8px;font-weight:800;letter-spacing:.02em;line-height:1;}
+
+.sidebar.ciut{width:78px;}
+.sidebar.ciut .sidebar-head{flex-direction:column;padding:16px 0 10px;gap:12px;}
+.sidebar.ciut .brand-text{display:none;}
+.sidebar.ciut .sidebar-burger{margin-left:0;}
+.sidebar.ciut .nav-group-header{display:none;}
+.sidebar.ciut .nav-group-items{max-height:none !important;overflow:visible;}
+.sidebar.ciut .nav-group{border-top:1px solid rgba(255,255,255,.12);margin:6px 12px 0;padding-top:6px;}
+.sidebar.ciut .nav-subgroup{border-top:none;margin:0;padding-top:0;}
+.sidebar.ciut .nav-item,
+.sidebar.ciut .nav-group-items .nav-item,
+.sidebar.ciut .nav-subgroup .nav-group-items .nav-item{justify-content:center;padding:11px 0;border-left:none;border-radius:10px;}
+.sidebar.ciut .nav-group .nav-item{margin:2px -12px;}
+.sidebar.ciut > .sidebar-nav > .nav-item{margin:2px 12px;}
+.sidebar.ciut .nav-item.active{box-shadow:inset 0 0 0 1.5px var(--gold);}
+.sidebar.ciut .nav-label{display:none;}
+.sidebar.ciut .nav-ico{width:auto;}
+.sidebar.ciut .nav-item .nav-ico svg{width:25px;height:25px;}
+.sidebar.ciut .nav-unit-chip{min-width:34px;height:24px;font-size:11px;border-radius:6px;padding:0 4px;}
+.sidebar.ciut .sidebar-foot{padding:12px 0;text-align:center;}

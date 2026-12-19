@@ -4,6 +4,14 @@
 // rilis baru, tambahkan 1 entri baru di PALING ATAS array ini.
 export const CHANGELOG = [
   {
+    versi: '1.32.1',
+    tanggal: '2026-12-19',
+    poin: [
+      'Setiap menu di samping kiri sekarang punya ikon, sehingga lebih mudah dikenali',
+      'Tombol ☰ di pojok kiri atas untuk menciutkan menu samping: menu jadi ramping dan hanya menampilkan ikon yang lebih besar, sehingga area kerja lebih lega. Arahkan kursor ke ikon untuk melihat nama menunya, klik ☰ lagi untuk melebarkan. Pilihan ini diingat di komputer yang sama',
+    ],
+  },
+  {
     versi: '1.32.0',
     tanggal: '2026-12-19',
     poin: [

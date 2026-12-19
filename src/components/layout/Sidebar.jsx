@@ -7,6 +7,10 @@ import { LogoBawaan, namaSekolahAtauDefault } from '../brand/SchoolBrand';
 import { UNITS, isUnitSekolah } from '../../config/units';
 import { isModeYayasan } from '../../services/unitAktif';
 import BadgeBaru from '../common/BadgeBaru';
+import { isBaru } from '../../config/fiturBaru';
+import { NavIcon } from './navIcons';
+
+const KUNCI_CIUT = 'sidebarCiut_v1';
 
 const Arrow = () => (
   <svg className="nav-group-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><path d="M9 6l6 6-6 6" /></svg>
@@ -27,11 +31,13 @@ function formatWaktuBuild(isoString) {
   }
 }
 
-function NavGroup({ id, label, children, sub, open, onToggle }) {
+// Saat sidebar diciutkan, judul grup disembunyikan & semua isi grup selalu tampil
+// (sebagai deretan ikon, dipisah garis tipis) -- diatur lewat CSS .sidebar.ciut.
+function NavGroup({ id, label, baru, children, sub, open, onToggle }) {
   return (
     <div className={`nav-group ${sub ? 'nav-subgroup' : ''} ${open ? 'open' : ''}`} data-tour={sub ? undefined : `nav-${id}`}>
       <div className="nav-group-header" onClick={() => onToggle(id)}>
-        <span>{label}</span>
+        <span>{label}{baru && <BadgeBaru id={baru} />}</span>
         <Arrow />
       </div>
       <div className="nav-group-items">{children}</div>
@@ -39,13 +45,23 @@ function NavGroup({ id, label, children, sub, open, onToggle }) {
   );
 }
 
-function Item({ to, children, canAccess, tour }) {
+// icon: elemen ikon; label: teks menu (juga jadi tooltip saat sidebar ciut);
+// baru: id penanda BARU (lihat config/fiturBaru.js).
+function Item({ to, icon, label, baru, canAccess, tour, ciut }) {
   if (canAccess === false) return null;
   return (
-    <NavLink to={to} data-tour={tour} className={({ isActive }) => 'nav-item' + (isActive ? ' active' : '')}>
-      {children}
+    <NavLink to={to} data-tour={tour} title={ciut ? label : undefined} className={({ isActive }) => 'nav-item' + (isActive ? ' active' : '')}>
+      <span className="nav-ico">
+        {icon}
+        {ciut && baru && isBaru(baru) && <span className="badge-baru-dot" />}
+      </span>
+      <span className="nav-label">{label}{baru && <BadgeBaru id={baru} />}</span>
     </NavLink>
   );
+}
+
+function UnitChip({ unit }) {
+  return <span className="nav-unit-chip" style={{ background: unit.warna }}>{unit.label}</span>;
 }
 
 export default function Sidebar() {
@@ -55,82 +71,100 @@ export default function Sidebar() {
   const akunYayasan = !isUnitSekolah(currentUser?.unit);
   const [openGroups, setOpenGroups] = useState({ spp: true, keuangan: true });
   const toggle = (id) => setOpenGroups(g => ({ ...g, [id]: !g[id] }));
+  const toggleDefaultBuka = (id) => setOpenGroups(g => ({ ...g, [id]: g[id] === false }));
+
+  const [ciut, setCiut] = useState(() => {
+    try { return localStorage.getItem(KUNCI_CIUT) === '1'; } catch { return false; }
+  });
+  function gantiCiut() {
+    setCiut(c => {
+      const baru = !c;
+      try { localStorage.setItem(KUNCI_CIUT, baru ? '1' : '0'); } catch { /* abaikan */ }
+      return baru;
+    });
+  }
+
 
   return (
-    <aside className="sidebar">
+    <aside className={`sidebar ${ciut ? 'ciut' : ''}`}>
       <div className="sidebar-head" data-tour="brand">
         {profilSekolah?.logo ? (
-          <img src={profilSekolah.logo} alt="Logo Sekolah" width="38" height="38" style={{ objectFit: 'contain', borderRadius: 8 }} />
+          <img src={profilSekolah.logo} alt="Logo Sekolah" width="38" height="38" style={{ objectFit: 'contain', borderRadius: 8, flexShrink: 0 }} />
         ) : (
           <LogoBawaan nama={profilSekolah?.nama} size={38} />
         )}
-        <div>
+        <div className="brand-text">
           <div className="brand-name">{namaSekolahAtauDefault(profilSekolah)}</div>
           <div className="brand-sub">{modeYayasan ? 'Platform SPP Yayasan' : `Unit ${unitInfo?.label || ''} · Aplikasi SPP`}</div>
         </div>
+        <button
+          type="button"
+          className="sidebar-burger"
+          onClick={gantiCiut}
+          title={ciut ? 'Lebarkan menu' : 'Ciutkan menu'}
+          aria-label={ciut ? 'Lebarkan menu' : 'Ciutkan menu'}
+        >{NavIcon.burger}</button>
       </div>
 
       {modeYayasan ? (
       <nav className="sidebar-nav">
-        <Item to="/dashboard-yayasan" tour="nav-dashboard" canAccess={canAccess('dashboard-yayasan')}>Dashboard Yayasan</Item>
-        <NavGroup id="unit" label="🏫 UNIT SEKOLAH" open={openGroups.unit !== false} onToggle={(id) => setOpenGroups(g => ({ ...g, [id]: g[id] === false }))}>
+        <Item ciut={ciut} to="/dashboard-yayasan" tour="nav-dashboard" icon={NavIcon.yayasan} label="Dashboard Yayasan" canAccess={canAccess('dashboard-yayasan')} />
+        <NavGroup id="unit" label="🏫 UNIT SEKOLAH" open={openGroups.unit !== false} onToggle={toggleDefaultBuka}>
           {UNITS.map(u => (
-            <Item key={u.id} to={`/pilih-unit/${u.id}`} canAccess={canAccess('dashboard-yayasan')}>
-              <span className="nav-unit"><span className="unit-dot" style={{ background: u.warna }} />Unit {u.label}</span>
-            </Item>
+            <Item ciut={ciut} key={u.id} to={`/pilih-unit/${u.id}`} icon={<UnitChip unit={u} />} label={`Unit ${u.label}`} canAccess={canAccess('dashboard-yayasan')} />
           ))}
         </NavGroup>
-        <NavGroup id="yayasan" label="⚙️ YAYASAN" open={openGroups.yayasan !== false} onToggle={(id) => setOpenGroups(g => ({ ...g, [id]: g[id] === false }))}>
-          <Item to="/profil-yayasan" canAccess={canAccess('profil-yayasan')}>Profil Yayasan</Item>
-          <Item to="/manajemen-user" canAccess={canAccess('manajemen-user')}>Manajemen User</Item>
-          <Item to="/hakakses" canAccess={canAccess('hakakses')}>Manajemen Hak Akses</Item>
-          <Item to="/log-histori" canAccess={canAccess('log-histori')}>Log Histori</Item>
-          <Item to="/koneksi-sheets" canAccess={canAccess('koneksi-sheets')}>Pengaturan Koneksi</Item>
+        <NavGroup id="yayasan" label="⚙️ YAYASAN" open={openGroups.yayasan !== false} onToggle={toggleDefaultBuka}>
+          <Item ciut={ciut} to="/profil-yayasan" icon={NavIcon.profilYayasan} label="Profil Yayasan" canAccess={canAccess('profil-yayasan')} />
+          <Item ciut={ciut} to="/manajemen-user" icon={NavIcon.user} label="Manajemen User" canAccess={canAccess('manajemen-user')} />
+          <Item ciut={ciut} to="/hakakses" icon={NavIcon.akses} label="Manajemen Hak Akses" canAccess={canAccess('hakakses')} />
+          <Item ciut={ciut} to="/log-histori" icon={NavIcon.log} label="Log Histori" canAccess={canAccess('log-histori')} />
+          <Item ciut={ciut} to="/koneksi-sheets" icon={NavIcon.koneksi} label="Pengaturan Koneksi" canAccess={canAccess('koneksi-sheets')} />
         </NavGroup>
       </nav>
       ) : (
       <nav className="sidebar-nav">
-        {akunYayasan && <Item to="/pilih-unit/semua" canAccess>← Kembali ke Yayasan</Item>}
-        <Item to="/dashboard" tour="nav-dashboard" canAccess={canAccess('dashboard')}>Dashboard</Item>
+        {akunYayasan && <Item ciut={ciut} to="/pilih-unit/semua" icon={NavIcon.back} label="Kembali ke Yayasan" canAccess />}
+        <Item ciut={ciut} to="/dashboard" tour="nav-dashboard" icon={NavIcon.home} label="Dashboard" canAccess={canAccess('dashboard')} />
 
-        <NavGroup id="spp" label={<>🎓 SPP<BadgeBaru id="grup.spp" /></>} open={openGroups.spp} onToggle={toggle}>
-          <Item to="/dashboard-spp" canAccess={canAccess('dashboard-spp')}>Dashboard SPP</Item>
-          <Item to="/pembayaran" canAccess={canAccess('pembayaran')}>Pembayaran<BadgeBaru id="menu.pembayaran" /></Item>
+        <NavGroup id="spp" label="🎓 SPP" baru="grup.spp" open={openGroups.spp} onToggle={toggle}>
+          <Item ciut={ciut} to="/dashboard-spp" icon={NavIcon.chart} label="Dashboard SPP" canAccess={canAccess('dashboard-spp')} />
+          <Item ciut={ciut} to="/pembayaran" icon={NavIcon.wallet} label="Pembayaran" baru="menu.pembayaran" canAccess={canAccess('pembayaran')} />
         </NavGroup>
 
-        <NavGroup id="keuangan" label={<>💰 KEUANGAN<BadgeBaru id="grup.keuangan" /></>} open={openGroups.keuangan} onToggle={toggle}>
-          <Item to="/tagihan" canAccess={canAccess('tagihan')}>Tagihan &amp; Biaya</Item>
-          <Item to="/bersihkan-duplikat" canAccess={canAccess('bersihkan-duplikat')}>Cek Data dan Sistem</Item>
-          <Item to="/pemasukan-pengeluaran" canAccess={canAccess('pemasukan-pengeluaran')}>Pemasukan &amp; Pengeluaran Lain</Item>
-          <Item to="/tunggakan" canAccess={canAccess('tunggakan')}>Rekap Tunggakan<BadgeBaru id="menu.tunggakan" /></Item>
-          <Item to="/beasiswa" canAccess={canAccess('beasiswa')}>Beasiswa</Item>
-          <Item to="/laporan-keuangan" canAccess={canAccess('laporan-keuangan')}>Laporan Keuangan</Item>
+        <NavGroup id="keuangan" label="💰 KEUANGAN" baru="grup.keuangan" open={openGroups.keuangan} onToggle={toggle}>
+          <Item ciut={ciut} to="/tagihan" icon={NavIcon.invoice} label="Tagihan & Biaya" canAccess={canAccess('tagihan')} />
+          <Item ciut={ciut} to="/bersihkan-duplikat" icon={NavIcon.check} label="Cek Data dan Sistem" canAccess={canAccess('bersihkan-duplikat')} />
+          <Item ciut={ciut} to="/pemasukan-pengeluaran" icon={NavIcon.arus} label="Pemasukan & Pengeluaran Lain" canAccess={canAccess('pemasukan-pengeluaran')} />
+          <Item ciut={ciut} to="/tunggakan" icon={NavIcon.tunggakan} label="Rekap Tunggakan" baru="menu.tunggakan" canAccess={canAccess('tunggakan')} />
+          <Item ciut={ciut} to="/beasiswa" icon={NavIcon.beasiswa} label="Beasiswa" canAccess={canAccess('beasiswa')} />
+          <Item ciut={ciut} to="/laporan-keuangan" icon={NavIcon.laporan} label="Laporan Keuangan" canAccess={canAccess('laporan-keuangan')} />
         </NavGroup>
 
         <NavGroup id="pengaturan" label="⚙️ PENGATURAN" open={openGroups.pengaturan} onToggle={toggle}>
           <NavGroup id="pgt-modul" label="🧩 MODUL" sub open={openGroups['pgt-modul']} onToggle={toggle}>
-            <Item to="/profil" canAccess={canAccess('profil')}>Profil Sekolah &amp; Tahun Ajaran</Item>
-            <Item to="/kelas" canAccess={canAccess('kelas')}>Data Kelas &amp; Rombel</Item>
-            <Item to="/guru" canAccess={canAccess('guru')}>Data Guru &amp; Staff</Item>
-            <Item to="/siswa" canAccess={canAccess('siswa')}>Data Siswa</Item>
+            <Item ciut={ciut} to="/profil" icon={NavIcon.sekolah} label="Profil Sekolah & Tahun Ajaran" canAccess={canAccess('profil')} />
+            <Item ciut={ciut} to="/kelas" icon={NavIcon.kelas} label="Data Kelas & Rombel" canAccess={canAccess('kelas')} />
+            <Item ciut={ciut} to="/guru" icon={NavIcon.guru} label="Data Guru & Staff" canAccess={canAccess('guru')} />
+            <Item ciut={ciut} to="/siswa" icon={NavIcon.siswa} label="Data Siswa" canAccess={canAccess('siswa')} />
           </NavGroup>
           <NavGroup id="pgt-system" label="🖥️ SYSTEM" sub open={openGroups['pgt-system']} onToggle={toggle}>
-            <Item to="/pengaturan-sistem" canAccess={canAccess('pengaturan-sistem')}>Pengaturan Sistem</Item>
+            <Item ciut={ciut} to="/pengaturan-sistem" icon={NavIcon.sistem} label="Pengaturan Sistem" canAccess={canAccess('pengaturan-sistem')} />
           </NavGroup>
         </NavGroup>
       </nav>
       )}
 
       <div className="sidebar-foot">
-        Jundicomp © 2026
-        <div style={{ fontSize: 10.5, opacity: .7, marginTop: 3 }}>
+        {!ciut && 'Jundicomp © 2026'}
+        <div style={{ fontSize: 10.5, opacity: .7, marginTop: ciut ? 0 : 3 }}>
           {canAccess('changelog') ? (
             <NavLink to="/changelog" style={{ color: 'inherit', textDecoration: 'underline', textUnderlineOffset: 2 }} title="Lihat riwayat pembaruan aplikasi">
               v{pkg.version}
             </NavLink>
           ) : (
             <span>v{pkg.version}</span>
-          )} · {formatWaktuBuild(typeof __BUILD_TIME__ !== 'undefined' ? __BUILD_TIME__ : null)}
+          )}{!ciut && <> · {formatWaktuBuild(typeof __BUILD_TIME__ !== 'undefined' ? __BUILD_TIME__ : null)}</>}
         </div>
       </div>
     </aside>
