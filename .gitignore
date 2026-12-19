@@ -26,3 +26,4 @@ dist-ssr
 # Dokumen penawaran & hasil generator PDF (tidak ikut repo publik)
 dokumen/hasil/
 dokumen/*.html
+dokumen/html/

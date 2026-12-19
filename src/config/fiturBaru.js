@@ -68,6 +68,12 @@ export const RILIS_BARU = [
       { id: 'tab.laporan.anggaran', nama: 'Tab Anggaran & Realisasi di Laporan Keuangan', ke: '/laporan-keuangan?tab=anggaran' },
     ],
   },
+  {
+    versi: '1.37.0',
+    tanda: [
+      { id: 'yayasan.data-cepat', nama: 'Dashboard Yayasan langsung tampil dari data terakhir (label Data pukul ... + Muat Ulang)', ke: '/dashboard-yayasan' },
+    ],
+  },
 ];
 
 export const VERSI_FITUR_BARU = RILIS_BARU[RILIS_BARU.length - 1].versi;

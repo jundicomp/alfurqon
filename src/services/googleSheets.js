@@ -93,6 +93,7 @@ async function postToSheet(body, target = 'master') {
   // Kalau POST gagal, biarkan gagal & user yg putuskan mau coba lagi manual atau tidak.
   // Content-Type: text/plain sengaja dipakai (bukan application/json) supaya browser
   // tidak mengirim preflight OPTIONS -- Google Apps Script Web App tidak menanganinya dgn baik.
+  hapusCacheMulti(); // ada perubahan data -> rekap yayasan yg tersimpan sudah basi
   const res = await fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -342,7 +343,9 @@ export const deleteBeasiswaSiswaFromSheet = (no) => deleteFromSheet('beasiswaSis
 // ---- Multi-unit yayasan ----
 // Ambil beberapa sheet dari BEBERAPA unit sekaligus dalam 1 permintaan per target.
 // Hasil: { tk: { siswa: [...] }, sd: {...}, ... } -- dipakai Dashboard Yayasan.
-export async function fetchMultiUnit(units, sheets, target = 'master') {
+// opsi.cache = true HANYA utk halaman admin (lihat useDataYayasan) -- halaman orang tua
+// tidak boleh menyimpan data semua siswa di perangkat orang tua.
+export async function fetchMultiUnit(units, sheets, target = 'master', opsi = {}) {
   const { url, secret } = getSheetsConfig(target);
   if (!url) throw new Error(`URL Apps Script (${TARGET_LABEL[target]}) belum diatur.`);
   const sep = url.includes('?') ? '&' : '?';
@@ -353,7 +356,35 @@ export async function fetchMultiUnit(units, sheets, target = 'master') {
   );
   const json = await res.json();
   if (!json.ok) throw new Error(json.error || 'Gagal mengambil rekap unit.');
+  if (opsi.cache) simpanCacheMulti(kunciMulti(units, sheets, target), json.data);
   return json.data;
+}
+
+// ---- Cache rekap yayasan (v1.37.0) ----
+// Hasil fetchMultiUnit disimpan (memori + sessionStorage) supaya Dashboard Yayasan, Data
+// Keluarga & Master Siswa langsung tampil saat dibuka lagi, lalu diperbarui di belakang.
+// SETIAP penulisan (postToSheet) menghapus cache ini, jadi data tidak pernah basi setelah
+// petugas menyimpan sesuatu dari aplikasi ini. sessionStorage hilang saat tab ditutup.
+const CACHE_MULTI = new Map();
+const AWALAN_CACHE = 'multiCache_v1:';
+const kunciMulti = (units, sheets, target) => [target, units.join(','), sheets.join(',')].join('|');
+function simpanCacheMulti(kunci, data) {
+  const isi = { waktu: Date.now(), data };
+  CACHE_MULTI.set(kunci, isi);
+  try { sessionStorage.setItem(AWALAN_CACHE + kunci, JSON.stringify(isi)); } catch { /* penuh: cukup di memori */ }
+}
+export function bacaCacheMulti(units, sheets, target = 'master') {
+  const kunci = kunciMulti(units, sheets, target);
+  if (CACHE_MULTI.has(kunci)) return CACHE_MULTI.get(kunci);
+  try {
+    const isi = JSON.parse(sessionStorage.getItem(AWALAN_CACHE + kunci) || 'null');
+    if (isi?.data) { CACHE_MULTI.set(kunci, isi); return isi; }
+  } catch { /* abaikan */ }
+  return null;
+}
+export function hapusCacheMulti() {
+  CACHE_MULTI.clear();
+  try { Object.keys(sessionStorage).filter(k => k.startsWith(AWALAN_CACHE)).forEach(k => sessionStorage.removeItem(k)); } catch { /* abaikan */ }
 }
 
 // Profil Yayasan (sheet bersama, 1 baris).

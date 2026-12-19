@@ -1,25 +1,28 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, LineChart, Line } from 'recharts';
 import Page from '../../components/layout/Page';
 import InfoCard from '../../components/common/InfoCard';
 import { IconUsers, IconTrendUp, IconAlertCircle, IconReceipt } from '../../components/common/icons';
 import { useAppData } from '../../context/AppContext';
 import { UNITS } from '../../config/units';
-import { fetchMultiUnit, isConfigured } from '../../services/googleSheets';
+import BadgeBaru from '../../components/common/BadgeBaru';
+import useDataYayasan, { labelWaktuData } from '../../hooks/useDataYayasan';
 import { pindahUnit } from '../../services/unitAktif';
 import { formatRupiah, BULAN_ID, todayWIB } from '../../db/helpers';
 import { exportToExcel } from '../../utils/exportTable';
 import { rekapUnit, SHEETS_MASTER, SHEETS_KEUANGAN } from './rekapYayasan';
 import { isiDataContoh } from './dataContoh';
 
+const PERMINTAAN = { master: SHEETS_MASTER, keuangan: SHEETS_KEUANGAN };
+
 const jt = (n) => 'Rp ' + (n / 1e6).toLocaleString('id-ID', { maximumFractionDigits: 1 }) + ' jt';
 const persen = (x) => (x === null ? '–' : Math.round(x * 100) + '%');
 
 export default function DashboardYayasan() {
   const { profilYayasan, toast } = useAppData();
-  const [data, setData] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const { data: mentah, waktu, memperbarui, error, muat } = useDataYayasan(PERMINTAAN);
+  const data = useMemo(() => mentah && UNITS.map(u => ({ unit: u, ...rekapUnit(mentah.master[u.id], mentah.keuangan[u.id]) })), [mentah]);
+  const loading = !data && memperbarui;
   const [isi, setIsi] = useState(null); // { teks, persen } saat mengisi data contoh
 
   async function jalankanDataContoh() {
@@ -37,21 +40,6 @@ export default function DashboardYayasan() {
     }
   }
 
-  const muat = useCallback(async () => {
-    if (!isConfigured('master') || !isConfigured('keuangan')) { setError('Koneksi Google Sheets belum diatur.'); setLoading(false); return; }
-    setLoading(true); setError(null);
-    try {
-      const ids = UNITS.map(u => u.id);
-      const [m, k] = await Promise.all([fetchMultiUnit(ids, SHEETS_MASTER, 'master'), fetchMultiUnit(ids, SHEETS_KEUANGAN, 'keuangan')]);
-      setData(UNITS.map(u => ({ unit: u, ...rekapUnit(m[u.id], k[u.id]) })));
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => { muat(); }, [muat]);
 
   const total = useMemo(() => {
     if (!data) return null;
@@ -84,6 +72,12 @@ export default function DashboardYayasan() {
   return (
     <Page pageId="dashboard-yayasan" title="Dashboard Yayasan" path="Yayasan / Dashboard">
       {loading && <div className="card"><div className="card-body" style={{ color: 'var(--muted)' }}>Mengumpulkan data dari {UNITS.length} unit...</div></div>}
+      {data && (
+        <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 8, fontSize: 12, color: 'var(--muted)', margin: '-6px 0 10px' }}>
+          {labelWaktuData(waktu, memperbarui)}<BadgeBaru id="yayasan.data-cepat" />
+          <button className="btn btn-sm" onClick={muat} disabled={memperbarui}>↻ Muat Ulang</button>
+        </div>
+      )}
       {error && !loading && (
         <div className="card"><div className="card-body" style={{ color: 'var(--red)' }}>Gagal memuat rekap: {error} <button className="btn btn-sm" onClick={muat} style={{ marginLeft: 8 }}>Coba lagi</button></div></div>
       )}
@@ -156,7 +150,7 @@ export default function DashboardYayasan() {
             <div className="card-head">
               <div><h3>Ringkasan per unit</h3><p>Klik tombol “Buka” untuk masuk ke unit tersebut</p></div>
               <div style={{ display: 'flex', gap: 8 }}>
-                <button className="btn btn-sm" onClick={muat}>↻ Muat Ulang</button>
+                <button className="btn btn-sm" onClick={muat} disabled={memperbarui}>↻ Muat Ulang</button>
                 <button className="btn btn-sm" onClick={unduh}>📊 Excel</button>
               </div>
             </div>

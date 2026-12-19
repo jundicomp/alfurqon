@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useId, useMemo, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 import Page from '../../components/layout/Page';
 import { useAppData } from '../../context/AppContext';
 import { UNITS } from '../../config/units';
-import { fetchMultiUnit, postKeUnit, isConfigured } from '../../services/googleSheets';
+import { postKeUnit } from '../../services/googleSheets';
+import useDataYayasan, { labelWaktuData } from '../../hooks/useDataYayasan';
 import { normalizeSheetSiswa } from '../../db/siswaFields';
 import { normalizeSheetProfil } from '../../db/profilFields';
 import { formatRupiah, todayWIB } from '../../db/helpers';
@@ -16,13 +17,14 @@ import { IconUsers, IconMoney, IconAlertCircle } from '../../components/common/i
 // Data Keluarga (v1.34.0, tampilan Yayasan): siswa dgn "ID Keluarga" sama = satu keluarga,
 // walaupun sekolah di unit berbeda (kakak di SMP, adik di SD). Tagihan keluarga = gabungan
 // tunggakan semua anak di semua unit.
+const PERMINTAAN = { master: ['siswa', 'profil'], keuangan: SHEETS_KEUANGAN };
 const kunciOrtu = (s) => `${s.namaAyah}|${s.namaIbu}`.toLowerCase().replace(/\s+/g, ' ').trim();
 
 export default function DataKeluarga() {
   const { toast, profilYayasan } = useAppData();
-  const [data, setData] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const { data: mentah, waktu, memperbarui, error, muat } = useDataYayasan(PERMINTAAN);
+  const data = useMemo(() => mentah && { m: mentah.master, k: mentah.keuangan }, [mentah]);
+  const loading = !data && memperbarui;
   const [cari, setCari] = useState('');
   const [hanyaMenunggak, setHanyaMenunggak] = useState(false);
   const [hanyaBanyakAnak, setHanyaBanyakAnak] = useState(false);
@@ -31,16 +33,6 @@ export default function DataKeluarga() {
   const idCetak = 'cetak-keluarga-' + useId().replace(/:/g, '');
   const [nowMs] = useState(() => new Date(todayWIB() + 'T12:00:00').getTime());
 
-  const muat = useCallback(async () => {
-    if (!isConfigured('master') || !isConfigured('keuangan')) { setError('Koneksi Google Sheets belum diatur.'); setLoading(false); return; }
-    setLoading(true); setError(null);
-    try {
-      const ids = UNITS.map(u => u.id);
-      const [m, k] = await Promise.all([fetchMultiUnit(ids, ['siswa', 'profil'], 'master'), fetchMultiUnit(ids, SHEETS_KEUANGAN, 'keuangan')]);
-      setData({ m, k });
-    } catch (err) { setError(err.message); } finally { setLoading(false); }
-  }, []);
-  useEffect(() => { muat(); }, [muat]);
 
   const olah = useMemo(() => {
     if (!data) return null;
@@ -149,6 +141,7 @@ export default function DataKeluarga() {
       {error && <div className="card"><div className="card-body" style={{ fontSize: 13, color: 'var(--red)' }}>{error}</div></div>}
 
       {olah && <>
+        <div style={{ textAlign: 'right', fontSize: 12, color: 'var(--muted)', margin: '-6px 0 10px' }}>{labelWaktuData(waktu, memperbarui)}</div>
         <div className="info-grid" style={{ marginBottom: 18 }}>
           <InfoCard icon={IconUsers} color="c-purple" value={statistik.keluarga} label="Keluarga Tercatat" />
           <InfoCard icon={IconUsers} color="c-blue" value={statistik.lintas} label="Kakak-Adik Beda Unit" />

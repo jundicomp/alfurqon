@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import Page from '../../components/layout/Page';
 import BadgeBaru from '../../components/common/BadgeBaru';
 import InfoCard from '../../components/common/InfoCard';
@@ -7,7 +7,8 @@ import { useAppData } from '../../context/AppContext';
 import { useAuth } from '../../context/AuthContext';
 import useTabAccess from '../../hooks/useTabAccess';
 import { UNITS } from '../../config/units';
-import { fetchMultiUnit, postKeUnit, isConfigured, addLogEntry } from '../../services/googleSheets';
+import { postKeUnit, addLogEntry } from '../../services/googleSheets';
+import useDataYayasan, { labelWaktuData } from '../../hooks/useDataYayasan';
 import { todayWIB, formatTanggalTampil } from '../../db/helpers';
 import {
   siapkanDataYayasan, masterSiswa, kandidatLanjutJenjang, barisSiswaLanjutan, kategoriPerluDisalin,
@@ -22,6 +23,7 @@ const SHEETS_MASTER = ['siswa', 'kelas', 'tahunAjaran'];
 // versi lama tidak mengenal sheet itu (dan juga belum punya kolom potongan persen).
 const SHEETS_KEU = ['beasiswaKategori', 'beasiswaSiswa', 'konfirmasiTransfer'];
 const PERSEN_KEY = 'diskonSaudara_v1';
+const PERMINTAAN = { master: SHEETS_MASTER, keuangan: SHEETS_KEU };
 
 const chip = (u) => <span className="badge" style={{ background: u.soft, color: u.warna, fontWeight: 700 }}>{u.label}</span>;
 const namaTingkat = (t) => (/^\d+$/.test(t) ? 'kelas ' + t : t);
@@ -29,20 +31,9 @@ const sel = { padding: '7px 10px', border: '1px solid var(--border)', borderRadi
 
 export default function MasterSiswa() {
   const { tab, setTab, bolehTab } = useTabAccess('master-siswa', ['siswa', 'jenjang', 'saudara']);
-  const [raw, setRaw] = useState(null);
-  const [error, setError] = useState(null);
+  const { data: mentah, waktu, memperbarui, error, muat } = useDataYayasan(PERMINTAAN);
+  const raw = useMemo(() => mentah && { m: mentah.master, k: mentah.keuangan, keuTerbaru: UNITS.some(u => Array.isArray(mentah.keuangan?.[u.id]?.konfirmasiTransfer)) }, [mentah]);
   const [nowMs] = useState(() => new Date(todayWIB() + 'T12:00:00').getTime());
-
-  const muat = useCallback(async () => {
-    if (!isConfigured('master') || !isConfigured('keuangan')) { setError('Koneksi Google Sheets belum diatur.'); return; }
-    setError(null);
-    try {
-      const ids = UNITS.map(u => u.id);
-      const [m, k] = await Promise.all([fetchMultiUnit(ids, SHEETS_MASTER, 'master'), fetchMultiUnit(ids, SHEETS_KEU, 'keuangan')]);
-      setRaw({ m, k, keuTerbaru: ids.some(id => Array.isArray(k?.[id]?.konfirmasiTransfer)) });
-    } catch (err) { setError(err.message); }
-  }, []);
-  useEffect(() => { muat(); }, [muat]);
 
   const perUnit = useMemo(() => raw && siapkanDataYayasan(raw.m, raw.k), [raw]);
 
@@ -56,6 +47,7 @@ export default function MasterSiswa() {
         </div>
         <div className="card-body" style={{ background: 'transparent', padding: 20 }}>
           {!perUnit && !error && <p style={{ fontSize: 13, color: 'var(--muted)' }}>Memuat data semua unit...</p>}
+          {perUnit && <div style={{ textAlign: 'right', fontSize: 12, color: 'var(--muted)', margin: '-8px 0 8px' }}>{labelWaktuData(waktu, memperbarui)}</div>}
           {error && <p style={{ fontSize: 13, color: 'var(--red)' }}>{error}</p>}
           {perUnit && tab === 'siswa' && bolehTab('siswa') && <SemuaSiswa perUnit={perUnit} nowMs={nowMs} />}
           {perUnit && tab === 'jenjang' && bolehTab('jenjang') && <LanjutJenjang perUnit={perUnit} nowMs={nowMs} keuTerbaru={raw.keuTerbaru} muat={muat} />}

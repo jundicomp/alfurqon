@@ -69,19 +69,21 @@ Yayasan adalah simpul utama; tiap sekolah adalah sub-pengelolaan di dalamnya.
 
 ## Folder `dokumen/`
 
-Generator PDF dokumen penjualan (Rincian Fitur Unit SD, diagram alur, Perbandingan Demo vs
-Fitur Terbaru), terpisah dari aplikasi. Lihat `dokumen/README.md`. Data 60 fitur Unit SD
-ada di `dokumen/gen.py`; kalau fitur aplikasi bertambah, perbarui status di sana juga
-(dan dict `OV` di `dokumen/comp.py`) supaya dokumen tidak bertentangan dengan demo.
+Generator PDF dokumen penjualan **per unit TK/SD/SMP/SMA** (Rincian Fitur + diagram alur,
+Perbandingan Demo vs Fitur Terbaru), terpisah dari aplikasi. Lihat `dokumen/README.md`.
+Sejak v1.37.0 memakai Node saja (`node dokumen/buat.mjs`, PDF dicetak lewat Microsoft Edge);
+Python tidak diperlukan lagi. Data 60 fitur + profil unit ada di `dokumen/fitur.mjs`; kalau
+fitur aplikasi bertambah, perbarui `daftarFitur` dan `catatanDemo` di sana supaya dokumen
+tidak bertentangan dengan demo.
 `dokumen/hasil/` tidak di-commit (di-.gitignore) karena berisi dokumen penawaran.
 
 ## Status & pekerjaan berikutnya
 
 Sudah jalan: multi-unit tahap 1+2 (unit switcher, akun per unit, Dashboard Yayasan, Profil
 Yayasan, data contoh), v1.32.0 (Rekap Tunggakan: tab Wajib Lunas & Wali Kelas, Kartu SPP
-dengan tanggal bayar + cetak, penanda BARU), v1.32.1 (ikon menu + sidebar bisa diciutkan), v1.33.0 (Beasiswa lanjutan: potongan persen/rupiah, tanggal berakhir, riwayat per tahun ajaran, persetujuan, kuota, sumber dana, evaluasi, pengingat, tab Laporan, metode bayar "Bantuan Pihak Luar"), penanda BARU bernomor + halaman Daftar Tanda BARU, dan v1.34.0 (Sisi orang tua: kolom No WA & ID Keluarga, halaman #/orang-tua tanpa login, konfirmasi transfer + unggah bukti ke Drive, pengajuan beasiswa oleh ortu, tab Pengingat WA, menu Data Keluarga di yayasan), dan v1.35.0 (Master Siswa Yayasan: daftar lintas unit per NISN, Lanjut Jenjang TK>SD>SMP>SMA + beasiswa ikut, Diskon Saudara otomatis sebagai kategori beasiswa "Diskon Saudara (anak ke-2/ke-3 dst.)", tingkat kelas mengikuti unit), dan v1.36.0 (Keuangan tambahan: tab Kegiatan & Layanan di Tagihan & Biaya dgn tarif tipe "Layanan Bulanan"/"Opsional" ditagih per peserta lewat sheet Tagihan Lain, menu Tabungan Siswa, tab Anggaran di Laporan Keuangan).
-Dari 60 fitur rancangan Unit SD: **58 ada, 2 sebagian, 0 baru** (data di `dokumen/gen.py`;
-PDF di `dokumen/hasil/` belum dibuat ulang karena Python belum terpasang).
+dengan tanggal bayar + cetak, penanda BARU), v1.32.1 (ikon menu + sidebar bisa diciutkan), v1.33.0 (Beasiswa lanjutan: potongan persen/rupiah, tanggal berakhir, riwayat per tahun ajaran, persetujuan, kuota, sumber dana, evaluasi, pengingat, tab Laporan, metode bayar "Bantuan Pihak Luar"), penanda BARU bernomor + halaman Daftar Tanda BARU, dan v1.34.0 (Sisi orang tua: kolom No WA & ID Keluarga, halaman #/orang-tua tanpa login, konfirmasi transfer + unggah bukti ke Drive, pengajuan beasiswa oleh ortu, tab Pengingat WA, menu Data Keluarga di yayasan), dan v1.35.0 (Master Siswa Yayasan: daftar lintas unit per NISN, Lanjut Jenjang TK>SD>SMP>SMA + beasiswa ikut, Diskon Saudara otomatis sebagai kategori beasiswa "Diskon Saudara (anak ke-2/ke-3 dst.)", tingkat kelas mengikuti unit), v1.37.0 (Dashboard Yayasan, Data Keluarga & Master Siswa langsung tampil dari data terakhir lewat cache sessionStorage `multiCache_v1:` di `fetchMultiUnit` + hook `src/hooks/useDataYayasan.js`; cache dibuang tiap POST & logout; halaman orang tua tidak di-cache; generator dokumen pindah ke Node + versi TK/SMP/SMA), dan v1.36.0 (Keuangan tambahan: tab Kegiatan & Layanan di Tagihan & Biaya dgn tarif tipe "Layanan Bulanan"/"Opsional" ditagih per peserta lewat sheet Tagihan Lain, menu Tabungan Siswa, tab Anggaran di Laporan Keuangan).
+Dari 60 fitur rancangan Unit SD: **58 ada, 2 sebagian, 0 baru** (data di `dokumen/fitur.mjs`;
+PDF 4 unit di `dokumen/hasil/` sudah dibuat ulang di v1.37.0).
 
 ### Cara kerja yang disepakati J (Des 2026)
 
@@ -92,8 +94,8 @@ PDF di `dokumen/hasil/` belum dibuat ulang karena Python belum terpasang).
   bagian ini.
 - Setiap rilis: TAMBAHKAN entri baru di paling bawah `RILIS_BARU` (isi juga `ke` = alamat tujuan utk halaman #/tanda-baru; semua tanda bernomor 1..N, termasuk menu/grup; hapus tanda hanya kalau J perintahkan, pakai `selesai: true`) di `src/config/fiturBaru.js`
   (jangan hapus rilis lama; J ingin penanda BARU menumpuk dan bernomor urut supaya jumlah
-  fitur tambahan bisa dihitung). Perbarui status di `dokumen/gen.py` (P → T)
-  dan `OV` di `dokumen/comp.py`, serta angka di atas.
+  fitur tambahan bisa dihitung). Perbarui status di `dokumen/fitur.mjs` (P → T, dan `catatanDemo`),
+  jalankan `node dokumen/buat.mjs`, serta angka di atas.
 - Kalau kolom sheet / file `.gs` berubah: tambah kolom di AKHIR (kompatibel mundur, pola yang
   sudah dipakai di Code.gs), dan ingatkan J deploy ulang Apps Script (New version).
 - **Keputusan J (20 Des 2026): deploy ulang Apps Script dikerjakan SEKALIGUS DI AKHIR.**
@@ -144,9 +146,9 @@ Tempel ulang kedua file lalu Deploy > Manage deployments > edit > New version:
 4. **Keuangan tambahan** (SELESAI di v1.36.0; bisa dicicil, masing-masing berdiri sendiri): tabungan siswa,
    biaya kegiatan per kelas, biaya layanan pilihan (catering/antar-jemput), anggaran &
    realisasi.
-5. **Lain-lain** (berikutnya; sela kapan saja): performa Dashboard Yayasan saat data besar (ringkasan di
-   Apps Script, cache, fetch paralel, arsip tahun lama); dokumen versi TK / SMP / SMA;
-   buat ulang PDF di `dokumen/hasil/`.
+5. **Lain-lain** (SEBAGIAN SELESAI di v1.37.0: cache + fetch paralel, dokumen TK/SMP/SMA, PDF dibuat ulang).
+   Sisa: ringkasan rekap di Apps Script dan arsip tahun ajaran lama (butuh .gs, ikut deploy di akhir);
+   2 fitur sebagian (pengingat WA terjadwal otomatis, bayar tagihan keluarga sekali lintas unit).
 
 ### Catatan keamanan halaman orang tua (v1.34.0)
 

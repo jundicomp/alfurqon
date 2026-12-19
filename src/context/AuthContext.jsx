@@ -1,3 +1,4 @@
+import { hapusCacheMulti } from '../services/googleSheets';
 import { createContext, useContext, useState, useCallback, useEffect } from 'react';
 import { useAppData } from './AppContext';
 import { isConfigured, fetchUsersFromSheet, updateUserInSheet } from '../services/googleSheets';
@@ -138,7 +139,7 @@ export function AuthProvider({ children }) {
     if (currentUser && isUnitSekolah(currentUser.unit) && getUnitAktif() !== currentUser.unit) pindahUnit(currentUser.unit);
   }, [currentUser]);
 
-  const logout = useCallback(() => setCurrentUser(null), []);
+  const logout = useCallback(() => { hapusCacheMulti(); setCurrentUser(null); }, []);
 
   const verifyPassword = useCallback((password) => {
     if (!currentUser) return false;

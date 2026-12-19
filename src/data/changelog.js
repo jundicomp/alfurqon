@@ -4,6 +4,14 @@
 // rilis baru, tambahkan 1 entri baru di PALING ATAS array ini.
 export const CHANGELOG = [
   {
+    versi: '1.37.0',
+    tanggal: '2026-12-21',
+    poin: [
+      'Dashboard Yayasan, Data Keluarga, dan Master Siswa kini langsung tampil saat dibuka lagi: data terakhir ditampilkan dulu, lalu diperbarui otomatis di belakang layar. Waktu data terlihat di pojok kanan atas ("Data pukul ...") beserta tombol Muat Ulang',
+      'Data yang tersimpan sementara selalu dibuang setiap kali ada perubahan data dan saat keluar (logout), sehingga angka yang tampil tidak pernah ketinggalan setelah petugas menyimpan sesuatu',
+    ],
+  },
+  {
     versi: '1.36.0',
     tanggal: '2026-12-20',
     poin: [
