@@ -4,7 +4,27 @@ import { TINGKAT_OPTIONS } from './kelasFields';
 // kolom baru di paling kanan -- tidak perlu menggeser kolom yang sudah ada.
 export const TARIF_HEADERS = ['No', 'Tahun Ajaran', 'Jenis', 'Tipe', 'Nominal', 'Wajib', 'Kelas/Tingkat', 'Cicilan', 'Nominal Tetap'];
 
-export const TIPE_TARIF_OPTIONS = ['Bulanan (SPP)', 'Sekali Masuk', 'Per Tahun', 'Opsional'];
+// 'Layanan Bulanan' (v1.36.0): catering, antar-jemput, ekstrakurikuler -- ditagih per bulan HANYA
+// ke siswa peserta lewat Tagihan & Biaya > Kegiatan & Layanan. 'Opsional' = kegiatan utk peserta tertentu.
+export const TIPE_LAYANAN = 'Layanan Bulanan';
+export const TIPE_TARIF_OPTIONS = ['Bulanan (SPP)', 'Sekali Masuk', 'Per Tahun', 'Opsional', TIPE_LAYANAN];
+
+const NAMA_BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+
+// 12 bulan tahun ajaran "2026/2027" = Juli 2026 s/d Juni 2027. Jatuh tempo tgl 10.
+export function bulanTahunAjaran(label) {
+  const awal = parseInt(String(label), 10);
+  if (!awal) return [];
+  return Array.from({ length: 12 }, (_, i) => {
+    const m = (6 + i) % 12;
+    const y = awal + (6 + i >= 12 ? 1 : 0);
+    const mm = String(m + 1).padStart(2, '0');
+    return { key: `${y}-${mm}`, label: `${NAMA_BULAN[m]} ${y}`, jatuhTempo: `${y}-${mm}-10` };
+  });
+}
+
+// Nama tagihan layanan per bulan, mis. "Catering - Agustus 2026".
+export const namaTagihanLayanan = (jenis, bulan) => `${jenis} - ${bulan.label}`;
 
 // 'Semua Kelas' = berlaku sama utk semua tingkat (perilaku lama/default).
 // Pilih tingkat spesifik (1-6) kalau nominalnya beda per angkatan/kelas.
@@ -48,7 +68,9 @@ export function normalizeSheetTarif(row, idx) {
     no: row['No'],
     tahunAjaran: String(row['Tahun Ajaran'] ?? '').trim(),
     jenis: String(row['Jenis'] ?? '').trim(),
-    tipe: String(row['Tipe'] ?? '').trim(),
+    // Data contoh lama (sebelum v1.36.0) menulis Tipe 'Bulanan' -- dianggap SPP supaya
+    // Penerbitan SPP & Bayar Sekaligus tetap menemukan tarifnya.
+    tipe: String(row['Tipe'] ?? '').trim() === 'Bulanan' ? 'Bulanan (SPP)' : String(row['Tipe'] ?? '').trim(),
     nominal: Number(row['Nominal']) || 0,
     wajib: String(row['Wajib'] ?? '').trim(),
     // Baris lama (sebelum kolom ini ada) otomatis dianggap 'Semua Kelas' -- perilaku lama tetap jalan persis sama.

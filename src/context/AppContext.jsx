@@ -42,6 +42,7 @@ const HAK_AKSES_PAGES = [
   { id: 'pemasukan-pengeluaran', label: 'Pemasukan & Pengeluaran Lain', grup: 'Keuangan' },
   { id: 'tunggakan', label: 'Rekap Tunggakan', grup: 'Keuangan' },
   { id: 'beasiswa', label: 'Beasiswa', grup: 'Keuangan' },
+  { id: 'tabungan', label: 'Tabungan Siswa', grup: 'Keuangan' },
   { id: 'laporan-keuangan', label: 'Laporan Keuangan', grup: 'Keuangan' },
   { id: 'profil', label: 'Profil Sekolah & Tahun Ajaran', grup: 'Pengaturan' },
   { id: 'kelas', label: 'Data Kelas & Rombel', grup: 'Pengaturan' },
@@ -64,6 +65,7 @@ const HAK_AKSES_TABS = {
   tagihan: [
     { id: 'penerbitan', label: 'Penerbitan SPP' },
     { id: 'lain', label: 'Penerbitan Lain' },
+    { id: 'peserta', label: 'Kegiatan & Layanan' },
     { id: 'tarif', label: 'Tarif' },
   ],
   pembayaran: [
@@ -88,6 +90,7 @@ const HAK_AKSES_TABS = {
     { id: 'rekap', label: 'Rekapitulasi' },
     { id: 'labarugi', label: 'Laba Rugi' },
     { id: 'neraca', label: 'Neraca' },
+    { id: 'anggaran', label: 'Anggaran & Realisasi' },
   ],
   tunggakan: [
     { id: 'daftar', label: 'Daftar Tunggakan' },

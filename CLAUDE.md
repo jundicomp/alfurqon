@@ -79,8 +79,8 @@ ada di `dokumen/gen.py`; kalau fitur aplikasi bertambah, perbarui status di sana
 
 Sudah jalan: multi-unit tahap 1+2 (unit switcher, akun per unit, Dashboard Yayasan, Profil
 Yayasan, data contoh), v1.32.0 (Rekap Tunggakan: tab Wajib Lunas & Wali Kelas, Kartu SPP
-dengan tanggal bayar + cetak, penanda BARU), v1.32.1 (ikon menu + sidebar bisa diciutkan), v1.33.0 (Beasiswa lanjutan: potongan persen/rupiah, tanggal berakhir, riwayat per tahun ajaran, persetujuan, kuota, sumber dana, evaluasi, pengingat, tab Laporan, metode bayar "Bantuan Pihak Luar"), penanda BARU bernomor + halaman Daftar Tanda BARU, dan v1.34.0 (Sisi orang tua: kolom No WA & ID Keluarga, halaman #/orang-tua tanpa login, konfirmasi transfer + unggah bukti ke Drive, pengajuan beasiswa oleh ortu, tab Pengingat WA, menu Data Keluarga di yayasan), dan v1.35.0 (Master Siswa Yayasan: daftar lintas unit per NISN, Lanjut Jenjang TK>SD>SMP>SMA + beasiswa ikut, Diskon Saudara otomatis sebagai kategori beasiswa "Diskon Saudara (anak ke-2/ke-3 dst.)", tingkat kelas mengikuti unit).
-Dari 60 fitur rancangan Unit SD: **54 ada, 2 sebagian, 4 baru** (data di `dokumen/gen.py`;
+dengan tanggal bayar + cetak, penanda BARU), v1.32.1 (ikon menu + sidebar bisa diciutkan), v1.33.0 (Beasiswa lanjutan: potongan persen/rupiah, tanggal berakhir, riwayat per tahun ajaran, persetujuan, kuota, sumber dana, evaluasi, pengingat, tab Laporan, metode bayar "Bantuan Pihak Luar"), penanda BARU bernomor + halaman Daftar Tanda BARU, dan v1.34.0 (Sisi orang tua: kolom No WA & ID Keluarga, halaman #/orang-tua tanpa login, konfirmasi transfer + unggah bukti ke Drive, pengajuan beasiswa oleh ortu, tab Pengingat WA, menu Data Keluarga di yayasan), dan v1.35.0 (Master Siswa Yayasan: daftar lintas unit per NISN, Lanjut Jenjang TK>SD>SMP>SMA + beasiswa ikut, Diskon Saudara otomatis sebagai kategori beasiswa "Diskon Saudara (anak ke-2/ke-3 dst.)", tingkat kelas mengikuti unit), dan v1.36.0 (Keuangan tambahan: tab Kegiatan & Layanan di Tagihan & Biaya dgn tarif tipe "Layanan Bulanan"/"Opsional" ditagih per peserta lewat sheet Tagihan Lain, menu Tabungan Siswa, tab Anggaran di Laporan Keuangan).
+Dari 60 fitur rancangan Unit SD: **58 ada, 2 sebagian, 0 baru** (data di `dokumen/gen.py`;
 PDF di `dokumen/hasil/` belum dibuat ulang karena Python belum terpasang).
 
 ### Cara kerja yang disepakati J (Des 2026)
@@ -109,6 +109,8 @@ Tempel ulang kedua file lalu Deploy > Manage deployments > edit > New version:
 - `Code.gs` (Data Induk): kolom siswa No WA Orang Tua, ID Keluarga (v1.34.0).
 - `Code-Keuangan.gs`: kolom beasiswa lanjutan (v1.33.0), sheet Konfirmasi Transfer +
   action uploadFile ke Drive (v1.34.0; setujui izin Drive saat pertama dipakai).
+- `Code-Keuangan.gs` v1.36.0: sheet baru Tabungan Siswa & Anggaran (sebelum deploy, simpan ditahan:
+  versi lama mengalihkan sheet tak dikenal ke Tarif!).
 - Setelah deploy: login demo > Data Keluarga > Lengkapi Data Contoh.
 - Sebelum deploy Keuangan, tombol Terapkan Diskon Saudara dan "Bawa beasiswa" di Lanjut Jenjang
   sengaja ditahan (butuh potongan persen). Cek versi: MULTI keuangan mengembalikan konfirmasiTransfer.
@@ -139,10 +141,10 @@ Tempel ulang kedua file lalu Deploy > Manage deployments > edit > New version:
 3. **Penghubung antar-unit / Master Siswa Yayasan** (SELESAI di v1.35.0, tanpa perubahan .gs; ID siswa yayasan = NISN, tidak ada kolom baru).
    ID siswa yayasan, kelulusan kelas 6 → SMP yayasan otomatis (proses lulus sudah ada di
    Kenaikan Kelas), diskon saudara otomatis, beasiswa ikut naik jenjang.
-4. **Keuangan tambahan** (berikutnya; bisa dicicil, masing-masing berdiri sendiri): tabungan siswa,
+4. **Keuangan tambahan** (SELESAI di v1.36.0; bisa dicicil, masing-masing berdiri sendiri): tabungan siswa,
    biaya kegiatan per kelas, biaya layanan pilihan (catering/antar-jemput), anggaran &
    realisasi.
-5. **Lain-lain** (sela kapan saja): performa Dashboard Yayasan saat data besar (ringkasan di
+5. **Lain-lain** (berikutnya; sela kapan saja): performa Dashboard Yayasan saat data besar (ringkasan di
    Apps Script, cache, fetch paralel, arsip tahun lama); dokumen versi TK / SMP / SMA;
    buat ulang PDF di `dokumen/hasil/`.
 

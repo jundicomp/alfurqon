@@ -143,6 +143,17 @@ const SHEETS = {
     headers: ['No', 'Waktu', 'NISN', 'Nama Siswa', 'Rincian Tagihan', 'Ref Tagihan', 'Nominal',
       'Tanggal Transfer', 'Bank / Pengirim', 'Bukti', 'Status', 'Catatan', 'Diproses Oleh', 'No WA'],
   },
+  // Sejak v1.36.0: tabungan siswa (dana titipan, bukan pendapatan sekolah). Jenis = Setor / Tarik.
+  tabungan: {
+    name: 'Tabungan Siswa',
+    headers: ['No', 'Tanggal', 'NISN', 'Nama Siswa', 'Jenis', 'Nominal', 'Keterangan', 'Petugas'],
+  },
+  // Sejak v1.36.0: rencana anggaran per tahun ajaran. Jenis = Pemasukan / Pengeluaran;
+  // Kategori sama dgn kategori Pemasukan Lain / Pengeluaran (plus SPP & Biaya Lain).
+  anggaran: {
+    name: 'Anggaran',
+    headers: ['No', 'Tahun Ajaran', 'Jenis', 'Kategori', 'Nominal', 'Keterangan'],
+  },
 };
 
 function doGet(e) {

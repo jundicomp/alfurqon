@@ -60,6 +60,14 @@ export const RILIS_BARU = [
       { id: 'master.kenaikan-info', nama: 'Petunjuk Lanjut Jenjang di Kenaikan Kelas', ke: '/siswa?tab=kenaikan', petunjuk: 'Buka di salah satu unit (TK, SD, atau SMP)' },
     ],
   },
+  {
+    versi: '1.36.0',
+    tanda: [
+      { id: 'tab.tagihan.peserta', nama: 'Tab Kegiatan & Layanan: tagihan hanya untuk siswa peserta (study tour, catering, antar-jemput)', ke: '/tagihan?tab=peserta' },
+      { id: 'menu.tabungan', nama: 'Menu Tabungan Siswa (setor, tarik, buku tabungan)', ke: '/tabungan' },
+      { id: 'tab.laporan.anggaran', nama: 'Tab Anggaran & Realisasi di Laporan Keuangan', ke: '/laporan-keuangan?tab=anggaran' },
+    ],
+  },
 ];
 
 export const VERSI_FITUR_BARU = RILIS_BARU[RILIS_BARU.length - 1].versi;

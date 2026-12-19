@@ -118,7 +118,12 @@ export async function isiDataContoh(units, onProgress = () => {}) {
     });
     await step(`${L}: ${siswa.length} siswa`, () => postKeUnit(u.id, { action: 'bulkAdd', sheet: 'siswa', rows: siswa }));
 
-    await step(`${L}: tarif SPP`, () => postKeUnit(u.id, { action: 'add', sheet: 'tarif', row: { 'Tahun Ajaran': ta.label, Jenis: 'SPP', Tipe: 'Bulanan', Nominal: c.spp, Wajib: 'Ya', 'Kelas/Tingkat': 'Semua Kelas', 'Nominal Tetap': 'Ya' } }, 'keuangan'));
+    await step(`${L}: tarif SPP`, () => postKeUnit(u.id, { action: 'add', sheet: 'tarif', row: { 'Tahun Ajaran': ta.label, Jenis: 'SPP', Tipe: 'Bulanan (SPP)', Nominal: c.spp, Wajib: 'Ya', 'Kelas/Tingkat': 'Semua Kelas', 'Nominal Tetap': 'Ya' } }, 'keuangan'));
+    // Contoh biaya untuk tab Kegiatan & Layanan (v1.36.0): ditagihkan hanya ke peserta.
+    await step(`${L}: tarif kegiatan & layanan`, () => postKeUnit(u.id, { action: 'bulkAdd', sheet: 'tarif', rows: [
+      { 'Tahun Ajaran': ta.label, Jenis: 'Catering', Tipe: 'Layanan Bulanan', Nominal: 250000, Wajib: 'Tidak', 'Kelas/Tingkat': 'Semua Kelas', 'Nominal Tetap': 'Ya' },
+      { 'Tahun Ajaran': ta.label, Jenis: `Study Tour ${/^\d+$/.test(c.tingkat[c.tingkat.length - 1]) ? 'Kelas ' : ''}${c.tingkat[c.tingkat.length - 1]}`, Tipe: 'Opsional', Nominal: 750000, Wajib: 'Tidak', 'Kelas/Tingkat': c.tingkat[c.tingkat.length - 1], 'Nominal Tetap': 'Tidak' },
+    ] }, 'keuangan'));
 
     const tagihan = [];
     siswa.forEach(s => ta.daftar.forEach(b => tagihan.push({

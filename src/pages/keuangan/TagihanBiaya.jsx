@@ -1,12 +1,14 @@
 import Page from '../../components/layout/Page';
 import PenerbitanSppTab from './PenerbitanSppTab';
 import PenerbitanLainTab from './PenerbitanLainTab';
+import PenerbitanPesertaTab from './PenerbitanPesertaTab';
+import BadgeBaru from '../../components/common/BadgeBaru';
 import TarifTab from './TarifTab';
 import { isConfigured } from '../../services/googleSheets';
 import useTabAccess from '../../hooks/useTabAccess';
 
 export default function TagihanBiaya() {
-  const { tab, setTab, bolehTab } = useTabAccess('tagihan', ['penerbitan', 'lain', 'tarif']);
+  const { tab, setTab, bolehTab } = useTabAccess('tagihan', ['penerbitan', 'lain', 'peserta', 'tarif']);
 
   return (
     <Page pageId="tagihan" title="Tagihan & Biaya" path="Keuangan / Tagihan & Biaya">
@@ -21,11 +23,13 @@ export default function TagihanBiaya() {
         <div className="seg-tabs">
           {bolehTab('penerbitan') && <button className={`seg-tab ${tab === 'penerbitan' ? 'active' : ''}`} onClick={() => setTab('penerbitan')}>📅 PENERBITAN SPP</button>}
           {bolehTab('lain') && <button className={`seg-tab ${tab === 'lain' ? 'active' : ''}`} onClick={() => setTab('lain')}>🧾 PENERBITAN LAIN</button>}
+          {bolehTab('peserta') && <button className={`seg-tab ${tab === 'peserta' ? 'active' : ''}`} onClick={() => setTab('peserta')}>🎒 KEGIATAN & LAYANAN<BadgeBaru id="tab.tagihan.peserta" /></button>}
           {bolehTab('tarif') && <button className={`seg-tab ${tab === 'tarif' ? 'active' : ''}`} onClick={() => setTab('tarif')}>💰 TARIF</button>}
         </div>
         <div className="card-body" style={{ background: 'transparent', padding: 20 }}>
           {tab === 'penerbitan' && bolehTab('penerbitan') && <PenerbitanSppTab />}
           {tab === 'lain' && bolehTab('lain') && <PenerbitanLainTab />}
+          {tab === 'peserta' && bolehTab('peserta') && <PenerbitanPesertaTab />}
           {tab === 'tarif' && bolehTab('tarif') && <TarifTab />}
         </div>
       </div>

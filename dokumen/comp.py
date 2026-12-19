@@ -17,6 +17,10 @@ OV={
  'Daftar siswa wajib lunas':('a','Rekap Tunggakan > Wajib Lunas: per rombel, siap cetak dengan kolom paraf.'),
  'Pengingat lewat WhatsApp':('s','Tombol Kirim WA dengan rincian tagihan per keluarga; pengiriman terjadwal otomatis belum.'),
  'Tagihan keluarga':('s','Tagihan semua anak (lintas unit) tampil dan dicetak bersama; pembayaran tetap dicatat per sekolah.'),
+ 'Tabungan siswa':('a','Menu Tabungan Siswa: setor, tarik, saldo per siswa, dan buku tabungan yang bisa dicetak.'),
+ 'Biaya kegiatan per kelas':('a','Tagihan & Biaya > Kegiatan & Layanan: biaya ditagihkan hanya ke siswa peserta, bisa disaring per kelas/rombel.'),
+ 'Biaya layanan pilihan':('a','Tarif tipe Layanan Bulanan (catering, antar-jemput) ditagih per bulan ke pelanggan saja.'),
+ 'Anggaran & realisasi':('a','Laporan Keuangan > Anggaran: rencana per kategori dibanding pemasukan/pengeluaran tahun ajaran.'),
  'Laporan wali kelas':('a','Rekap Tunggakan > Wali Kelas: ringkasan per rombel dan rincian siswa.'),
 }
 groups=[]
@@ -77,6 +81,6 @@ html=f'''<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Perba
 <h2 class="s">Sudah ada di demo, di luar daftar 5 bagian</h2>
 <ul class="extra">{extra}</ul>
 {secs.replace("<section>","<section class=\"first\">",1)}
-<div class="end"><b>Kesimpulan:</b> fondasi Unit SD (data siswa, guru, keuangan, dan laporan) sudah matang di versi demo. Sisi orang tua, beasiswa lanjutan, dan penghubung antar-unit yayasan sudah berjalan; pekerjaan berikutnya terutama keuangan tambahan (tabungan, biaya kegiatan, layanan pilihan, anggaran).</div>
+<div class="end"><b>Kesimpulan:</b> fondasi Unit SD (data siswa, guru, keuangan, dan laporan) sudah matang di versi demo. Sisi orang tua, beasiswa lanjutan, penghubung antar-unit yayasan, dan keuangan tambahan sudah berjalan; yang tersisa adalah pengingat WhatsApp terjadwal otomatis dan pembayaran tagihan keluarga sekaligus lintas unit.</div>
 </body></html>'''
 open('comp.html','w',encoding='utf-8').write(html); print(cnt)

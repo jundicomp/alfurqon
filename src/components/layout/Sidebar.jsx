@@ -142,6 +142,7 @@ export default function Sidebar() {
           <Item ciut={ciut} to="/pemasukan-pengeluaran" icon={NavIcon.arus} label="Pemasukan & Pengeluaran Lain" canAccess={canAccess('pemasukan-pengeluaran')} />
           <Item ciut={ciut} to="/tunggakan" icon={NavIcon.tunggakan} label="Rekap Tunggakan" baru="menu.tunggakan" canAccess={canAccess('tunggakan')} />
           <Item ciut={ciut} to="/beasiswa" icon={NavIcon.beasiswa} label="Beasiswa" canAccess={canAccess('beasiswa')} />
+          <Item ciut={ciut} to="/tabungan" icon={NavIcon.tabungan} label="Tabungan Siswa" canAccess={canAccess('tabungan')} />
           <Item ciut={ciut} to="/laporan-keuangan" icon={NavIcon.laporan} label="Laporan Keuangan" canAccess={canAccess('laporan-keuangan')} />
         </NavGroup>
 

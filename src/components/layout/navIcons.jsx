@@ -13,6 +13,7 @@ export const NavIcon = {
   check: <svg {...P}><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /><path d="m8 11 2 2 4-4" /></svg>,
   arus: <svg {...P}><path d="M7 4v16" /><path d="m3 8 4-4 4 4" /><path d="M17 20V4" /><path d="m21 16-4 4-4-4" /></svg>,
   tunggakan: <svg {...P}><circle cx="12" cy="13" r="8" /><path d="M12 9v4l2.5 2.5" /><path d="M9 2h6" /></svg>,
+  tabungan: <svg {...P}><path d="M19 10c0-3.3-3.1-6-7-6s-7 2.7-7 6c0 2 1.1 3.7 2.8 4.8L8 19h3l.5-2h1l.5 2h3l.2-4.2c1.7-1.1 2.8-2.8 2.8-4.8z" /><path d="M10 3.5 12 2l2 1.5" /><circle cx="9.5" cy="9.5" r=".6" /></svg>,
   beasiswa: <svg {...P}><path d="M22 10 12 5 2 10l10 5z" /><path d="M6 12v5c3 2 9 2 12 0v-5" /><path d="M22 10v6" /></svg>,
   laporan: <svg {...P}><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z" /><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5" /><path d="M9 8h7M9 12h5" /></svg>,
   sekolah: <svg {...P}><path d="M3 21h18" /><path d="M5 21V10l7-5 7 5v11" /><path d="M10 21v-5h4v5" /><path d="M12 5V2l3 1.5L12 5" /></svg>,

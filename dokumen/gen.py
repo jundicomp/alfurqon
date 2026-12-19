@@ -31,7 +31,7 @@ K=[
  ('Bayar beberapa bulan / cicilan','Pembayaran sekaligus untuk beberapa bulan, atau dicicil.',T),
  ('Pemasukan lain','Dana di luar SPP seperti donasi, bantuan, atau dana BOS.',T),
  ('Rekap harian & bulanan','Jumlah uang masuk hari ini dan bulan ini.',T),
- ('Tabungan siswa','Mencatat setoran dan penarikan tabungan siswa.',P),
+ ('Tabungan siswa','Mencatat setoran dan penarikan tabungan siswa.',T),
  ('Konfirmasi transfer','Orang tua mengirim bukti transfer, bendahara memeriksa lalu mencatatnya.',T)]),
 ('b','Biaya-biaya',[
  ('Daftar tarif','Besaran SPP dan biaya lain (uang pangkal, buku, seragam) diatur per kelas.',T),
@@ -40,8 +40,8 @@ K=[
  ('Daftar tunggakan','Siswa yang belum membayar, jumlahnya, dan sudah berapa lama.',T),
  ('Penghapusan tunggakan','Tunggakan dapat dihapus dengan alasan yang tercatat.',T),
  ('Pengeluaran sekolah','Mencatat biaya operasional seperti listrik, alat tulis, dan honor.',T),
- ('Biaya kegiatan per kelas','Study tour, perpisahan kelas 6, dsb. hanya ditagihkan ke kelas yang ikut.',P),
- ('Biaya layanan pilihan','Catering, antar-jemput, dan ekstrakurikuler hanya untuk siswa peserta.',P)]),
+ ('Biaya kegiatan per kelas','Study tour, perpisahan kelas 6, dsb. hanya ditagihkan ke kelas yang ikut.',T),
+ ('Biaya layanan pilihan','Catering, antar-jemput, dan ekstrakurikuler hanya untuk siswa peserta.',T)]),
 ('c','Laporan Keuangan',[
  ('Laba rugi','Perbandingan seluruh pemasukan dan pengeluaran sekolah.',T),
  ('Buku besar','Catatan rinci keluar-masuk uang per akun.',T),
@@ -49,8 +49,8 @@ K=[
  ('Neraca','Gambaran harta dan kewajiban sekolah.',T),
  ('Rekap tunggakan','Total tunggakan per kelas dan per siswa.',T),
  ('Unduh laporan','Ekspor laporan ke Excel atau PDF.',T),
- ('Anggaran & realisasi','Perbandingan rencana anggaran dengan pemakaian di tahun ajaran berjalan.',P),
- ('Laporan ke yayasan','Laporan SD otomatis masuk ke rekap yayasan tanpa dikirim manual.',P)]),
+ ('Anggaran & realisasi','Perbandingan rencana anggaran dengan pemakaian di tahun ajaran berjalan.',T),
+ ('Laporan ke yayasan','Laporan SD otomatis masuk ke rekap yayasan tanpa dikirim manual.',T)]),
 ]
 B=[
 ('a','Jenis Beasiswa',[

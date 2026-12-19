@@ -381,3 +381,15 @@ export async function unggahFileKeUnit(unit, fileData) {
   if (!json.url) throw new Error('File tidak tersimpan. Pastikan Apps Script Keuangan sudah versi terbaru.');
   return json.url;
 }
+
+// ---- Sheet baru v1.36.0 (Tabungan Siswa, Anggaran) ----
+// Diambil lewat mode MULTI supaya ketahuan apakah Apps Script Keuangan sudah versi baru:
+// versi lama tidak mengenal sheet ini dan TIDAK mengembalikan kuncinya (permintaan biasa
+// malah dialihkan ke sheet Tarif, dan simpan pun akan masuk ke Tarif -- jadi menulis
+// HANYA boleh setelah `siap` bernilai true).
+export async function fetchSheetBaruKeuangan(key) {
+  const unit = getUnitAktif();
+  const data = await fetchMultiUnit([unit], [key], 'keuangan');
+  const rows = data?.[unit]?.[key];
+  return { siap: Array.isArray(rows), rows: Array.isArray(rows) ? rows : [] };
+}

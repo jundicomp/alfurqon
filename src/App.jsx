@@ -25,6 +25,7 @@ import TagihanBiaya from './pages/keuangan/TagihanBiaya';
 import CekDataSistem from './pages/keuangan/CekDataSistem';
 import PemasukanPengeluaran from './pages/keuangan/PemasukanPengeluaran';
 import BeasiswaPage from './pages/keuangan/BeasiswaPage';
+import TabunganSiswa from './pages/keuangan/TabunganSiswa';
 import RekapTunggakan from './pages/keuangan/RekapTunggakan';
 import LaporanKeuangan from './pages/keuangan/LaporanKeuangan';
 import ComingSoon from './pages/ComingSoon';
@@ -71,6 +72,7 @@ function Gate() {
         <Route path="/pembayaran" element={<Pembayaran />} />
         <Route path="/pemasukan-pengeluaran" element={<PemasukanPengeluaran />} />
         <Route path="/beasiswa" element={<BeasiswaPage />} />
+        <Route path="/tabungan" element={<TabunganSiswa />} />
         <Route path="/tunggakan" element={<RekapTunggakan />} />
         <Route path="/laporan-keuangan" element={<LaporanKeuangan />} />
         {PLACEHOLDER_PAGES.map(p => (

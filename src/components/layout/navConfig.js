@@ -23,6 +23,7 @@ const NAV_UNIT = [
       { to: '/pemasukan-pengeluaran', pageId: 'pemasukan-pengeluaran', label: 'Pemasukan & Pengeluaran Lain' },
       { to: '/tunggakan', pageId: 'tunggakan', label: 'Rekap Tunggakan' },
       { to: '/beasiswa', pageId: 'beasiswa', label: 'Beasiswa' },
+      { to: '/tabungan', pageId: 'tabungan', label: 'Tabungan Siswa' },
       { to: '/laporan-keuangan', pageId: 'laporan-keuangan', label: 'Laporan Keuangan' },
     ],
   },

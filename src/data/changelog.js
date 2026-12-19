@@ -4,6 +4,19 @@
 // rilis baru, tambahkan 1 entri baru di PALING ATAS array ini.
 export const CHANGELOG = [
   {
+    versi: '1.36.0',
+    tanggal: '2026-12-20',
+    poin: [
+      'BARU -- tab "Kegiatan & Layanan" di Tagihan & Biaya: biaya yang hanya untuk siswa tertentu (study tour, perpisahan, lomba) ditagihkan ke peserta yang dipilih, bisa disaring per kelas dan rombel',
+      'BARU -- tipe tarif "Layanan Bulanan" untuk catering, antar-jemput, atau ekstrakurikuler: ditagih per bulan hanya ke pelanggannya, dengan tombol "Peserta sebelumnya" supaya bulan berikutnya tidak perlu memilih ulang. Tagihannya otomatis ikut di Pembayaran, Rekap Tunggakan, Pengingat WA, dan halaman Cek Tagihan orang tua',
+      'BARU -- menu Tabungan Siswa: catat setoran dan penarikan, saldo per siswa, dan buku tabungan yang bisa dicetak. Tabungan dicatat sebagai dana titipan, bukan pemasukan sekolah',
+      'BARU -- tab "Anggaran" di Laporan Keuangan: rencana anggaran pemasukan dan pengeluaran per kategori untuk satu tahun ajaran, dibandingkan langsung dengan realisasinya beserta persentase capaian, dan bisa dicetak',
+      'Perbaikan: tarif SPP dari data contoh lama (tipe "Bulanan") kini dikenali sebagai SPP, sehingga Penerbitan SPP dan Bayar Sekaligus menemukan tarifnya',
+      'Perbaikan: pembayaran tanggal 1 Juli tidak lagi terbaca sebagai 30 Juni pada perhitungan per tahun ajaran',
+      'Catatan untuk admin: Tabungan Siswa dan pengisian Anggaran aktif setelah Apps Script Keuangan diperbarui (Deploy > Manage deployments > New version)',
+    ],
+  },
+  {
     versi: '1.35.0',
     tanggal: '2026-12-20',
     poin: [
