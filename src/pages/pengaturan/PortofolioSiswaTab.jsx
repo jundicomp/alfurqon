@@ -32,7 +32,7 @@ export default function PortofolioSiswaTab() {
   const { siswa, allTagihan, tagihanTerbayar, beasiswaSiswa, beasiswaKategori } = useAppData();
   const [cari, setCari] = useState('');
   const [dipilih, setDipilih] = useState(null);
-  const beasiswaDipilih = dipilih ? beasiswaSiswa.find(b => b.nisn === dipilih.nisn) : null;
+  const beasiswaDipilih = dipilih ? [...beasiswaSiswa].reverse().find(b => b.nisn === dipilih.nisn && b.status === 'Disetujui') : null;
   const inputRef = useRef(null);
 
   const saran = useMemo(() => {

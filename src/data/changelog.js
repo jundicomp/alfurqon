@@ -4,6 +4,20 @@
 // rilis baru, tambahkan 1 entri baru di PALING ATAS array ini.
 export const CHANGELOG = [
   {
+    versi: '1.33.0',
+    tanggal: '2026-12-19',
+    poin: [
+      'BARU -- potongan beasiswa sekarang bisa dalam Rupiah atau Persen (mis. 50% SPP, atau 100% untuk gratis penuh). Kategori lama tetap dihitung dalam rupiah seperti sebelumnya',
+      'BARU -- Kategori Beasiswa bisa diisi sumber dana (yayasan, donatur, BAZNAS, pemerintah), nama donatur, dana tersedia per tahun ajaran, kuota penerima, dan jadwal evaluasi (per semester atau per tahun)',
+      'BARU -- penerima beasiswa punya tanggal berakhir: setelah tanggal itu, tagihan baru tidak lagi dipotong. Setiap catatan juga menyimpan tahun ajarannya, sehingga riwayat beasiswa siswa dari tahun ke tahun bisa dilihat (saring per tahun ajaran dan status)',
+      'BARU -- alur persetujuan: staf TU mencatat pengajuan beasiswa, lalu Kepala Sekolah atau Admin menyetujui atau menolaknya. Potongan baru berlaku setelah disetujui. Kuota penerima dicek otomatis',
+      'BARU -- kotak "Perlu ditindaklanjuti" di tab Siswa Penerima: pengajuan yang menunggu persetujuan, beasiswa yang berakhir dalam 30 hari, dan beasiswa yang sudah waktunya dievaluasi. Tombol Evaluasi untuk melanjutkan atau menghentikan beasiswa, dan tombol Hentikan agar riwayat tetap tersimpan',
+      'BARU -- tab "Laporan" di menu Beasiswa: rekap nilai beasiswa per kategori per bulan (bisa dicetak dan diunduh ke Excel), laporan untuk donatur (penerima, nilai tersalur, dan sisa dana), serta daftar bantuan dari luar',
+      'BARU -- bantuan dari luar seperti PIP/KIP bisa dicatat sebagai pembayaran atas nama siswa: pilih metode "Bantuan Pihak Luar (PIP, dll)" saat mencatat pembayaran',
+      'Penting untuk admin: perbarui kode Apps Script Keuangan (Deploy > Manage deployments > New version) agar kolom-kolom baru di sheet Beasiswa ikut tersimpan',
+    ],
+  },
+  {
     versi: '1.32.1',
     tanggal: '2026-12-19',
     poin: [

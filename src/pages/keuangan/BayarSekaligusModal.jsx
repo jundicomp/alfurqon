@@ -4,7 +4,7 @@ import { useAppData } from '../../context/AppContext';
 import { useAuth } from '../../context/AuthContext';
 import { BULAN_ID, todayWIB, parseTanggalFleksibel } from '../../db/helpers';
 import { statusTagihan } from '../../db/tagihanHelpers';
-import { nominalEfektifTagihan, nominalSppSaatTerbit } from '../../db/beasiswaFields';
+import { nominalEfektifTagihan, nominalSppSaatTerbit, keteranganPotongan } from '../../db/beasiswaFields';
 import { cariTarifSppUntukKelas } from '../../db/tarifFields';
 import { METODE_BAYAR_OPTIONS, SARAN_AKUN_PER_METODE } from '../../db/pembayaranFields';
 import { akunAktivaOptions } from '../../db/akunBukuBesarFields';
@@ -136,7 +136,7 @@ export default function BayarSekaligusModal({ siswa, onClose }) {
           'Tahun Kalender': j.calYear,
           Nominal: j.nominal,
           'Jatuh Tempo': `10/${j.monthIdx + 1}/${j.calYear}`,
-          Keterangan: j.potongan ? `Potongan Beasiswa: ${j.potongan.nama} (${formatRupiah(j.potongan.potonganSpp)})` : '',
+          Keterangan: j.potongan ? keteranganPotongan(j.potongan, j.potongan.nilai) : '',
         }));
         await bulkAddTagihanSppToSheet(rows);
         const rawTerbaru = await fetchTagihanSppFromSheet();

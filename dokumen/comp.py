@@ -3,15 +3,16 @@ S,K,B,T=gen.S,gen.K,gen.B,gen.T
 OV={
  'Data orang tua':('a','Nama ayah, ibu, dan pekerjaan sudah ada di data siswa.'),
  'Kelulusan ke SMP yayasan':('s','Proses lulus kelas 6 sudah ada; perpindahan otomatis ke SMP yayasan belum.'),
- 'Besaran potongan':('s','Demo memakai potongan rupiah (bisa sampai gratis penuh); pilihan persen ditambahkan.'),
- 'Masa berlaku':('s','Demo: berlaku mulai tagihan berikutnya; tanggal berakhir belum bisa diatur.'),
- 'Riwayat beasiswa':('s','Penerima aktif sudah terlihat; riwayat per tahun ajaran dirapikan.'),
+ 'Besaran potongan':('a','Potongan bisa dalam rupiah atau persen, untuk SPP maupun biaya lain.'),
+ 'Masa berlaku':('a','Tanggal mulai dan tanggal berakhir; tercatat per tahun ajaran.'),
+ 'Riwayat beasiswa':('a','Semua catatan beasiswa per tahun ajaran, termasuk yang sudah berhenti.'),
  'Laporan ke yayasan':('a','Sudah berjalan lewat Dashboard Yayasan di versi multi-unit.'),
  'Unduh laporan':('a','Ekspor Excel dan cetak/simpan PDF dari browser.'),
  'Kwitansi otomatis':('a','Kwitansi bisa dicetak atau disimpan sebagai gambar.'),
  'Pengaturan hak akses':('a','Menu per jabatan diatur di Manajemen Hak Akses.'),
  'Kartu SPP siswa':('a','Kartu 12 bulan dengan tanggal bayar; bisa dicetak atau dikirim sebagai gambar.'),
  'Daftar siswa wajib lunas':('a','Rekap Tunggakan > Wajib Lunas: per rombel, siap cetak dengan kolom paraf.'),
+ 'Proses persetujuan':('a','Pengajuan oleh TU, disetujui atau ditolak Kepala Sekolah. Pengajuan oleh orang tua menyusul.'),
  'Laporan wali kelas':('a','Rekap Tunggakan > Wali Kelas: ringkasan per rombel dan rincian siswa.'),
 }
 groups=[]

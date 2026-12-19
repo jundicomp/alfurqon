@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { bulkAddToSheet, addLogEntry, fetchTagihanLainFromSheet, updateTagihanLainInSheet, deleteTagihanLainFromSheet } from '../../services/googleSheets';
 import { formatRupiah, todayWIB, parseTanggalFleksibel } from '../../db/helpers';
 import { TAGIHAN_LAIN_HEADERS, TAGIHAN_LAIN_EDIT_FIELDS } from '../../db/tagihanHelpers';
+import { nominalSppSaatTerbit, keteranganPotongan } from '../../db/beasiswaFields';
 import { useAppData } from '../../context/AppContext';
 import { useAuth } from '../../context/AuthContext';
 import ProgressModal from '../../components/common/ProgressModal';
@@ -38,16 +39,9 @@ export default function PenerbitanLainTab() {
   }, [tarifTahunIni, siswaAktif, tagihanTahunIni]);
 
   function nominalSetelahBeasiswa(nisn, nominalPenuh) {
-    const b = beasiswaSiswa.find(x => x.nisn === nisn);
-    if (!b) return { nominal: nominalPenuh, potongan: null };
-    // Sama seperti SPP: potongan cuma berlaku kalau tagihan ini diterbitkan (hari ini)
-    // PADA ATAU SETELAH Tanggal Mulai beasiswanya.
-    const mulai = parseTanggalFleksibel(b.tanggalMulai);
-    if (mulai && Date.now() < mulai.getTime()) return { nominal: nominalPenuh, potongan: null };
-    const kategori = beasiswaKategori.find(k => k.nama === b.kategoriBeasiswa);
-    if (!kategori || !kategori.potonganBiayaLain) return { nominal: nominalPenuh, potongan: null };
-    const nominal = Math.max(0, nominalPenuh - kategori.potonganBiayaLain);
-    return { nominal, potongan: kategori };
+    // Sama seperti SPP: potongan berlaku kalau beasiswanya disetujui & masih berlaku
+    // pada hari tagihan ini diterbitkan (rupiah atau persen, lihat beasiswaFields.js).
+    return nominalSppSaatTerbit(nisn, nominalPenuh, Date.now(), beasiswaSiswa, beasiswaKategori, parseTanggalFleksibel, 'LAIN');
   }
 
   async function terbitkan(item) {
@@ -71,7 +65,7 @@ export default function PenerbitanLainTab() {
             Wajib: item.tarif.wajib,
             Nominal: nominal,
             'Jatuh Tempo': todayWIB(),
-            Keterangan: potongan ? `Potongan Beasiswa: ${potongan.nama} (${formatRupiah(potongan.potonganBiayaLain)})` : '',
+            Keterangan: potongan ? keteranganPotongan(potongan, potongan.nilai) : '',
             Cicilan: item.tarif.cicilan || '',
             // Disalin dari Tarif -- lihat catatan lengkap di tarifFields.js/tagihanHelpers.js.
             'Nominal Tetap': item.tarif.nominalTetap ? 'Ya' : 'Tidak',

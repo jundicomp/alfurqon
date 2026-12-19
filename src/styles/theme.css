@@ -238,6 +238,7 @@ tr:hover td{background:var(--row-hover);}
   body.printing-mode .print-target * { visibility: visible !important; }
   body.printing-mode .print-target { position: absolute; left: 0; top: 0; width: 100%; padding: 20px; }
   body.printing-mode .no-print { display: none !important; }
+  body.printing-mode .only-print { display: block !important; }
   /* Browser SECARA DEFAULT membuang warna latar saat cetak/save-as-PDF (demi hemat
      tinta) -- baris ini memaksa warna (mis. header tabel hijau) tetap tercetak. */
   body.printing-mode .print-target * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
@@ -485,3 +486,4 @@ tr:hover td{background:var(--row-hover);}
 .sidebar.ciut .nav-item .nav-ico svg{width:25px;height:25px;}
 .sidebar.ciut .nav-unit-chip{min-width:34px;height:24px;font-size:11px;border-radius:6px;padding:0 4px;}
 .sidebar.ciut .sidebar-foot{padding:12px 0;text-align:center;}
+.only-print{display:none;}

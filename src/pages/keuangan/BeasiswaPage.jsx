@@ -1,11 +1,13 @@
 import Page from '../../components/layout/Page';
 import BeasiswaKategoriTab from './BeasiswaKategoriTab';
 import BeasiswaSiswaTab from './BeasiswaSiswaTab';
+import BeasiswaLaporanTab from './BeasiswaLaporanTab';
+import BadgeBaru from '../../components/common/BadgeBaru';
 import { isConfigured } from '../../services/googleSheets';
 import useTabAccess from '../../hooks/useTabAccess';
 
 export default function BeasiswaPage() {
-  const { tab, setTab, bolehTab } = useTabAccess('beasiswa', ['kategori', 'siswa']);
+  const { tab, setTab, bolehTab } = useTabAccess('beasiswa', ['kategori', 'siswa', 'laporan']);
 
   return (
     <Page pageId="beasiswa" title="Beasiswa" path="Keuangan / Beasiswa">
@@ -17,12 +19,14 @@ export default function BeasiswaPage() {
 
       <div className="card">
         <div className="seg-tabs">
-          {bolehTab('kategori') && <button className={`seg-tab ${tab === 'kategori' ? 'active' : ''}`} onClick={() => setTab('kategori')}>🏷️ KATEGORI BEASISWA</button>}
-          {bolehTab('siswa') && <button className={`seg-tab ${tab === 'siswa' ? 'active' : ''}`} onClick={() => setTab('siswa')}>👥 SISWA PENERIMA</button>}
+          {bolehTab('kategori') && <button className={`seg-tab ${tab === 'kategori' ? 'active' : ''}`} onClick={() => setTab('kategori')}>🏷️ KATEGORI BEASISWA<BadgeBaru id="tab.beasiswa.kategori" /></button>}
+          {bolehTab('siswa') && <button className={`seg-tab ${tab === 'siswa' ? 'active' : ''}`} onClick={() => setTab('siswa')}>👥 SISWA PENERIMA<BadgeBaru id="tab.beasiswa.siswa" /></button>}
+          {bolehTab('laporan') && <button className={`seg-tab ${tab === 'laporan' ? 'active' : ''}`} onClick={() => setTab('laporan')}>📊 LAPORAN<BadgeBaru id="tab.beasiswa.laporan" /></button>}
         </div>
         <div className="card-body" style={{ background: 'transparent', padding: 20 }}>
           {tab === 'kategori' && bolehTab('kategori') && <BeasiswaKategoriTab />}
           {tab === 'siswa' && bolehTab('siswa') && <BeasiswaSiswaTab />}
+          {tab === 'laporan' && bolehTab('laporan') && <BeasiswaLaporanTab />}
         </div>
       </div>
     </Page>

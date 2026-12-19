@@ -128,11 +128,13 @@ const SHEETS = {
   },
   beasiswaKategori: {
     name: 'Beasiswa Kategori',
-    headers: ['No', 'Nama Kategori', 'Keterangan', 'Potongan SPP (Rp)', 'Potongan Biaya Lain (Rp)'],
+    headers: ['No', 'Nama Kategori', 'Keterangan', 'Potongan SPP (Rp)', 'Potongan Biaya Lain (Rp)',
+      'Tipe Potongan', 'Sumber Dana', 'Nama Donatur', 'Dana Tersedia (Rp)', 'Kuota Penerima', 'Evaluasi'],
   },
   beasiswaSiswa: {
     name: 'Beasiswa Siswa',
-    headers: ['No', 'NISN', 'Nama Siswa', 'Kategori Beasiswa', 'Tanggal Mulai', 'Keterangan'],
+    headers: ['No', 'NISN', 'Nama Siswa', 'Kategori Beasiswa', 'Tanggal Mulai', 'Keterangan',
+      'Tanggal Berakhir', 'Status', 'Tahun Ajaran', 'Diproses Oleh', 'Evaluasi Terakhir'],
   },
 };
 

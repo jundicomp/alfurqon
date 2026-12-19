@@ -94,6 +94,7 @@ const HAK_AKSES_TABS = {
   beasiswa: [
     { id: 'kategori', label: 'Kategori Beasiswa' },
     { id: 'siswa', label: 'Siswa Penerima' },
+    { id: 'laporan', label: 'Laporan Beasiswa' },
   ],
   aset: [
     { id: 'tabel', label: 'Data Aset (Tabel)' },

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { BULAN_ID, parseTanggalFleksibel } from '../../db/helpers';
 import { cariTarifSppUntukKelas } from '../../db/tarifFields';
-import { nominalSppSaatTerbit } from '../../db/beasiswaFields';
+import { nominalSppSaatTerbit, keteranganPotongan } from '../../db/beasiswaFields';
 import { bulkAddTagihanSppToSheet, addLogEntry } from '../../services/googleSheets';
 import { useAppData } from '../../context/AppContext';
 import { useAuth } from '../../context/AuthContext';
@@ -123,7 +123,7 @@ export default function PenerbitanSppTab() {
             'Tahun Kalender': item.calYear,
             Nominal: nominal,
             'Jatuh Tempo': `10/${item.monthIdx + 1}/${item.calYear}`,
-            Keterangan: potongan ? `Potongan Beasiswa: ${potongan.nama} (${formatRupiah(potongan.potonganSpp)})` : '',
+            Keterangan: potongan ? keteranganPotongan(potongan, potongan.nilai) : '',
             // Disalin dari Tarif SPP -- lihat catatan lengkap di tarifFields.js/tagihanHelpers.js.
             // Default 'Ya' (terkunci) kalau tarifSiswa entah kenapa tidak ketemu (harusnya
             // tidak pernah terjadi krn penerbitan diblok kalau ada kelas tanpa tarif).

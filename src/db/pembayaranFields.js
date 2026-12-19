@@ -5,7 +5,9 @@
 // semua) supaya Buku Besar tidak selisih antar akun kas/bank yg berbeda.
 export const PEMBAYARAN_HEADERS = ['No', 'RefType', 'RefNo', 'NISN', 'Nama Siswa', 'Jenis', 'Nominal', 'Tanggal Bayar', 'Metode', 'Keterangan', 'Akun'];
 
-export const METODE_BAYAR_OPTIONS = ['Tunai', 'Transfer Bank', 'QRIS', 'Virtual Account'];
+// Bantuan dari luar (PIP, KIP, CSR, dll) dicatat sbg pembayaran atas nama siswa (sejak v1.33.0).
+export const METODE_BANTUAN_LUAR = 'Bantuan Pihak Luar (PIP, dll)';
+export const METODE_BAYAR_OPTIONS = ['Tunai', 'Transfer Bank', 'QRIS', 'Virtual Account', METODE_BANTUAN_LUAR];
 export const METODE_PEMUTIHAN = 'Pemutihan Piutang';
 
 // Saran akun default per metode -- cuma SARAN awal, tetap bisa diganti manual.
@@ -15,6 +17,7 @@ export const SARAN_AKUN_PER_METODE = {
   'Transfer Bank': 'Kas', // fallback ke Kas kalau belum ada akun Bank custom -- user bisa ganti
   'QRIS': 'Kas',
   'Virtual Account': 'Kas',
+  [METODE_BANTUAN_LUAR]: 'Kas',
 };
 
 // Field yg BOLEH diedit admin lewat GenericEditModal di tabel Riwayat Pembayaran --

@@ -79,8 +79,8 @@ ada di `dokumen/gen.py`; kalau fitur aplikasi bertambah, perbarui status di sana
 
 Sudah jalan: multi-unit tahap 1+2 (unit switcher, akun per unit, Dashboard Yayasan, Profil
 Yayasan, data contoh), v1.32.0 (Rekap Tunggakan: tab Wajib Lunas & Wali Kelas, Kartu SPP
-dengan tanggal bayar + cetak, penanda BARU) dan v1.32.1 (ikon menu + sidebar bisa diciutkan).
-Dari 60 fitur rancangan Unit SD: **36 ada, 4 sebagian, 20 baru** (data di `dokumen/gen.py`;
+dengan tanggal bayar + cetak, penanda BARU), v1.32.1 (ikon menu + sidebar bisa diciutkan), dan v1.33.0 (Beasiswa lanjutan: potongan persen/rupiah, tanggal berakhir, riwayat per tahun ajaran, persetujuan, kuota, sumber dana, evaluasi, pengingat, tab Laporan, metode bayar "Bantuan Pihak Luar").
+Dari 60 fitur rancangan Unit SD: **47 ada, 1 sebagian, 12 baru** (data di `dokumen/gen.py`;
 PDF di `dokumen/hasil/` belum dibuat ulang karena Python belum terpasang).
 
 ### Cara kerja yang disepakati J (Des 2026)
@@ -101,7 +101,7 @@ PDF di `dokumen/hasil/` belum dibuat ulang karena Python belum terpasang).
 
 ### Urutan pekerjaan
 
-1. **Beasiswa lanjutan** (berikutnya, v1.33.0). Halaman `src/pages/keuangan/BeasiswaPage.jsx`
+1. **Beasiswa lanjutan** (SELESAI di v1.33.0; sisa: pengajuan oleh orang tua ikut kelompok 2, beasiswa ikut naik jenjang ikut kelompok 3). Halaman `src/pages/keuangan/BeasiswaPage.jsx`
    (+ `BeasiswaKategoriTab`, `BeasiswaSiswaTab`, `src/db/beasiswaFields.js`). Sheet
    `Beasiswa Kategori` & `Beasiswa Siswa` di `Code-Keuangan.gs`.
    - Disempurnakan: potongan **persen atau rupiah** (sekarang hanya rupiah, lihat
@@ -114,7 +114,7 @@ PDF di `dokumen/hasil/` belum dibuat ulang karena Python belum terpasang).
      pembayaran atas nama siswa.
    - Hati-hati: potongan beasiswa dipakai di tagihan, tunggakan (`src/hooks/useTunggakan.js`),
      Kartu SPP, dan laporan keuangan; semuanya harus tetap konsisten.
-2. **Sisi orang tua** (v1.34.0). Perlu kolom baru di Data Siswa: **No WA orang tua** dan
+2. **Sisi orang tua** (berikutnya, v1.34.0). Perlu kolom baru di Data Siswa: **No WA orang tua** dan
    **ID keluarga** (belum ada sama sekali). Fitur: satu keluarga banyak anak (lintas unit),
    tagihan keluarga, pengingat WhatsApp, halaman cek tagihan orang tua (NISN + tanggal lahir;
    kolom tanggal lahir sudah ada), konfirmasi transfer (unggah bukti), pengajuan beasiswa

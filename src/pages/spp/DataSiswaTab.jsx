@@ -272,7 +272,7 @@ export default function DataSiswaTab() {
   // Catatan histori (v1.31.27): label Rombel di Kartu SPP dulu ditebak/mengambil
   // kondisi siswa SAAT INI apa adanya (lihat kelasRombelPadaTahun di
   // riwayatAkademikFields.js utk versi terbaru yg sudah benar per-tahun-ajaran).
-  const beasiswaSelected = selected ? beasiswaSiswa.find(b => b.nisn === selected.nisn) : null;
+  const beasiswaSelected = selected ? [...beasiswaSiswa].reverse().find(b => b.nisn === selected.nisn && b.status === 'Disetujui') : null;
 
   const riwayatSiswa = useMemo(() => {
     if (!selected) return [];

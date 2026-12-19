@@ -15,9 +15,10 @@ export default function BeasiswaKategoriTab() {
     <>
       <div className="card" style={{ background: 'var(--gold-soft)', marginBottom: 18 }}>
         <div className="card-body" style={{ fontSize: 12.5, color: '#8a5b00' }}>
-          Kategori beasiswa (mis. Anak Yatim, Dhuafa, Anak Guru, Kebutuhan Khusus) menentukan berapa persen potongan
-          otomatis diberikan saat SPP/Biaya Lain diterbitkan untuk siswa yang tercatat menerima kategori itu (lihat tab
-          "Siswa Penerima"). Isi 100% pada Potongan SPP untuk kategori "gratis SPP penuh".
+          Kategori beasiswa (mis. Anak Yatim, Prestasi, Kurang Mampu, Anak Guru) menentukan potongan otomatis saat
+          SPP/Biaya Lain diterbitkan untuk siswa penerimanya (tab "Siswa Penerima"). Potongan bisa dalam
+          <b> Rupiah</b> atau <b>Persen</b> (isi 100 dengan bentuk Persen untuk "gratis SPP penuh"). Lengkapi juga
+          sumber dana &amp; donatur, dana tersedia (untuk laporan sisa dana), kuota penerima, dan jadwal evaluasi.
         </div>
       </div>
       <GenericStoredTable
