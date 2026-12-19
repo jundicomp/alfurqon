@@ -1,5 +1,5 @@
 import BadgeBaru from '../common/BadgeBaru';
-import { isBaru } from '../../config/fiturBaru';
+import { infoBaru } from '../../config/fiturBaru';
 import { useEffect, useState } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
@@ -55,7 +55,7 @@ function FullMenu({ nodes, canAccess }) {
 function RailIcon({ node, active, onClick }) {
   return (
     <button type="button" className={'rail-icon-btn' + (active ? ' active' : '')} onClick={onClick} title={node.label} data-tour={`nav-${node.id}`}>
-      <span className="rail-icon-emoji">{node.icon}{isBaru(`grup.${node.id}`) && <span className="badge-baru-dot" title="Ada fitur baru" />}</span>
+      <span className="rail-icon-emoji">{node.icon}{infoBaru(`grup.${node.id}`) && <span className="badge-baru-dot" title={`BARU ${infoBaru(`grup.${node.id}`).nomor}`}>{infoBaru(`grup.${node.id}`).nomor}</span>}</span>
       <span className="rail-icon-label">{node.label}</span>
     </button>
   );

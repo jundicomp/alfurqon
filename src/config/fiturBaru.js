@@ -1,56 +1,60 @@
-// Penanda "BARU" di menu, tab, dan tombol -- supaya pihak sekolah bisa membedakan
-// fitur lama dengan tambahan pembaruan, dan bisa MENGHITUNG berapa fitur yg sudah ditambah.
+// Penanda "BARU" bernomor di menu, grup, tab, dan tombol -- supaya pihak sekolah bisa
+// membedakan fitur lama dengan tambahan, dan J bisa menyebut "BARU nomor sekian" saat
+// diagnosa/perbaikan.
 //
-// Daftar ini MENUMPUK: setiap rilis, TAMBAHKAN entri baru di PALING BAWAH RILIS_BARU
-// (jangan hapus/ganti rilis sebelumnya). Setiap fitur otomatis dapat nomor urut tetap
-// (1, 2, 3, ...) sesuai urutan di sini, tampil sebagai "BARU 1", "BARU 2", dst.
-//  - fitur:    tempat fitur itu sendiri (tab/tombol), diberi nomor.
-//  - penunjuk: menu/grup yg mengarah ke fitur itu, tampil "BARU" tanpa nomor (atau titik
-//              merah saat menu diciutkan). Id: 'grup.<id>', 'menu.<pageId>', 'tab.<pageId>.<tabId>'.
-// Untuk menyembunyikan semua penanda: TAMPILKAN_LABEL_BARU = false.
+// ATURAN (permintaan J):
+//  - SETIAP tanda dapat nomor urut 1, 2, 3, ... sesuai urutan di daftar ini, termasuk
+//    tanda di menu & grup.
+//  - Daftar ini MENUMPUK. Setiap rilis, TAMBAHKAN entri baru di PALING BAWAH. Jangan hapus
+//    atau ubah urutan yg lama supaya nomornya tetap.
+//  - Tanda hanya dihapus kalau J memerintahkan (setelah dikoreksi). Untuk itu isi
+//    `selesai: true` pada tanda tsb, BUKAN dihapus dari daftar, supaya nomor yg lain tetap.
+//  - Id: 'grup.<id grup>', 'menu.<alamat menu>', 'tab.<pageId>.<tabId>', atau id bebas
+//    (mis. 'kartu-spp.cetak'). Id yg sudah ada di rilis sebelumnya tidak perlu diulang.
+// Untuk menyembunyikan SEMUA penanda sekaligus: TAMPILKAN_LABEL_BARU = false.
 export const TAMPILKAN_LABEL_BARU = true;
 
 export const RILIS_BARU = [
   {
     versi: '1.32.0',
-    fitur: [
-      { id: 'tab.tunggakan.wajib', nama: 'Daftar siswa wajib lunas' },
-      { id: 'tab.tunggakan.wali', nama: 'Laporan wali kelas' },
-      { id: 'kartu-spp.cetak', nama: 'Kartu SPP: tanggal bayar & cetak' },
+    tanda: [
+      { id: 'grup.spp', nama: 'Grup menu SPP' },
+      { id: 'menu.pembayaran', nama: 'Menu Pembayaran' },
+      { id: 'tab.pembayaran.siswa', nama: 'Tab Data Siswa (Kartu SPP)' },
+      { id: 'kartu-spp.cetak', nama: 'Kartu SPP: tanggal bayar & tombol cetak' },
+      { id: 'grup.keuangan', nama: 'Grup menu Keuangan' },
+      { id: 'menu.tunggakan', nama: 'Menu Rekap Tunggakan' },
+      { id: 'tab.tunggakan.wajib', nama: 'Tab Wajib Lunas' },
+      { id: 'tab.tunggakan.wali', nama: 'Tab Laporan Wali Kelas' },
     ],
-    penunjuk: ['grup.keuangan', 'menu.tunggakan', 'grup.spp', 'menu.pembayaran', 'tab.pembayaran.siswa'],
   },
   {
     versi: '1.33.0',
-    fitur: [
-      { id: 'tab.beasiswa.kategori', nama: 'Beasiswa: potongan persen, sumber dana, kuota, evaluasi' },
-      { id: 'tab.beasiswa.siswa', nama: 'Beasiswa: tanggal berakhir, riwayat, persetujuan, pengingat' },
-      { id: 'tab.beasiswa.laporan', nama: 'Laporan beasiswa: rekap, donatur, bantuan luar' },
+    tanda: [
+      { id: 'menu.beasiswa', nama: 'Menu Beasiswa' },
+      { id: 'tab.beasiswa.kategori', nama: 'Tab Kategori Beasiswa: potongan persen, sumber dana, kuota, evaluasi' },
+      { id: 'tab.beasiswa.siswa', nama: 'Tab Siswa Penerima: tanggal berakhir, riwayat, persetujuan, pengingat' },
+      { id: 'tab.beasiswa.laporan', nama: 'Tab Laporan Beasiswa: rekap, donatur, bantuan luar' },
     ],
-    penunjuk: ['grup.keuangan', 'menu.beasiswa'],
   },
 ];
 
 export const VERSI_FITUR_BARU = RILIS_BARU[RILIS_BARU.length - 1].versi;
 
-// id fitur -> { nomor, versi, nama }
-const NOMOR = new Map();
-const PENUNJUK = new Map(); // id penunjuk -> versi terbaru yg menunjuknya
-RILIS_BARU.forEach(r => {
-  r.fitur.forEach(f => NOMOR.set(f.id, { nomor: NOMOR.size + 1, versi: r.versi, nama: f.nama }));
-  r.penunjuk.forEach(p => PENUNJUK.set(p, r.versi));
-});
+// id -> { nomor, versi, nama, selesai }
+const TANDA = new Map();
+RILIS_BARU.forEach(r => r.tanda.forEach(t => {
+  if (!TANDA.has(t.id)) TANDA.set(t.id, { nomor: TANDA.size + 1, versi: r.versi, nama: t.nama, selesai: !!t.selesai });
+}));
 
-export const JUMLAH_FITUR_BARU = NOMOR.size;
+export const JUMLAH_FITUR_BARU = [...TANDA.values()].filter(t => !t.selesai).length;
 
-export function isBaru(id) {
-  return TAMPILKAN_LABEL_BARU && (NOMOR.has(id) || PENUNJUK.has(id));
-}
-
-// { nomor, versi, nama } utk fitur bernomor; { versi } utk penunjuk; null kalau bukan.
 export function infoBaru(id) {
   if (!TAMPILKAN_LABEL_BARU) return null;
-  if (NOMOR.has(id)) return NOMOR.get(id);
-  if (PENUNJUK.has(id)) return { versi: PENUNJUK.get(id) };
-  return null;
+  const t = TANDA.get(id);
+  return t && !t.selesai ? t : null;
+}
+
+export function isBaru(id) {
+  return !!infoBaru(id);
 }

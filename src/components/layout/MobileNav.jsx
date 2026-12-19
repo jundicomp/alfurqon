@@ -1,5 +1,5 @@
 import BadgeBaru from '../common/BadgeBaru';
-import { isBaru } from '../../config/fiturBaru';
+import { infoBaru } from '../../config/fiturBaru';
 import { useEffect, useState } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
@@ -78,7 +78,7 @@ export default function MobileNav() {
               }
             }}
           >
-            <span className="mobile-navbtn-icon">{node.icon}{isBaru(`grup.${node.id}`) && <span className="badge-baru-dot" title="Ada fitur baru" />}</span>
+            <span className="mobile-navbtn-icon">{node.icon}{infoBaru(`grup.${node.id}`) && <span className="badge-baru-dot" title={`BARU ${infoBaru(`grup.${node.id}`).nomor}`}>{infoBaru(`grup.${node.id}`).nomor}</span>}</span>
             <span className="mobile-navbtn-label">{node.mobileLabel || node.label}</span>
           </button>
         ))}

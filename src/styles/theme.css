@@ -453,7 +453,7 @@ tr:hover td{background:var(--row-hover);}
 @keyframes badge-baru-denyut{0%,100%{box-shadow:0 0 0 2px rgba(229,57,53,.18);}50%{box-shadow:0 0 0 5px rgba(229,57,53,0);}}
 @media print{.badge-baru{display:none !important;}}
 .badge-baru-no{display:inline-block;margin-left:4px;padding:0 4px;min-width:13px;text-align:center;border-radius:999px;background:#fff;color:#C62828;font-weight:900;}
-.badge-baru-dot{position:absolute;top:-2px;right:-6px;width:8px;height:8px;border-radius:50%;background:#E53935;box-shadow:0 0 0 2px #fff;}
+.badge-baru-dot{position:absolute;top:-5px;right:-9px;min-width:15px;height:15px;padding:0 3px;border-radius:999px;background:#E53935;color:#fff;font-size:9px;font-weight:800;line-height:15px;text-align:center;box-shadow:0 0 0 2px #fff;}
 .rail-icon-emoji,.mobile-navbtn-icon{position:relative;}
 
 /* ---- Sidebar desktop: ikon menu + mode ciut (tombol burger) ---- */
