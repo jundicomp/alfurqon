@@ -1,3 +1,4 @@
+import { TINGKAT_OPTIONS } from './kelasFields';
 // "Kelas/Tingkat", "Cicilan" & "Nominal Tetap" SENGAJA ditaruh di AKHIR (bukan disisip
 // di tengah) supaya kalau Anda sudah punya data Tarif lama di Sheets, cukup tambah
 // kolom baru di paling kanan -- tidak perlu menggeser kolom yang sudah ada.
@@ -7,7 +8,7 @@ export const TIPE_TARIF_OPTIONS = ['Bulanan (SPP)', 'Sekali Masuk', 'Per Tahun',
 
 // 'Semua Kelas' = berlaku sama utk semua tingkat (perilaku lama/default).
 // Pilih tingkat spesifik (1-6) kalau nominalnya beda per angkatan/kelas.
-export const KELAS_TINGKAT_TARIF_OPTIONS = ['Semua Kelas', '1', '2', '3', '4', '5', '6'];
+export const KELAS_TINGKAT_TARIF_OPTIONS = ['Semua Kelas', ...TINGKAT_OPTIONS];
 
 export function buildTarifFields(tahunAjaranOptions) {
   return [

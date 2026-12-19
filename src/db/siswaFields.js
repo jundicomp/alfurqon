@@ -1,3 +1,4 @@
+import { TINGKAT_OPTIONS } from './kelasFields';
 // Urutan & nama key HARUS sama persis dengan header di Google Sheets / Code.gs.
 // "Status" & "Jenis Pendaftaran" SENGAJA ditaruh di AKHIR (bukan disisip di tengah)
 // supaya kompatibel mundur dgn data siswa yang sudah ada -- baris lama otomatis
@@ -12,7 +13,7 @@ export const SISWA_HEADERS = [
 ];
 
 export const STATUS_SISWA_OPTIONS = ['Aktif', 'Lulus', 'Pindah', 'Berhenti'];
-export const JENIS_PENDAFTARAN_OPTIONS = ['Siswa Baru', 'Pindahan'];
+export const JENIS_PENDAFTARAN_OPTIONS = ['Siswa Baru', 'Pindahan', 'Lanjutan Yayasan'];
 
 // Field utk form (semua header KECUALI "No", yang otomatis dari Sheet)
 export const SISWA_FIELDS = [
@@ -20,7 +21,7 @@ export const SISWA_FIELDS = [
   { key: 'NPSN', label: 'NPSN', type: 'text' },
   { key: 'NSM', label: 'NSM', type: 'text' },
   { key: 'Jenjang', label: 'Jenjang', type: 'select', options: ['TK', 'SD', 'SMP', 'SMA'] },
-  { key: 'Kelas/Tingkat', label: 'Kelas / Tingkat', type: 'select', options: ['1', '2', '3', '4', '5', '6'] },
+  { key: 'Kelas/Tingkat', label: 'Kelas / Tingkat', type: 'select', options: TINGKAT_OPTIONS },
   { key: 'Nama Lengkap', label: 'Nama Lengkap', type: 'text', required: true },
   { key: 'NISN', label: 'NISN', type: 'text' },
   { key: 'NIK', label: 'NIK', type: 'text' },

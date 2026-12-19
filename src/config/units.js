@@ -21,3 +21,12 @@ export const SEMUA_UNIT = 'semua';
 
 export const getUnit = (id) => UNITS.find(u => u.id === id) || null;
 export const isUnitSekolah = (id) => !!getUnit(id);
+
+// Daftar tingkat untuk unit tertentu; unit tidak dikenal / "semua" -> tingkat SD (perilaku lama).
+export const tingkatUnit = (id) => (getUnit(id) || getUnit('sd')).tingkat;
+
+// Unit lanjutan dalam yayasan (TK -> SD -> SMP -> SMA), null untuk unit terakhir.
+export function unitBerikutnya(id) {
+  const i = UNITS.findIndex(u => u.id === id);
+  return i >= 0 && i < UNITS.length - 1 ? UNITS[i + 1] : null;
+}

@@ -20,6 +20,7 @@ import ChangelogPage from './pages/pengaturan/ChangelogPage';
 import TandaBaruPage from './pages/pengaturan/TandaBaruPage';
 import PortalOrangTua from './pages/orangtua/PortalOrangTua';
 import DataKeluarga from './pages/yayasan/DataKeluarga';
+import MasterSiswa from './pages/yayasan/MasterSiswa';
 import TagihanBiaya from './pages/keuangan/TagihanBiaya';
 import CekDataSistem from './pages/keuangan/CekDataSistem';
 import PemasukanPengeluaran from './pages/keuangan/PemasukanPengeluaran';
@@ -48,6 +49,7 @@ function Gate() {
         <Route path="/dashboard-yayasan" element={<DashboardYayasan />} />
         <Route path="/profil-yayasan" element={<ProfilYayasan />} />
         <Route path="/keluarga" element={<DataKeluarga />} />
+        <Route path="/master-siswa" element={<MasterSiswa />} />
         <Route path="/pilih-unit/:unitId" element={<PilihUnit />} />
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/dashboard-spp" element={<DashboardSpp />} />

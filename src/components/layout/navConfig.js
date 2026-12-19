@@ -79,6 +79,7 @@ const NAV_YAYASAN = [
     items: [
       { to: '/profil-yayasan', pageId: 'profil-yayasan', label: 'Profil Yayasan' },
       { to: '/keluarga', pageId: 'keluarga', label: 'Data Keluarga' },
+      { to: '/master-siswa', pageId: 'master-siswa', label: 'Master Siswa' },
       { to: '/manajemen-user', pageId: 'manajemen-user', label: 'Manajemen User' },
       { to: '/hakakses', pageId: 'hakakses', label: 'Manajemen Hak Akses' },
       { to: '/log-histori', pageId: 'log-histori', label: 'Log Histori' },

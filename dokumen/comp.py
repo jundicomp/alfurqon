@@ -2,7 +2,10 @@ import gen
 S,K,B,T=gen.S,gen.K,gen.B,gen.T
 OV={
  'Data orang tua':('a','Nama ayah, ibu, dan pekerjaan sudah ada di data siswa.'),
- 'Kelulusan ke SMP yayasan':('s','Proses lulus kelas 6 sudah ada; perpindahan otomatis ke SMP yayasan belum.'),
+ 'Kelulusan ke SMP yayasan':('a','Master Siswa > Lanjut Jenjang: lulusan kelas 6 didaftarkan ke SMP yayasan tanpa isi data ulang (juga TK ke SD, SMP ke SMA).'),
+ 'Diskon saudara otomatis':('a','Master Siswa > Diskon Saudara: potongan persen untuk anak ke-2 dan ke-3 dst. berdasarkan ID Keluarga.'),
+ 'Beasiswa ikut naik jenjang':('a','Beasiswa yang masih berlaku ikut tersalin saat siswa didaftarkan ke jenjang berikutnya.'),
+ 'Proses persetujuan':('a','Pengajuan oleh TU atau orang tua, disetujui atau ditolak Kepala Sekolah.'),
  'Besaran potongan':('a','Potongan bisa dalam rupiah atau persen, untuk SPP maupun biaya lain.'),
  'Masa berlaku':('a','Tanggal mulai dan tanggal berakhir; tercatat per tahun ajaran.'),
  'Riwayat beasiswa':('a','Semua catatan beasiswa per tahun ajaran, termasuk yang sudah berhenti.'),
@@ -12,7 +15,6 @@ OV={
  'Pengaturan hak akses':('a','Menu per jabatan diatur di Manajemen Hak Akses.'),
  'Kartu SPP siswa':('a','Kartu 12 bulan dengan tanggal bayar; bisa dicetak atau dikirim sebagai gambar.'),
  'Daftar siswa wajib lunas':('a','Rekap Tunggakan > Wajib Lunas: per rombel, siap cetak dengan kolom paraf.'),
- 'Proses persetujuan':('a','Pengajuan oleh TU, disetujui atau ditolak Kepala Sekolah. Pengajuan oleh orang tua menyusul.'),
  'Pengingat lewat WhatsApp':('s','Tombol Kirim WA dengan rincian tagihan per keluarga; pengiriman terjadwal otomatis belum.'),
  'Tagihan keluarga':('s','Tagihan semua anak (lintas unit) tampil dan dicetak bersama; pembayaran tetap dicatat per sekolah.'),
  'Laporan wali kelas':('a','Rekap Tunggakan > Wali Kelas: ringkasan per rombel dan rincian siswa.'),
@@ -75,6 +77,6 @@ html=f'''<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Perba
 <h2 class="s">Sudah ada di demo, di luar daftar 5 bagian</h2>
 <ul class="extra">{extra}</ul>
 {secs.replace("<section>","<section class=\"first\">",1)}
-<div class="end"><b>Kesimpulan:</b> fondasi Unit SD (data siswa, guru, keuangan, dan laporan) sudah matang di versi demo. Sisi orang tua dan beasiswa lanjutan sudah berjalan; pekerjaan berikutnya terutama penghubung antar-unit yayasan (kelulusan ke SMP, diskon saudara) dan keuangan tambahan.</div>
+<div class="end"><b>Kesimpulan:</b> fondasi Unit SD (data siswa, guru, keuangan, dan laporan) sudah matang di versi demo. Sisi orang tua, beasiswa lanjutan, dan penghubung antar-unit yayasan sudah berjalan; pekerjaan berikutnya terutama keuangan tambahan (tabungan, biaya kegiatan, layanan pilihan, anggaran).</div>
 </body></html>'''
 open('comp.html','w',encoding='utf-8').write(html); print(cnt)

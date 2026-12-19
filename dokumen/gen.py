@@ -7,7 +7,7 @@ S=[
  ('Pembagian kelas & rombel','Siswa dikelompokkan per kelas (1–6) dan rombongan belajar (1A, 1B, dst.).',T),
  ('Kenaikan kelas sekaligus','Seluruh siswa dinaikkan kelasnya dalam satu langkah; riwayat kelas tetap tersimpan.',T),
  ('Pemeriksaan data ganda','Tanda otomatis jika ada siswa terdaftar dua kali atau NISN yang sama.',T),
- ('Kelulusan ke SMP yayasan','Siswa kelas 6 yang lulus langsung pindah ke SMP yayasan tanpa daftar ulang.',P),
+ ('Kelulusan ke SMP yayasan','Siswa kelas 6 yang lulus langsung pindah ke SMP yayasan tanpa daftar ulang.',T),
  ('Kartu SPP siswa','Kartu digital berisi catatan pembayaran setahun, bisa dikirim ke orang tua.',T),
  ('Daftar siswa wajib lunas','Daftar siswa yang perlu melunasi tunggakan sebelum ujian atau pembagian rapor.',T)]),
 ('2','Data Guru','Mengelola data guru, staf, dan pengguna aplikasi.','👩‍🏫',[
@@ -72,8 +72,8 @@ B=[
  ('Rekap nilai beasiswa','Total nilai per kategori dan per bulan.',T),
  ('Laporan untuk donatur','Daftar penerima, nilai yang disalurkan, dan sisa dana.',T),
  ('Bantuan dari luar','Bantuan seperti PIP dicatat sebagai pembayaran atas nama siswa.',T),
- ('Diskon saudara otomatis','Untuk siswa yang memiliki kakak/adik di unit lain yayasan.',P),
- ('Beasiswa ikut naik jenjang','Tetap berlaku saat siswa pindah dari SD ke SMP yayasan.',P)]),
+ ('Diskon saudara otomatis','Untuk siswa yang memiliki kakak/adik di unit lain yayasan.',T),
+ ('Beasiswa ikut naik jenjang','Tetap berlaku saat siswa pindah dari SD ke SMP yayasan.',T)]),
 ]
 def badge(s): return '<span class="b t">Tersedia</span>' if s==T else '<span class="b p">Pengembangan</span>'
 def table(prefix, rows, start=1):

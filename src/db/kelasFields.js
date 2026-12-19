@@ -1,6 +1,11 @@
 export const KELAS_HEADERS = ['No', 'Nama Kelas', 'Tingkat', 'Wali Kelas', 'Ruang', 'Kapasitas'];
 
-export const TINGKAT_OPTIONS = ['1', '2', '3', '4', '5', '6'];
+import { tingkatUnit } from '../config/units';
+import { getUnitAktif } from '../services/unitAktif';
+
+// Tingkat mengikuti unit aktif (TK A/B, 1-6, 7-9, 10-12). Ganti unit = reload halaman,
+// jadi cukup dibaca sekali saat aplikasi dimuat.
+export const TINGKAT_OPTIONS = tingkatUnit(getUnitAktif());
 
 // waliKelasOptions diisi dinamis dari data Guru asli (lihat DataKelas.jsx)
 export function buildKelasFields(waliKelasOptions) {

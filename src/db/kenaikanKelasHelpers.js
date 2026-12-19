@@ -1,7 +1,7 @@
 import { TINGKAT_OPTIONS } from './kelasFields';
 import { cariRiwayatAkademik } from './riwayatAkademikFields';
 
-// Tingkat tertinggi di jenjang MI (Kelas 6) -- siswa di tingkat ini defaultnya Lulus,
+// Tingkat tertinggi di unit aktif (TK B / Kelas 6 / 9 / 12) -- siswa di tingkat ini defaultnya Lulus,
 // bukan Naik Kelas, krn tidak ada Kelas 7. Kalau suatu saat aplikasi ini dipakai utk
 // jenjang lain (MTs/MA) dgn tingkat berbeda, cukup ganti TINGKAT_OPTIONS di kelasFields.js.
 const TINGKAT_TERTINGGI = TINGKAT_OPTIONS[TINGKAT_OPTIONS.length - 1];

@@ -49,6 +49,17 @@ export const RILIS_BARU = [
       { id: 'form-siswa.ortu', nama: 'Kolom No. WhatsApp Orang Tua & ID Keluarga di Data Siswa', ke: '/siswa', petunjuk: 'Buka/edit salah satu siswa' },
     ],
   },
+  {
+    versi: '1.35.0',
+    tanda: [
+      { id: 'menu.master-siswa', nama: 'Menu Master Siswa Yayasan', ke: '/master-siswa', petunjuk: 'Ada di tampilan Yayasan' },
+      { id: 'tab.master.siswa', nama: 'Tab Semua Siswa: daftar lintas unit dan jejak TK sampai SMA', ke: '/master-siswa?tab=siswa' },
+      { id: 'tab.master.jenjang', nama: 'Tab Lanjut Jenjang: lulusan langsung didaftarkan ke unit berikutnya', ke: '/master-siswa?tab=jenjang' },
+      { id: 'master.beasiswa-ikut', nama: 'Pilihan: beasiswa ikut naik jenjang', ke: '/master-siswa?tab=jenjang' },
+      { id: 'tab.master.saudara', nama: 'Tab Diskon Saudara otomatis', ke: '/master-siswa?tab=saudara' },
+      { id: 'master.kenaikan-info', nama: 'Petunjuk Lanjut Jenjang di Kenaikan Kelas', ke: '/siswa?tab=kenaikan', petunjuk: 'Buka di salah satu unit (TK, SD, atau SMP)' },
+    ],
+  },
 ];
 
 export const VERSI_FITUR_BARU = RILIS_BARU[RILIS_BARU.length - 1].versi;

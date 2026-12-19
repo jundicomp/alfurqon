@@ -4,6 +4,18 @@
 // rilis baru, tambahkan 1 entri baru di PALING ATAS array ini.
 export const CHANGELOG = [
   {
+    versi: '1.35.0',
+    tanggal: '2026-12-20',
+    poin: [
+      'BARU -- menu Master Siswa di tampilan Yayasan: semua siswa TK, SD, SMP, dan SMA dalam satu daftar dengan NISN sebagai nomor induk yayasan, lengkap dengan jejak unit yang pernah diikuti. Siswa yang tercatat aktif di dua unit sekaligus ditandai supaya bisa diperiksa',
+      'BARU -- tab Lanjut Jenjang: lulusan TK B, kelas 6, dan kelas 9 bisa langsung didaftarkan ke SD, SMP, atau SMA yayasan tanpa mengisi data ulang. Data siswa, orang tua, dan ID Keluarga ikut tersalin, dan riwayat kelasnya tercatat',
+      'BARU -- beasiswa yang masih berlaku bisa ikut pindah ke jenjang berikutnya (pilihan "Bawa beasiswa"). Kategori beasiswanya ikut dibuatkan di sekolah tujuan bila belum ada',
+      'BARU -- tab Diskon Saudara: keluarga yang punya lebih dari satu anak di yayasan otomatis mendapat potongan SPP untuk adik-adiknya (persen anak ke-2 dan ke-3 dst. bisa diatur). Anak tertua membayar penuh, dan siswa yang sudah menerima beasiswa lain tidak digabung potongannya. Diskon yang tidak lagi berhak (mis. kakaknya sudah lulus) dihentikan otomatis saat diterapkan ulang',
+      'Pilihan Kelas/Tingkat sekarang mengikuti unitnya: TK A-B, kelas 1-6, 7-9, atau 10-12 (sebelumnya semua unit memakai kelas 1-6). Berlaku di Data Siswa, Data Kelas, Tarif, dan Kenaikan Kelas, sehingga kelas 9 dan 12 kini otomatis disarankan Lulus',
+      'Jenis Pendaftaran siswa bertambah: "Lanjutan Yayasan"',
+    ],
+  },
+  {
     versi: '1.34.0',
     tanggal: '2026-12-19',
     poin: [

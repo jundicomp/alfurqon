@@ -8,6 +8,12 @@ import {
 } from '../../db/kenaikanKelasHelpers';
 import { bulkAddRiwayatAkademikToSheet, bulkUpdateRiwayatAkademikInSheet, bulkUpdateSiswaInSheet, addLogEntry } from '../../services/googleSheets';
 import SaveProgressModal from '../../components/common/SaveProgressModal';
+import BadgeBaru from '../../components/common/BadgeBaru';
+import { TINGKAT_OPTIONS } from '../../db/kelasFields';
+import { unitBerikutnya } from '../../config/units';
+import { getUnitAktif } from '../../services/unitAktif';
+
+const unitLanjut = unitBerikutnya(getUnitAktif());
 
 // Keputusan yg TIDAK butuh Kelas/Rombel tujuan (siswa tdk lanjut ke tahun ajaran baru).
 const KEPUTUSAN_LANJUT = STATUS_RIWAYAT_AKADEMIK_OPTIONS.filter(s => !STATUS_TIDAK_LANJUT.includes(s) && s !== 'Aktif');
@@ -203,6 +209,12 @@ export default function KenaikanKelasTab() {
               Memproses naik/tinggal kelas/lulus/pindah/berhenti utk banyak siswa sekaligus di awal tahun ajaran baru.
               Setiap siswa yg diproses otomatis tercatat di <strong>Riwayat Akademik</strong> — data lama tidak pernah ditimpa, hanya ditambah.
             </p>
+            {unitLanjut && (
+              <p style={{ marginTop: 6, color: 'var(--green-dark)' }}>
+                Siswa kelas {TINGKAT_OPTIONS[TINGKAT_OPTIONS.length - 1]} yang diluluskan bisa langsung didaftarkan ke {unitLanjut.label} yayasan (beserta beasiswanya)
+                lewat menu Yayasan &gt; Master Siswa &gt; Lanjut Jenjang.<BadgeBaru id="master.kenaikan-info" />
+              </p>
+            )}
           </div>
         </div>
         <div className="card-body">
