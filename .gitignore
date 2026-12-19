@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Dokumen penawaran & hasil generator PDF (tidak ikut repo publik)
+dokumen/hasil/
+dokumen/*.html

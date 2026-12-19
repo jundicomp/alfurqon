@@ -1,0 +1,11 @@
+{
+  "name": "spp-yayasan-dokumen",
+  "private": true,
+  "description": "Generator PDF dokumen penjualan/fitur (terpisah dari aplikasi)",
+  "scripts": {
+    "html": "python gen.py && python comp.py",
+    "pdf": "node buat-pdf.cjs",
+    "semua": "python gen.py && python comp.py && node buat-pdf.cjs"
+  },
+  "devDependencies": { "playwright": "^1.50.0" }
+}
