@@ -488,3 +488,6 @@ tr:hover td{background:var(--row-hover);}
 .sidebar.ciut .nav-unit-chip{min-width:34px;height:24px;font-size:11px;border-radius:6px;padding:0 4px;}
 .sidebar.ciut .sidebar-foot{padding:12px 0;text-align:center;}
 .only-print{display:none;}
+/* Tanda BARU yg dituju dari halaman Daftar Tanda BARU (?baru=<nomor>) */
+.badge-baru.badge-baru-sorot{animation:badge-baru-sorot .9s ease-in-out 6;position:relative;z-index:3;}
+@keyframes badge-baru-sorot{0%,100%{transform:scale(1);box-shadow:0 0 0 2px rgba(229,57,53,.3);}50%{transform:scale(1.35);box-shadow:0 0 0 7px rgba(255,193,7,.85);}}

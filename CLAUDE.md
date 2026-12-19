@@ -90,7 +90,7 @@ PDF di `dokumen/hasil/` belum dibuat ulang karena Python belum terpasang).
   untuk commit & push.
 - **Satu sesi Claude Code per kelompok** (hemat kuota; paket Pro). Mulai sesi dengan membaca
   bagian ini.
-- Setiap rilis: TAMBAHKAN entri baru di paling bawah `RILIS_BARU` (semua tanda bernomor 1..N, termasuk menu/grup; hapus tanda hanya kalau J perintahkan, pakai `selesai: true`) di `src/config/fiturBaru.js`
+- Setiap rilis: TAMBAHKAN entri baru di paling bawah `RILIS_BARU` (isi juga `ke` = alamat tujuan utk halaman #/tanda-baru; semua tanda bernomor 1..N, termasuk menu/grup; hapus tanda hanya kalau J perintahkan, pakai `selesai: true`) di `src/config/fiturBaru.js`
   (jangan hapus rilis lama; J ingin penanda BARU menumpuk dan bernomor urut supaya jumlah
   fitur tambahan bisa dihitung). Perbarui status di `dokumen/gen.py` (P → T)
   dan `OV` di `dokumen/comp.py`, serta angka di atas.

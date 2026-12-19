@@ -11,6 +11,8 @@
 //    `selesai: true` pada tanda tsb, BUKAN dihapus dari daftar, supaya nomor yg lain tetap.
 //  - Id: 'grup.<id grup>', 'menu.<alamat menu>', 'tab.<pageId>.<tabId>', atau id bebas
 //    (mis. 'kartu-spp.cetak'). Id yg sudah ada di rilis sebelumnya tidak perlu diulang.
+//  - ke: alamat tujuan saat tanda diklik di halaman Daftar Tanda BARU (#/tanda-baru);
+//    '?tab=<tabId>' membuka tab tsb. petunjuk: keterangan tambahan (opsional).
 // Untuk menyembunyikan SEMUA penanda sekaligus: TAMPILKAN_LABEL_BARU = false.
 export const TAMPILKAN_LABEL_BARU = true;
 
@@ -18,23 +20,23 @@ export const RILIS_BARU = [
   {
     versi: '1.32.0',
     tanda: [
-      { id: 'grup.spp', nama: 'Grup menu SPP' },
-      { id: 'menu.pembayaran', nama: 'Menu Pembayaran' },
-      { id: 'tab.pembayaran.siswa', nama: 'Tab Data Siswa (Kartu SPP)' },
-      { id: 'kartu-spp.cetak', nama: 'Kartu SPP: tanggal bayar & tombol cetak' },
-      { id: 'grup.keuangan', nama: 'Grup menu Keuangan' },
-      { id: 'menu.tunggakan', nama: 'Menu Rekap Tunggakan' },
-      { id: 'tab.tunggakan.wajib', nama: 'Tab Wajib Lunas' },
-      { id: 'tab.tunggakan.wali', nama: 'Tab Laporan Wali Kelas' },
+      { id: 'grup.spp', nama: 'Grup menu SPP', ke: '/pembayaran', petunjuk: 'Grup SPP di menu samping' },
+      { id: 'menu.pembayaran', nama: 'Menu Pembayaran', ke: '/pembayaran' },
+      { id: 'tab.pembayaran.siswa', nama: 'Tab Data Siswa (Kartu SPP)', ke: '/pembayaran?tab=siswa' },
+      { id: 'kartu-spp.cetak', nama: 'Kartu SPP: tanggal bayar & tombol cetak', ke: '/pembayaran?tab=siswa', petunjuk: 'Cari & pilih satu siswa, kartunya muncul di bawah' },
+      { id: 'grup.keuangan', nama: 'Grup menu Keuangan', ke: '/tunggakan', petunjuk: 'Grup Keuangan di menu samping' },
+      { id: 'menu.tunggakan', nama: 'Menu Rekap Tunggakan', ke: '/tunggakan' },
+      { id: 'tab.tunggakan.wajib', nama: 'Tab Wajib Lunas', ke: '/tunggakan?tab=wajib' },
+      { id: 'tab.tunggakan.wali', nama: 'Tab Laporan Wali Kelas', ke: '/tunggakan?tab=wali' },
     ],
   },
   {
     versi: '1.33.0',
     tanda: [
-      { id: 'menu.beasiswa', nama: 'Menu Beasiswa' },
-      { id: 'tab.beasiswa.kategori', nama: 'Tab Kategori Beasiswa: potongan persen, sumber dana, kuota, evaluasi' },
-      { id: 'tab.beasiswa.siswa', nama: 'Tab Siswa Penerima: tanggal berakhir, riwayat, persetujuan, pengingat' },
-      { id: 'tab.beasiswa.laporan', nama: 'Tab Laporan Beasiswa: rekap, donatur, bantuan luar' },
+      { id: 'menu.beasiswa', nama: 'Menu Beasiswa', ke: '/beasiswa' },
+      { id: 'tab.beasiswa.kategori', nama: 'Tab Kategori Beasiswa: potongan persen, sumber dana, kuota, evaluasi', ke: '/beasiswa?tab=kategori' },
+      { id: 'tab.beasiswa.siswa', nama: 'Tab Siswa Penerima: tanggal berakhir, riwayat, persetujuan, pengingat', ke: '/beasiswa?tab=siswa' },
+      { id: 'tab.beasiswa.laporan', nama: 'Tab Laporan Beasiswa: rekap, donatur, bantuan luar', ke: '/beasiswa?tab=laporan' },
     ],
   },
 ];
@@ -44,10 +46,15 @@ export const VERSI_FITUR_BARU = RILIS_BARU[RILIS_BARU.length - 1].versi;
 // id -> { nomor, versi, nama, selesai }
 const TANDA = new Map();
 RILIS_BARU.forEach(r => r.tanda.forEach(t => {
-  if (!TANDA.has(t.id)) TANDA.set(t.id, { nomor: TANDA.size + 1, versi: r.versi, nama: t.nama, selesai: !!t.selesai });
+  if (!TANDA.has(t.id)) TANDA.set(t.id, { id: t.id, nomor: TANDA.size + 1, versi: r.versi, nama: t.nama, ke: t.ke || '', petunjuk: t.petunjuk || '', selesai: !!t.selesai });
 }));
 
 export const JUMLAH_FITUR_BARU = [...TANDA.values()].filter(t => !t.selesai).length;
+
+// Semua tanda (yg belum selesai) berurutan dari nomor 1 -- utk halaman Daftar Tanda BARU.
+export function daftarTandaBaru() {
+  return TAMPILKAN_LABEL_BARU ? [...TANDA.values()].filter(t => !t.selesai) : [];
+}
 
 export function infoBaru(id) {
   if (!TAMPILKAN_LABEL_BARU) return null;

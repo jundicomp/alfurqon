@@ -121,6 +121,7 @@ export default function Sidebar() {
           <Item ciut={ciut} to="/hakakses" icon={NavIcon.akses} label="Manajemen Hak Akses" canAccess={canAccess('hakakses')} />
           <Item ciut={ciut} to="/log-histori" icon={NavIcon.log} label="Log Histori" canAccess={canAccess('log-histori')} />
           <Item ciut={ciut} to="/koneksi-sheets" icon={NavIcon.koneksi} label="Pengaturan Koneksi" canAccess={canAccess('koneksi-sheets')} />
+          <Item ciut={ciut} to="/tanda-baru" icon={NavIcon.check} label="Daftar Tanda BARU" canAccess={canAccess('changelog')} />
         </NavGroup>
       </nav>
       ) : (
@@ -151,6 +152,7 @@ export default function Sidebar() {
           </NavGroup>
           <NavGroup id="pgt-system" label="🖥️ SYSTEM" sub open={openGroups['pgt-system']} onToggle={toggle}>
             <Item ciut={ciut} to="/pengaturan-sistem" icon={NavIcon.sistem} label="Pengaturan Sistem" canAccess={canAccess('pengaturan-sistem')} />
+            <Item ciut={ciut} to="/tanda-baru" icon={NavIcon.check} label="Daftar Tanda BARU" canAccess={canAccess('changelog')} />
           </NavGroup>
         </NavGroup>
       </nav>
@@ -158,7 +160,7 @@ export default function Sidebar() {
 
       <div className="sidebar-foot">
         {!ciut && TAMPILKAN_LABEL_BARU && JUMLAH_FITUR_BARU > 0 && (
-          <div title="Jumlah tanda BARU di aplikasi, bernomor 1 sampai terakhir" style={{ marginBottom: 6 }}>Total tanda BARU: <b style={{ color: "#ff8a80" }}>{JUMLAH_FITUR_BARU}</b></div>
+          <NavLink to="/tanda-baru" title="Lihat daftar tanda BARU dan langsung buka tempatnya" style={{ display: "block", marginBottom: 6, color: "inherit", textDecoration: "underline", textUnderlineOffset: 2 }}>Total tanda BARU: <b style={{ color: "#ff8a80" }}>{JUMLAH_FITUR_BARU}</b> · lihat daftar</NavLink>
         )}
         {!ciut && 'Jundicomp © 2026'}
         <div style={{ fontSize: 10.5, opacity: .7, marginTop: ciut ? 0 : 3 }}>
