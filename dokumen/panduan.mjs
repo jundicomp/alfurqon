@@ -22,7 +22,7 @@ const bab = (judul, isi, siapa = '') => BAB.push({ judul, isi, siapa });
 bab('Mengenal aplikasi', `
 <p class="lead">Aplikasi SPP Yayasan dipakai bersama oleh pengurus yayasan dan sekolah-sekolah di bawahnya (TK, SD, SMP, SMA). Setiap sekolah mengelola datanya sendiri, sedangkan yayasan melihat rekap semua sekolah.</p>
 <table class="t"><thead><tr><th>Peran</th><th>Bisa membuka</th><th>Pekerjaan utama</th></tr></thead><tbody>
-<tr><td><b>Admin Yayasan</b><small>Ketua / bendahara yayasan</small></td><td>Semua unit</td><td>Dashboard Yayasan, Data Keluarga, Master Siswa, pengingat WA otomatis, akun &amp; hak akses, serta masuk ke unit mana pun.</td></tr>
+<tr><td><b>Admin Yayasan</b><small>Ketua / bendahara yayasan</small></td><td>Semua unit</td><td>Dashboard Yayasan, Data Keluarga, Master Siswa, pengingat WA keluarga, akun &amp; hak akses, serta masuk ke unit mana pun.</td></tr>
 <tr><td><b>Admin Unit</b><small>Admin TK / SD / SMP / SMA</small></td><td>Unitnya sendiri</td><td>Data siswa &amp; kelas, tarif dan tagihan, pembayaran, tunggakan, beasiswa, tabungan, laporan keuangan unit.</td></tr>
 <tr><td><b>Kepala Sekolah</b></td><td>Unitnya sendiri</td><td>Melihat dashboard &amp; laporan, menyetujui beasiswa.</td></tr>
 <tr><td><b>Bendahara / Staf TU</b></td><td>Unitnya sendiri</td><td>Mencatat pembayaran, mencetak kwitansi, menagih tunggakan.</td></tr>
@@ -81,7 +81,7 @@ ${img('tunggakan', 'Rekap Tunggakan: Daftar Tunggakan, Wajib Lunas, Wali Kelas, 
 <li><b>Wali Kelas</b>: ringkasan per rombel untuk dibagikan ke wali kelas.</li>
 <li><b>Pengingat WA</b>: menyusun pesan tagihan per orang tua dan mengirimnya lewat tombol <b>Kirim WA</b> (WhatsApp di HP/komputer petugas).</li>
 <li><b>Putihkan</b>: menghapus tunggakan yang dibebaskan (dengan alasan). Tercatat di laporan sebagai pemutihan, bukan pemasukan.</li></ul>
-${tips('Pengingat WA bisa berjalan sendiri tiap bulan tanpa petugas. Pengaturannya ada di Data Keluarga › Pengingat WA Otomatis (Admin Yayasan).')}`, 'Bendahara / TU');
+${tips('Untuk kakak-adik yang bersekolah di unit berbeda, Admin Yayasan bisa mengirim satu pesan gabungan dari Data Keluarga › Pengingat WA Bulan Ini.')}`, 'Bendahara / TU');
 
 bab('Beasiswa & keringanan', `
 <p class="lead">Potongan beasiswa otomatis mengurangi tagihan siswa penerima di semua tempat: tagihan, tunggakan, Kartu SPP, dan laporan.</p>
@@ -107,21 +107,21 @@ ${tips(`Pemasukan di luar tagihan siswa (sumbangan, sewa kantin) dan pengeluaran
 
 bab('Data Keluarga & Bayar Sekaligus', `
 <p class="lead">${menu('Yayasan › Data Keluarga')} mengelompokkan kakak-adik yang bersekolah di unit mana pun, berdasarkan <b>ID Keluarga</b> yang sama.</p>
-${img('keluarga', 'Data Keluarga: ringkasan, pengingat WA otomatis, dan daftar keluarga dengan tunggakan gabungan')}
+${img('keluarga', 'Data Keluarga: ringkasan, pengingat WA bulan ini, dan daftar keluarga dengan tunggakan gabungan')}
 <ul class="ul"><li><b>Buat ID Keluarga Otomatis</b>: memberi ID yang sama untuk siswa yang nama ayah dan ibunya sama. Periksa hasilnya di Data Siswa.</li>
 <li>Saring <b>Menunggak</b> atau <b>Lebih dari 1 anak</b>. <b>Tagihan Keluarga</b> mencetak rincian gabungan, <b>Kirim WA</b> mengirim tagihan ke orang tua.</li></ul>
 <div class="dua">${img('keluarga-bayar', 'Bayar Sekaligus untuk semua anak dalam satu keluarga')}
 <div><h3 style="margin-top:0">Bayar Sekaligus lintas unit</h3>${langkah('Klik <b>Bayar Sekaligus</b> pada keluarga tersebut.', 'Centang tagihan yang dibayar (yang sudah lewat jatuh tempo tercentang otomatis).', 'Bila uang yang diterima kurang dari total, isi <b>Jumlah diterima</b>. Uang dibagikan ke tagihan dengan jatuh tempo paling lama lebih dulu.', 'Pilih metode &amp; akun, klik <b>Simpan Pembayaran</b>. Pembayaran tercatat di buku keuangan masing-masing sekolah, lalu kwitansi gabungan siap dicetak.')}</div></div>`, 'Admin Yayasan');
 
-bab('Pengingat WhatsApp otomatis', `
-<p class="lead">Setiap bulan pada tanggal yang dipilih, orang tua yang menunggak otomatis dikirimi pesan WhatsApp. Kakak-adik di unit mana pun digabung dalam satu pesan.</p>
-${img('keluarga-wa', 'Pengaturan pengingat dan riwayat pengiriman (antrean)')}
-<h3>Menyalakan pertama kali</h3>
-${langkah('Daftar di <b>fonnte.com</b>, hubungkan nomor WhatsApp sekolah dengan memindai kode QR, lalu salin <b>token</b>-nya.', 'Di Data Keluarga › <b>Pengingat WA Otomatis</b> klik <b>Atur</b>. Tempel token, pilih tanggal kirim, jam mulai, dan batas tunggakan minimal.', 'Coba dulu dengan <b>Kirim Uji</b> ke nomor sendiri.', 'Klik <b>Aktifkan</b>. Status berubah menjadi <b>Aktif</b>.')}
-<ul class="ul"><li>Pesan dikirim bertahap, paling banyak 30 pesan per jam, antara pukul 07.00 dan 21.00, agar nomor sekolah tidak diblokir WhatsApp.</li>
-<li>Tabel <b>Antrean &amp; riwayat kirim</b> menunjukkan status tiap pesan: Menunggu, Terkirim, Gagal, atau Dilewati (tidak ada nomor WA).</li>
-<li><b>Susun Sekarang</b> dan <b>Kirim Sekarang</b> menjalankan pengingat tanpa menunggu jadwal. <b>Batalkan</b> menghentikan pesan yang belum terkirim.</li></ul>
-${awas('Biaya langganan Fonnte dibayar langsung oleh yayasan ke Fonnte. Token disimpan di Apps Script dan tidak pernah ditampilkan lagi di layar.')}`, 'Admin Yayasan');
+bab('Pengingat WhatsApp keluarga', `
+<p class="lead">Pengingat tagihan dikirim dari WhatsApp sekolah sendiri, satu keluarga satu pesan. Kakak-adik di unit mana pun digabung, jadi orang tua tidak menerima pesan berkali-kali.</p>
+${img('keluarga-wa', 'Data Keluarga › Pengingat WA Bulan Ini: tombol Kirim berikutnya dan daftar status kirim')}
+<h3>Mengirim pengingat bulanan</h3>
+${langkah('Buka WhatsApp sekolah di HP, atau di komputer lewat <b>web.whatsapp.com</b>.', 'Di Data Keluarga › <b>Pengingat WA Bulan Ini</b>, klik <b>▶️ Kirim berikutnya</b>. WhatsApp terbuka dengan pesan yang sudah terisi: rincian tunggakan tiap anak dan tautan Cek Tagihan.', 'Tekan kirim di WhatsApp, lalu kembali ke aplikasi. Keluarga tadi tertanda <b>Dikirim</b> dan tombol pindah ke keluarga berikutnya.', 'Ulangi sampai muncul tulisan semua keluarga sudah dikirimi pengingat bulan ini.')}
+<ul class="ul"><li><b>Lihat daftar</b> menampilkan semua keluarga yang menunggak beserta status bulan ini (Belum / Dikirim tanggal sekian).</li>
+<li>Keluarga yang belum punya No WA dilewati; isi nomornya di Data Siswa unitnya.</li>
+<li>Tanda "sudah dikirim" disimpan di komputer/HP yang dipakai. Sebaiknya pengingat dikirim dari perangkat yang sama setiap bulan. <b>Ulangi dari awal</b> menghapus tanda bulan ini.</li></ul>
+${tips('Di tiap unit, menu Rekap Tunggakan › Pengingat WA juga bisa dipakai bendahara sekolah untuk mengirim pengingat siswa di sekolahnya saja.')}`, 'Admin Yayasan');
 
 bab('Master Siswa, lanjut jenjang & diskon saudara', `
 <p class="lead">${menu('Yayasan › Master Siswa')} adalah daftar semua siswa yayasan dengan jejaknya dari TK sampai SMA (berdasarkan NISN).</p>
@@ -151,7 +151,7 @@ bab('Tanya jawab singkat', `
 <dt>Lampu D atau K berwarna merah.</dt><dd>Sambungan ke Google Sheets terputus sesaat. Periksa internet, lalu klik Muat Ulang. Kalau tetap merah, hubungi admin untuk memeriksa Pengaturan Koneksi.</dd>
 <dt>Data yang baru saya simpan belum muncul di Dashboard Yayasan.</dt><dd>Klik <b>Muat Ulang</b> di Dashboard Yayasan. Ringkasan diperbarui setiap kali dibuka, dan jam "Data pukul" menunjukkan waktu pengambilannya.</dd>
 <dt>Kakak-adik tidak muncul sebagai satu keluarga.</dt><dd>Pastikan kolom <b>ID Keluarga</b> di Data Siswa sama persis untuk semua anak, atau pakai Buat ID Keluarga Otomatis di Data Keluarga.</dd>
-<dt>Orang tua tidak menerima pengingat WA.</dt><dd>Periksa No WA Orang Tua di Data Siswa (format 08… atau 62…), status pesan di tabel Antrean, dan pastikan nomor sekolah masih tersambung di fonnte.com.</dd>
+<dt>Orang tua tidak menerima pengingat WA.</dt><dd>Periksa No WA Orang Tua di Data Siswa (format 08… atau 62…) dan pastikan pesan benar-benar sudah ditekan kirim di WhatsApp. Status di Pengingat WA Bulan Ini hanya menandai bahwa WhatsApp sudah dibuka untuk keluarga itu.</dd>
 <dt>Potongan beasiswa belum mengurangi tagihan.</dt><dd>Status penerima harus <b>Disetujui</b> dan tanggal tagihan berada di antara tanggal mulai dan tanggal berakhir beasiswa.</dd>
 <dt>Saya salah mencatat pembayaran.</dt><dd>Di tab Pembayaran, bagian <b>Riwayat Pembayaran</b>, Admin bisa menghapus transaksi yang salah (🗑️) lalu mencatatnya ulang. Penghapusan tercatat di Log Histori.</dd>
 <dt>Apakah data aman dan milik siapa?</dt><dd>Seluruh data tersimpan di Google Sheets dan Google Drive milik yayasan sendiri, dan bisa diunduh kapan saja.</dd>

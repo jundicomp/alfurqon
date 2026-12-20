@@ -11,7 +11,7 @@ import { siapkanKeuangan, tagihanSiswa, pesanPengingat, linkWa, normalisasiWa, u
 import { SHEETS_KEUANGAN } from './rekapYayasan';
 import { lengkapiDataKeluargaContoh } from './dataContoh';
 import BayarKeluargaModal from './BayarKeluargaModal';
-import PengingatOtomatisCard from './PengingatOtomatisCard';
+import PengingatManualCard from './PengingatManualCard';
 import BadgeBaru from '../../components/common/BadgeBaru';
 import { printElementById } from '../../utils/exportTable';
 import InfoCard from '../../components/common/InfoCard';
@@ -21,6 +21,9 @@ import { IconUsers, IconMoney, IconAlertCircle } from '../../components/common/i
 // walaupun sekolah di unit berbeda (kakak di SMP, adik di SD). Tagihan keluarga = gabungan
 // tunggakan semua anak di semua unit.
 const PERMINTAAN = { master: ['siswa', 'profil'], keuangan: SHEETS_KEUANGAN };
+// Tanda "sudah dikirim" pengingat WA keluarga per tanggal, disimpan di browser ini.
+const KUNCI_WA_KELUARGA = 'pengingatWaKeluarga_v1';
+const bacaTerkirim = () => { try { return JSON.parse(localStorage.getItem(KUNCI_WA_KELUARGA) || '{}'); } catch { return {}; } };
 const kunciOrtu = (s) => `${s.namaAyah}|${s.namaIbu}`.toLowerCase().replace(/\s+/g, ' ').trim();
 
 export default function DataKeluarga() {
@@ -36,6 +39,13 @@ export default function DataKeluarga() {
   const [bayarK, setBayarK] = useState(null);
   const idCetak = 'cetak-keluarga-' + useId().replace(/:/g, '');
   const [nowMs] = useState(() => new Date(todayWIB() + 'T12:00:00').getTime());
+  const [terkirim, setTerkirim] = useState(bacaTerkirim);
+  function simpanTerkirim(baru) {
+    setTerkirim(baru);
+    try { localStorage.setItem(KUNCI_WA_KELUARGA, JSON.stringify(baru)); } catch { /* abaikan */ }
+  }
+  const tandaiWa = (id) => simpanTerkirim({ ...terkirim, [id]: todayWIB() });
+  const ulangiWa = () => simpanTerkirim(Object.fromEntries(Object.entries(terkirim).filter(([, t]) => !String(t).startsWith(todayWIB().slice(0, 7)))));
 
 
   const olah = useMemo(() => {
@@ -165,7 +175,7 @@ export default function DataKeluarga() {
           </div>
         </div>
 
-        <PengingatOtomatisCard />
+        <PengingatManualCard keluarga={olah.keluarga} linkKeluarga={k => linkWa(k.wa, pesanKeluarga(k))} terkirim={terkirim} tandai={tandaiWa} ulangi={ulangiWa} />
 
         <div className="card">
           <div className="card-head">
@@ -196,7 +206,7 @@ export default function DataKeluarga() {
                         <b style={{ fontSize: 15, color: k.tunggakan ? 'var(--red)' : 'var(--green)' }}>{formatRupiah(k.tunggakan)}</b>
                       </div>
                       {k.tunggakan > 0 && (wa
-                        ? <a className="btn btn-sm btn-primary" href={wa} target="_blank" rel="noopener noreferrer">📲 Kirim WA</a>
+                        ? <a className="btn btn-sm btn-primary" href={wa} target="_blank" rel="noopener noreferrer" onClick={() => tandaiWa(k.id)}>📲 Kirim WA</a>
                         : <button className="btn btn-sm" disabled title="No WA orang tua belum diisi / tidak valid">📲 Kirim WA</button>)}
                       {k.tunggakan + k.belumJatuhTempo > 0 && <button className="btn btn-sm" onClick={() => setBayarK(k)} title="Satu kali bayar untuk tagihan semua anak, dicatat ke sekolah masing-masing">💳 Bayar Sekaligus <BadgeBaru id="keluarga.bayar-sekaligus" /></button>}
                       <button className="btn btn-sm" onClick={() => cetak(k)}>🖨️ Tagihan Keluarga</button>

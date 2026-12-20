@@ -4,6 +4,15 @@
 // rilis baru, tambahkan 1 entri baru di PALING ATAS array ini.
 export const CHANGELOG = [
   {
+    versi: '1.38.1',
+    tanggal: '2026-12-21',
+    poin: [
+      'Pengingat WhatsApp keluarga sekarang dikirim manual dari nomor WhatsApp sekolah sendiri, tanpa layanan berbayar. Di Data Keluarga > Pengingat WA Bulan Ini, klik "Kirim berikutnya": WhatsApp terbuka dengan pesan yang sudah terisi (kakak-adik di unit mana pun digabung satu pesan), tekan kirim, lalu lanjut ke keluarga berikutnya',
+      'Aplikasi mencatat keluarga mana yang sudah dikirimi pengingat bulan ini, sehingga tidak ada yang terlewat atau terkirim dua kali. Tombol "Lihat daftar" menampilkan semua keluarga yang menunggak beserta statusnya',
+      'Pengaturan pengingat WA otomatis (layanan Fonnte) dihapus dari aplikasi',
+    ],
+  },
+  {
     versi: '1.38.0',
     tanggal: '2026-12-21',
     poin: [
@@ -12,7 +21,7 @@ export const CHANGELOG = [
       'Halaman Cek Tagihan orang tua lebih aman: NISN dan tanggal lahir dicocokkan di server sekolah, dan yang dikirim ke HP orang tua hanya data keluarganya sendiri. Salah memasukkan data 8 kali berturut-turut akan dikunci sementara 15 menit',
       'Dashboard Yayasan lebih ringan: ringkasan tiap unit (siswa aktif, tagihan, tunggakan, pemasukan) dihitung langsung di server, sehingga tetap cepat walaupun data sudah ribuan baris',
       'BARU -- Arsip Tahun Ajaran (Pengaturan > Tahun Ajaran): salinan tagihan, pembayaran, beasiswa, dan anggaran satu tahun ajaran disimpan ke file Google Sheets tersendiri di Google Drive sekolah. Data di aplikasi tidak dihapus, jadi saldo kas dan laporan tetap utuh',
-      'Catatan: Pengingat WA otomatis, halaman orang tua yang lebih aman, ringkasan dari server, dan Arsip Tahun Ajaran aktif setelah Apps Script diperbarui. Sebelum itu aplikasi tetap berjalan seperti biasa',
+      'Catatan: halaman orang tua yang lebih aman, ringkasan dari server, dan Arsip Tahun Ajaran aktif setelah Apps Script diperbarui. Sebelum itu aplikasi tetap berjalan seperti biasa',
     ],
   },
   {

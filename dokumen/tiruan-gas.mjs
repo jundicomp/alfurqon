@@ -94,7 +94,6 @@ export function buatTiruan(root, koneksi) {
   const app = {};
   const cocok = (url) => Object.keys(koneksi).find(k => url.split('?')[0] === koneksi[k].url.split('?')[0]);
   const panggilLuar = (url, opt) => {
-    if (url.includes('fonnte.com')) return JSON.stringify({ status: true, detail: 'terkirim (tiruan)' });
     const t = cocok(url);
     if (!t) return '{"ok":false,"error":"alamat tidak dikenal"}';
     return (opt.method || 'get').toLowerCase() === 'post' ? app[t].post(opt.payload) : app[t].get(url.split('?')[1] || '');
@@ -180,8 +179,5 @@ export function tambahanContoh(tiruan, K, units) {
     post('keuangan', { action: 'add', sheet: 'konfirmasiTransfer', unit: u, row: { Waktu: '2026-12-19 19:42', NISN: x.NISN, 'Nama Siswa': x['Nama Lengkap'], 'Rincian Tagihan': 'SPP Desember 2026', 'Ref Tagihan': '', Nominal: 300000, 'Tanggal Transfer': '2026-12-19', 'Bank / Pengirim': 'BRI a.n. ' + x['Nama Ayah Kandung'], Bukti: '', Status: 'Menunggu', 'No WA': x['No WA Orang Tua'] } });
   }
   post('master', { action: 'sinkronKoneksi', unit: 'semua', keuanganUrl: K.keuangan.url, keuanganSecret: K.keuangan.secret });
-  post('keuangan', { action: 'aturPengingatWa', unit: 'semua', aktif: true, token: 'token-contoh', tanggal: 5, jam: 8, minimal: 0, linkPortal: 'https://jundicomp.github.io/demoyayasan/#/orang-tua', masterUrl: K.master.url, masterSecret: K.master.secret });
-  post('keuangan', { action: 'buatAntreanWa', unit: 'semua', periode: '2026-12' });
-  post('keuangan', { action: 'kirimAntreanWa', unit: 'semua', maks: 6 });
   post('keuangan', { action: 'arsipTahunAjaran', unit: 'semua', unitArsip: 'sd', tahunAjaran: '2025/2026' });
 }

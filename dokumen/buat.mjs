@@ -289,7 +289,7 @@ function htmlBanding(u) {
 <h2 class="s">Sudah ada di demo, di luar daftar 5 bagian</h2>
 <ul class="extra">${extra}</ul>
 ${secs}
-<div class="end"><b>Kesimpulan:</b> fondasi Unit ${u.kode} (data siswa, guru, keuangan, dan laporan) sudah matang di versi demo. Sisi orang tua (termasuk pengingat WhatsApp otomatis dan bayar sekaligus untuk tagihan keluarga lintas unit), beasiswa lanjutan, penghubung antar-unit yayasan, dan keuangan tambahan sudah berjalan, sehingga seluruh 60 fitur rancangan sudah dapat dicoba di demo.</div>
+<div class="end"><b>Kesimpulan:</b> fondasi Unit ${u.kode} (data siswa, guru, keuangan, dan laporan) sudah matang di versi demo. Sisi orang tua (termasuk pengingat WhatsApp per keluarga dan bayar sekaligus untuk tagihan keluarga lintas unit), beasiswa lanjutan, penghubung antar-unit yayasan, dan keuangan tambahan sudah berjalan, sehingga seluruh 60 fitur rancangan sudah dapat dicoba di demo.</div>
 </body></html>`;
 }
 

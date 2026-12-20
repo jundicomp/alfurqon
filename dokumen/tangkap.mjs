@@ -25,7 +25,7 @@ const DAFTAR = [
   ['dashboard-yayasan', 'demo', 'semua', '#/dashboard-yayasan', null, 1280, 900],
   ['pilih-unit', 'demo', 'semua', '#/dashboard-yayasan', 'klikTeks("button", /^Semua Unit/)', 1280, 560],
   ['keluarga', 'demo', 'semua', '#/keluarga', null, 1280, 900],
-  ['keluarga-wa', 'demo', 'semua', '#/keluarga', 'klikTeks("button", /Atur/)', 1280, 1000],
+  ['keluarga-wa', 'demo', 'semua', '#/keluarga', 'klikTeks("button", /Lihat daftar/)', 1280, 1000],
   ['keluarga-bayar', 'demo', 'semua', '#/keluarga', 'centang(/Menunggak/) && setTimeout(() => klikTeks("button", /Bayar Sekaligus/), 300)', 1280, 900],
   ['master-siswa', 'demo', 'semua', '#/master-siswa', null, 1280, 860],
   ['hakakses', 'demo', 'semua', '#/hakakses', null, 1280, 820],

@@ -461,10 +461,7 @@ export async function fetchRekapYayasan(units) {
   return { master, keuangan };
 }
 
-// Pengingat WA otomatis: status (pengaturan tanpa token + antrean). null = belum tersedia.
-export const fetchStatusWa = () => ambilKhusus('keuangan', 'sheet=WA');
-
-// Aksi khusus di Apps Script Keuangan (pengingat WA, arsip tahun ajaran).
+// Aksi khusus di Apps Script Keuangan (arsip tahun ajaran).
 export async function aksiKeuangan(action, body = {}) {
   const json = await postToSheet({ action, ...body, unit: 'semua' }, 'keuangan');
   if (!json.ok) throw new Error(json.error || 'Gagal diproses.');

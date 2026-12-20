@@ -39,7 +39,7 @@ export function daftarFitur(u) {
       r('ortu', 'Data orang tua', 'Nama ayah dan ibu beserta pekerjaannya.'),
       r('keluarga', 'Satu keluarga, banyak anak', 'Satu data orang tua terhubung ke beberapa anak, termasuk di unit lain milik yayasan.'),
       r('tagkel', 'Tagihan keluarga', 'Tagihan semua anak dijumlahkan sehingga orang tua cukup membayar sekali.'),
-      r('wa', 'Pengingat lewat WhatsApp', 'Pesan otomatis menjelang jatuh tempo, lengkap dengan rincian tagihan.'),
+      r('wa', 'Pengingat lewat WhatsApp', 'Pesan pengingat lengkap dengan rincian tagihan, dikirim ke WhatsApp orang tua.'),
       r('portal', 'Halaman khusus orang tua', 'Orang tua mengecek tagihan dan riwayat bayar sendiri dengan NISN dan tanggal lahir.')] },
   ];
   const K = [
@@ -117,7 +117,7 @@ export function catatanDemo(u) {
     hak: ['a', 'Menu per jabatan diatur di Manajemen Hak Akses.'],
     kartu: ['a', 'Kartu 12 bulan dengan tanggal bayar; bisa dicetak atau dikirim sebagai gambar.'],
     wajib: ['a', 'Rekap Tunggakan > Wajib Lunas: per rombel, siap cetak dengan kolom paraf.'],
-    wa: ['a', 'Pengingat WA otomatis tiap bulan pada tanggal yang dipilih (lewat Fonnte), plus tombol Kirim WA manual per keluarga.'],
+    wa: ['a', 'Pesan pengingat sudah terisi lengkap, dikirim sekali klik dari WhatsApp sekolah; Data Keluarga menggabungkan kakak-adik dan menandai yang sudah dikirim bulan ini.'],
     tagkel: ['a', 'Data Keluarga > Bayar Sekaligus: satu kali bayar untuk semua anak lintas unit, otomatis dicatat ke sekolah masing-masing, kwitansi gabungan.'],
     tabungan: ['a', 'Menu Tabungan Siswa: setor, tarik, saldo per siswa, dan buku tabungan yang bisa dicetak.'],
     kegiatan: ['a', 'Tagihan & Biaya > Kegiatan & Layanan: biaya ditagihkan hanya ke siswa peserta, bisa disaring per kelas/rombel.'],

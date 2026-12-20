@@ -62,7 +62,7 @@ export default function PengingatWaTab() {
       <div className="card-head">
         <div>
           <h3>📲 Pengingat Tagihan lewat WhatsApp</h3>
-          <p>Klik "Kirim WA" untuk membuka WhatsApp dengan pesan yang sudah terisi, lalu tekan kirim. Kakak-adik di sekolah ini digabung satu pesan. Pengiriman otomatis tiap bulan diatur Admin Yayasan di menu Data Keluarga.</p>
+          <p>Klik "Kirim WA" untuk membuka WhatsApp dengan pesan yang sudah terisi, lalu tekan kirim. Kakak-adik di sekolah ini digabung satu pesan. Untuk kakak-adik yang bersekolah di unit berbeda, Admin Yayasan bisa mengirim satu pesan gabungan dari menu Data Keluarga.</p>
         </div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', fontSize: 12.5 }}>
           <select value={filterKelas} onChange={e => setFilterKelas(e.target.value)} style={sel}>

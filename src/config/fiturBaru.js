@@ -78,7 +78,7 @@ export const RILIS_BARU = [
     versi: '1.38.0',
     tanda: [
       { id: 'keluarga.bayar-sekaligus', nama: 'Bayar Sekaligus Keluarga: satu kali bayar untuk semua anak lintas unit + kwitansi gabungan', ke: '/keluarga' },
-      { id: 'yayasan.wa-otomatis', nama: 'Pengingat WA Otomatis tiap bulan (jadwal, token Fonnte, antrean & riwayat kirim)', ke: '/keluarga' },
+      { id: 'yayasan.wa-otomatis', nama: 'Pengingat WA Bulan Ini: kirim manual satu per satu ke keluarga yang menunggak, dengan tanda sudah dikirim', ke: '/keluarga' },
       { id: 'ta.arsip', nama: 'Arsip Tahun Ajaran ke file Google Sheets tersendiri', ke: '/profil?tab=tahun', petunjuk: 'Buka di salah satu unit' },
     ],
   },

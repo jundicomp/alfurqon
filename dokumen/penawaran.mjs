@@ -45,7 +45,7 @@ function diagram() {
   });
   b += `<path d="M100 344 V360 H600 V344 M266 344 V360 M432 344 V360" stroke="#8a978e" stroke-width="1.4" fill="none"/>`;
   b += panah(120, 360, 120, 378) + panah(350, 360, 350, 378) + panah(580, 360, 580, 378);
-  const bawah = [[10, 'Dashboard Yayasan', 'Rekap siswa, pemasukan, tunggakan', 'seluruh unit dalam satu layar'], [240, 'Master Siswa & Keluarga', 'TK → SD → SMP → SMA tanpa input ulang,', 'diskon saudara, bayar sekaligus'], [470, 'Orang tua & WhatsApp', 'Cek tagihan dari HP, konfirmasi transfer,', 'pengingat WA otomatis tiap bulan']];
+  const bawah = [[10, 'Dashboard Yayasan', 'Rekap siswa, pemasukan, tunggakan', 'seluruh unit dalam satu layar'], [240, 'Master Siswa & Keluarga', 'TK → SD → SMP → SMA tanpa input ulang,', 'diskon saudara, bayar sekaligus'], [470, 'Orang tua & WhatsApp', 'Cek tagihan dari HP, konfirmasi transfer,', 'pengingat WA gabungan per keluarga']];
   bawah.forEach(([x, j, s1, s2]) => { b += kotak(x, 380, 220, 62, { stroke: G2, sw: 1.6 }) + t(x + 110, 401, j, { f: 12, w: 800 }) + t(x + 110, 417, s1, { f: 8.8, w: 500, c: '#4a5a50' }) + t(x + 110, 430, s2, { f: 8.8, w: 500, c: '#4a5a50' }); });
   return `<svg viewBox="0 0 700 450" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Inter, Segoe UI, Arial, sans-serif"><defs><marker id="ah" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9z" fill="context-stroke"/></marker></defs>${b}</svg>`;
 }
@@ -109,13 +109,13 @@ function konsep() {
 <tr><td><b>Hak akses berlapis</b></td><td>Admin unit terkunci di unitnya; Admin Yayasan bisa membuka semua unit. Menu dan tab diatur per jabatan.</td></tr>
 <tr><td><b>Rekap otomatis</b></td><td>Dashboard Yayasan menggabungkan ringkasan 4 unit; ringkasannya dihitung di server sehingga tetap cepat walau data bertambah.</td></tr>
 <tr><td><b>Penghubung antar-unit</b></td><td>Master Siswa (TK → SD → SMP → SMA tanpa input ulang), Data Keluarga (kakak-adik lintas unit), diskon saudara otomatis.</td></tr>
-<tr><td><b>Sisi orang tua</b></td><td>Halaman cek tagihan tanpa akun, konfirmasi transfer dengan bukti, pengajuan beasiswa, dan pengingat WhatsApp otomatis.</td></tr>
+<tr><td><b>Sisi orang tua</b></td><td>Halaman cek tagihan tanpa akun, konfirmasi transfer dengan bukti, pengajuan beasiswa, dan pengingat WhatsApp per keluarga.</td></tr>
 </tbody></table>
 <div class="note"><b>Status:</b> konsep ini sudah berjalan di aplikasi demo versi ${VERSI}. Seluruh ${semuaFitur.length} fitur rancangan per unit (${adaDiDemo} dari ${semuaFitur.length}) sudah dapat dicoba.</div>`);
   B('Alur Platform', `<div class="dg">${diagram()}</div>
 <p>Admin Yayasan berada di lapisan atas dan dapat berpindah ke unit mana saja. Empat admin sekolah masing-masing hanya bekerja di unitnya. Setiap unit menyimpan data induk (siswa, kelas, guru) dan keuangan (tarif, tagihan, pembayaran, beasiswa) secara terpisah, lalu ringkasannya dibaca bersama untuk Dashboard Yayasan, Master Siswa, Data Keluarga, dan halaman orang tua.</p>`);
   B('Peran & Hak Akses', `<table class="t"><thead><tr><th>Peran</th><th>Unit yang bisa dibuka</th><th>Yang bisa dilakukan</th></tr></thead><tbody>
-<tr><td><b>Admin Yayasan</b><small>Ketua / bendahara yayasan</small></td><td>Semua unit</td><td>Dashboard Yayasan, Master Siswa, Data Keluarga, pengingat WA otomatis, kelola akun &amp; hak akses, membuka dan mengoreksi data unit mana pun.</td></tr>
+<tr><td><b>Admin Yayasan</b><small>Ketua / bendahara yayasan</small></td><td>Semua unit</td><td>Dashboard Yayasan, Master Siswa, Data Keluarga, pengingat WA keluarga, kelola akun &amp; hak akses, membuka dan mengoreksi data unit mana pun.</td></tr>
 <tr><td><b>Admin Unit</b><small>Admin TK / SD / SMP / SMA</small></td><td>Unitnya sendiri</td><td>Data siswa, kelas &amp; guru; tarif &amp; penerbitan tagihan; pembayaran; tunggakan; beasiswa; tabungan; laporan unit; kelola user di unitnya.</td></tr>
 <tr><td><b>Kepala Sekolah</b></td><td>Unitnya sendiri</td><td>Dashboard &amp; laporan unit, persetujuan beasiswa.</td></tr>
 <tr><td><b>Bendahara / Staf TU</b></td><td>Unitnya sendiri</td><td>Mencatat pembayaran, mencetak kwitansi, memeriksa konfirmasi transfer, menagih tunggakan.</td></tr>
@@ -140,7 +140,7 @@ ${img('dashboard-unit', 'Admin SD hanya melihat data Unit SD; pemilih unit terku
 <li><b>Aman</b>: dicocokkan di server, HP orang tua hanya menerima data keluarganya; salah 8 kali dikunci 15 menit.</li>
 <li><b>Konfirmasi transfer</b>: orang tua mengunggah bukti; bendahara cukup klik Terima dan pembayaran tercatat otomatis.</li>
 <li><b>Ajukan beasiswa</b>: masuk ke daftar pengajuan sekolah untuk disetujui Kepala Sekolah.</li>
-<li><b>Pengingat WA otomatis</b>: tiap bulan pada tanggal yang dipilih, lewat layanan Fonnte; kakak-adik digabung satu pesan, dikirim bertahap 07.00–21.00.</li></ul></div></div>`);
+<li><b>Pengingat WhatsApp</b>: dikirim dari nomor WA sekolah sendiri tanpa biaya tambahan; pesan sudah terisi, kakak-adik digabung satu pesan, dan aplikasi menandai keluarga yang sudah dikirimi bulan ini.</li></ul></div></div>`);
   B('Struktur Data & Keuangan', `<table class="t"><thead><tr><th>Google Sheets</th><th>Isi</th><th>Pembagian</th></tr></thead><tbody>
 <tr><td><b>Data bersama</b></td><td>Akun pengguna, jabatan &amp; hak akses, log aktivitas, profil yayasan, antrean pesan WA</td><td>1 untuk yayasan</td></tr>
 <tr><td><b>Data Induk</b></td><td>Siswa (termasuk No WA orang tua &amp; ID Keluarga), kelas &amp; rombel, guru, profil sekolah, tahun ajaran</td><td>tab per unit</td></tr>
@@ -154,7 +154,7 @@ ${img('dashboard-unit', 'Admin SD hanya melihat data Unit SD; pemilih unit terku
   B('Tahapan Pengembangan', `${[['Fondasi multi-unit', 'Konfigurasi unit, pemilih unit, hak akses per unit, akun Admin Yayasan &amp; Admin Unit.'],
     ['Dashboard Yayasan', 'Kartu ringkasan, grafik tagihan vs terbayar, tren pemasukan, ringkasan per unit, unduh Excel.'],
     ['Master Siswa &amp; keluarga', 'Lanjut jenjang, diskon saudara, Data Keluarga, bayar sekaligus lintas unit.'],
-    ['Sisi orang tua &amp; keuangan lanjutan', 'Halaman orang tua yang aman, konfirmasi transfer, pengingat WA otomatis, beasiswa lanjutan, tabungan, kegiatan &amp; layanan, anggaran, arsip tahun ajaran.']]
+    ['Sisi orang tua &amp; keuangan lanjutan', 'Halaman orang tua yang aman, konfirmasi transfer, pengingat WA keluarga, beasiswa lanjutan, tabungan, kegiatan &amp; layanan, anggaran, arsip tahun ajaran.']]
     .map(([j, p], i) => `<div class="tahap ok"><div class="n">${i + 1}</div><div><b>${j}</b><p>${p}</p></div><div class="w">Selesai</div></div>`).join('')}
 <div class="tahap"><div class="n">5</div><div><b>Penerapan di yayasan</b><p>Penyesuaian unit, tarif &amp; pola keuangan, migrasi data dari Excel, pelatihan admin, pendampingan bulan pertama.</p></div><div class="w">Saat implementasi</div></div>
 <p class="kecilabu" style="margin-top:6mm">Seluruh angka, nama siswa, dan nama yayasan pada dokumen ini adalah data contoh fiktif untuk keperluan ilustrasi.</p>`);
@@ -175,7 +175,7 @@ function penawaran() {
     ['Tabungan siswa', 'Setor, tarik, saldo, dan buku tabungan yang bisa dicetak.'], ['Hak akses &amp; riwayat', 'Menu per jabatan; setiap perubahan data tercatat: siapa, kapan, apa.']];
   return `<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Penawaran Aplikasi SPP Yayasan</title><style>@page{size:A4;margin:15mm 15mm 16mm;${kaki('Penawaran Aplikasi SPP Yayasan · Jundezain')}}@page:first{@bottom-center{content:none}}${CSS}</style></head><body>
 <div class="cover"><div class="eyebrow">JUNDEZAIN · PENAWARAN</div>
-<div style="align-self:center"><h1>Aplikasi SPP<br><span>Yayasan</span></h1><div class="lead">Kelola pembayaran sekolah TK, SD, SMP &amp; SMA dalam satu platform: rekap yayasan otomatis, orang tua bisa cek tagihan dari HP, pengingat WhatsApp berjalan sendiri.</div>${unitBadges}</div>
+<div style="align-self:center"><h1>Aplikasi SPP<br><span>Yayasan</span></h1><div class="lead">Kelola pembayaran sekolah TK, SD, SMP &amp; SMA dalam satu platform: rekap yayasan otomatis, orang tua bisa cek tagihan dari HP, pengingat WhatsApp cukup sekali klik.</div>${unitBadges}</div>
 <div class="kepada"><div><span>Ditujukan kepada</span><i></i></div><div style="text-align:right"><span>Tanggal</span>${tanggalIndonesia()}</div></div></div>
 ${sec('LATAR BELAKANG', 'Tantangan yang sering dihadapi yayasan', `<p class="lead">Yayasan dengan beberapa jenjang sekolah biasanya mengelola keuangan siswa di banyak tempat sekaligus: buku kas tiap unit, file Excel bendahara, dan kwitansi tulis tangan.</p>
 <div class="g2"><div class="kartu merah"><b>Rekap yayasan memakan waktu</b><p>Laporan TK, SD, SMP, dan SMA dikumpulkan dan dijumlahkan manual setiap bulan.</p></div>
@@ -195,7 +195,7 @@ ${sec('KELUARGA &amp; ORANG TUA', 'Satu keluarga, satu tagihan, satu pengingat',
 <li><b>Konfirmasi transfer</b> dengan foto bukti; bendahara klik Terima, pembayaran tercatat otomatis.</li>
 <li><b>Ajukan beasiswa</b> langsung dari HP, disetujui Kepala Sekolah di aplikasi.</li>
 <li><b>Bayar sekaligus</b> untuk semua anak lintas unit, dengan satu kwitansi gabungan.</li>
-<li><b>Pengingat WhatsApp otomatis</b> tiap bulan ke orang tua yang menunggak, kakak-adik digabung satu pesan.</li></ul></div></div>`)}
+<li><b>Pengingat WhatsApp sekali klik</b> dari nomor sekolah sendiri: pesan tagihan sudah terisi, kakak-adik digabung satu pesan.</li></ul></div></div>`)}
 ${sec('KENAPA AMAN', 'Keamanan, kepemilikan data &amp; kemudahan', `<div class="g2"><div class="kartu"><b>Data milik yayasan</b><p>Seluruh data disimpan di Google Sheets &amp; Drive akun yayasan, bukan di server kami. Bebas diunduh, dicadangkan, atau dipindahkan.</p></div>
 <div class="kartu"><b>Hak akses berlapis</b><p>Admin unit hanya bisa membuka unitnya. Menu dan tab diatur per jabatan.</p></div>
 <div class="kartu"><b>Halaman orang tua yang aman</b><p>Pencocokan NISN + tanggal lahir dilakukan di server; HP orang tua hanya menerima data keluarganya. Percobaan salah berulang dikunci sementara.</p></div>
@@ -212,7 +212,7 @@ ${sec('PENAWARAN HARGA', 'Investasi', `<table class="t"><thead><tr><th style="wi
 <tr class="tot"><td>Total investasi awal</td><td></td><td class="rp">Rp <i></i></td></tr>
 <tr><td><b>Pemeliharaan (opsional)</b></td><td>Bantuan teknis, perbaikan, dan pembaruan fitur</td><td class="rp">Rp <i style="width:22mm"></i> / bln</td></tr></tbody></table>
 <h3>Ketentuan</h3><ul><li>Pembayaran: ...... % di muka, sisanya setelah aplikasi mulai digunakan.</li><li>Garansi perbaikan kesalahan aplikasi selama ...... bulan sejak serah terima.</li><li>Penawaran berlaku 30 hari sejak tanggal dokumen.</li>
-<li>Tidak ada biaya server bulanan: data disimpan di Google Drive milik yayasan.</li><li>Pengingat WhatsApp otomatis memakai layanan Fonnte; biaya langganannya (bila dipakai) dibayar langsung oleh yayasan ke Fonnte.</li></ul>`)}
+<li>Tidak ada biaya server bulanan: data disimpan di Google Drive milik yayasan.</li><li>Pengingat WhatsApp dikirim dari nomor WhatsApp sekolah sendiri, tanpa biaya layanan tambahan.</li></ul>`)}
 <section><div class="tutup"><div><div class="eyebrow">COBA LANGSUNG</div><h2 style="color:#fff;font-size:24pt;margin:3mm 0">Lihat demonya sekarang</h2><p style="opacity:.9">Silakan mencoba versi demo aplikasi kami, tanpa perlu mendaftar. Demo sudah berisi empat unit (TK, SD, SMP, SMA) dan Dashboard Yayasan.</p>
 <div class="demo"><div><span>Alamat demo</span><b>${DEMO}</b></div><div><span>Username</span><b>demo</b></div><div><span>Password</span><b>123456</b></div></div>
 <div class="akun">Akun admin per unit: <code>demo-tk</code><code>demo-sd</code><code>demo-smp</code><code>demo-sma</code> (password sama). Halaman orang tua: tautan "Orang tua / wali murid? Cek tagihan di sini" di halaman masuk.</div></div>

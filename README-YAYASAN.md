@@ -44,17 +44,18 @@ Setiap kali kode `.gs` diubah: Deploy › Manage deployments › edit › New ve
 Ubah daftar `UNITS` di `src/config/units.js` **dan** di kedua file Apps Script
 (id harus sama, mis. `sd`), lalu deploy ulang Apps Script dan push aplikasi.
 
-## Pengingat WhatsApp otomatis (sejak v1.38.0)
+## Pengingat WhatsApp keluarga (sejak v1.38.1)
 
-1. Daftar di [fonnte.com](https://fonnte.com), hubungkan nomor WhatsApp sekolah (scan QR), lalu salin **token**-nya.
-2. Login sebagai Admin Yayasan > **Data Keluarga** > **Pengingat WA Otomatis** > tempel token, pilih tanggal kirim & jam mulai > **Aktifkan**.
-3. Coba dulu dengan **Kirim Uji** ke nomor sendiri.
+Login sebagai Admin Yayasan > **Data Keluarga** > **Pengingat WA Bulan Ini** > **Kirim berikutnya**.
+WhatsApp (HP atau web.whatsapp.com) terbuka dengan pesan yang sudah terisi; tekan kirim, lalu kembali ke
+aplikasi untuk keluarga berikutnya. Kakak-adik dengan ID Keluarga yang sama digabung satu pesan. Tanda
+"sudah dikirim" per bulan disimpan di browser perangkat yang dipakai. Tidak ada layanan berbayar.
 
-Setiap bulan pada tanggal itu Apps Script Keuangan menyusun daftar orang tua yang menunggak ke sheet
-**Antrean WA**, lalu mengirimnya bertahap (maks. 30 pesan per jam, jam 07.00-21.00). Kakak-adik dengan
-ID Keluarga yang sama digabung satu pesan. Riwayatnya bisa dilihat di panel yang sama.
-Syarat: setelah menempel Code-Keuangan.gs versi terbaru, jalankan sekali fungsi **izinkanAkses** dari editor
-Apps Script (pilih fungsi > Run) dan setujui izin yang diminta Google. Lakukan hal yang sama di Code.gs.
+## Izin Apps Script (sejak v1.38.0)
+
+Setelah menempel Code.gs dan Code-Keuangan.gs versi terbaru, jalankan sekali fungsi **izinkanAkses** dari
+editor Apps Script masing-masing file (pilih fungsi > Run) dan setujui izin yang diminta Google. Izin ini
+dipakai halaman orang tua (Data Induk mengambil tagihan dari Keuangan) dan Arsip Tahun Ajaran (Google Drive).
 
 ## Halaman orang tua yang aman (sejak v1.38.0)
 
