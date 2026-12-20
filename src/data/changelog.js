@@ -4,6 +4,15 @@
 // rilis baru, tambahkan 1 entri baru di PALING ATAS array ini.
 export const CHANGELOG = [
   {
+    versi: '1.40.2',
+    tanggal: '2026-12-20',
+    poin: [
+      'Semua tabel lebih rapat: lebar kolom mengikuti isinya, tidak lagi melebar kosong',
+      'Judul kolom yang panjang otomatis turun ke 2–3 baris; angka, rupiah, dan tanggal tetap satu baris',
+      'Kolom berisi teks panjang (keterangan, alamat) tetap mendapat ruang yang cukup',
+    ],
+  },
+  {
     versi: '1.40.1',
     tanggal: '2026-12-20',
     poin: [
