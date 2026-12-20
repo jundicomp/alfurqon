@@ -10,9 +10,10 @@ semua unit di **Dashboard Yayasan**.
 |---|---|---|
 | Admin Yayasan | Semua (Yayasan) | Dashboard Yayasan, Profil Yayasan, Manajemen User & Hak Akses, Log Histori, dan **semua unit** (lewat pemilih unit di header) |
 | Admin unit | TK / SD / SMP / SMA | Hanya unitnya sendiri (pemilih unit terkunci 🔒) |
+| Pengurus Yayasan (ketua, bendahara, pengurus) | otomatis Semua | Hanya **Dashboard Pengurus** + Profil Saya. Lihat saja: tidak bisa masuk unit dan tidak bisa menyimpan apa pun |
 
 Akun demo (password `123456`): `demo` (Admin Yayasan), `demo-tk`, `demo-sd`,
-`demo-smp`, `demo-sma`. Daftarnya ada di `src/config/masterAdmin.js`.
+`demo-smp`, `demo-sma`, `demo-pengurus` (Ketua/Pengurus Yayasan). Daftarnya ada di `src/config/masterAdmin.js`.
 
 Akun sungguhan dibuat di **Yayasan › Manajemen User**, kolom **Akses Unit**.
 

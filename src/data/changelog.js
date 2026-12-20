@@ -4,6 +4,25 @@
 // rilis baru, tambahkan 1 entri baru di PALING ATAS array ini.
 export const CHANGELOG = [
   {
+    versi: '1.40.0',
+    tanggal: '2026-12-20',
+    poin: [
+      'Peran baru Pengurus Yayasan untuk ketua, bendahara, dan jajaran pengurus di luar admin. Akun ini hanya bisa melihat: tidak bisa masuk ke pekerjaan harian unit dan tidak bisa mengubah data apa pun. Buat lewat Manajemen User, pilih Role "Pengurus Yayasan"',
+      'Dashboard Pengurus: angka utama (siswa aktif, pemasukan bulan ini, persentase tagihan terbayar, tunggakan, selisih kas), peringatan otomatis, dan daftar hal yang perlu diputuskan di rapat',
+      'Perbandingan unit berwarna (baik / perlu dipantau / perlu perhatian), tren tagihan dan pembayaran setahun ajaran, serta umur tunggakan (di bawah 1 bulan, 1–3 bulan, lebih dari 3 bulan)',
+      'Anggaran dibanding realisasi, beasiswa dan bantuan yang tersalur, serta arah jangka panjang: siswa baru, siswa keluar, dan berapa lulusan yang melanjutkan di yayasan sendiri',
+      'Tombol Cetak Laporan Rapat untuk dicetak atau disimpan sebagai PDF',
+      'Akun demo baru: demo-pengurus (password 123456)',
+    ],
+  },
+  {
+    versi: '1.39.1',
+    tanggal: '2026-12-20',
+    poin: [
+      'Menu samping lebih rapi: hanya kelompok menu yang sedang dibuka yang terbentang. Saat pindah halaman, kelompok lain otomatis tertutup. Di tampilan yayasan, daftar Unit Sekolah terbuka di Dashboard Yayasan',
+    ],
+  },
+  {
     versi: '1.39.0',
     tanggal: '2026-12-20',
     poin: [

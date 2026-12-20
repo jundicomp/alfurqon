@@ -42,7 +42,7 @@ export const RILIS_BARU = [
   {
     versi: '1.34.0',
     tanda: [
-      { id: 'login.orang-tua', nama: 'Halaman Cek Tagihan untuk orang tua (NISN + tanggal lahir)', ke: '/orang-tua', petunjuk: 'Tautannya ada di layar login; bisa dibagikan ke orang tua' },
+      { id: 'login.orang-tua', nama: 'Halaman Cek Tagihan untuk orang tua, tanpa akun', ke: '/orang-tua', petunjuk: 'Tautannya ada di layar login; bisa dibagikan ke orang tua' },
       { id: 'tab.pembayaran.konfirmasi', nama: 'Tab Konfirmasi Transfer dari orang tua', ke: '/pembayaran?tab=konfirmasi' },
       { id: 'tab.tunggakan.wa', nama: 'Tab Pengingat WA', ke: '/tunggakan?tab=wa' },
       { id: 'menu.keluarga', nama: 'Menu Data Keluarga (kakak-adik lintas unit, tagihan keluarga)', ke: '/keluarga', petunjuk: 'Ada di tampilan Yayasan' },
@@ -87,6 +87,15 @@ export const RILIS_BARU = [
     tanda: [
       { id: 'ortu.nik', nama: 'Cek Tagihan orang tua: masuk dengan NIK ayah/ibu/wali, semua anak tampil sekaligus didahului data orang tua', ke: '/orang-tua' },
       { id: 'form-siswa.nik', nama: 'Kolom NIK Ayah, NIK Ibu, Nama Wali, dan NIK Wali di Data Siswa', ke: '/siswa', petunjuk: 'Buka/edit salah satu siswa' },
+    ],
+  },
+  {
+    versi: '1.40.0',
+    tanda: [
+      { id: 'menu.dashboard-pengurus', nama: 'Dashboard Pengurus: angka utama, peringatan, perlu keputusan, perbandingan unit, tren, umur tunggakan, anggaran, beasiswa, arah jangka panjang', ke: '/dashboard-pengurus' },
+      { id: 'pengurus.dashboard', nama: 'Peran Pengurus Yayasan: akun ketua/pengurus yang hanya bisa melihat', ke: '/manajemen-user', petunjuk: 'Pilih Role "Pengurus Yayasan" saat menambah akun' },
+      { id: 'pengurus.cetak', nama: 'Cetak Laporan Rapat Pengurus (bisa disimpan sebagai PDF)', ke: '/dashboard-pengurus' },
+      { id: 'login.pengurus', nama: 'Akun demo-pengurus untuk mencoba tampilan pengurus', ke: '/dashboard-pengurus' },
     ],
   },
 ];

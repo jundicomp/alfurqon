@@ -5,16 +5,17 @@ import { isConfigured, fetchUsersFromSheet, updateUserInSheet, sinkronKoneksiOrt
 import { MASTER_ADMIN, DEMO_USERS, DEMO_PASSWORD } from '../config/masterAdmin';
 import { SEMUA_UNIT, isUnitSekolah } from '../config/units';
 import { getUnitAktif, isModeYayasan, pindahUnit } from '../services/unitAktif';
+import { isPengurus, HALAMAN_PENGURUS } from '../config/pengurus';
 
 // Halaman tingkat YAYASAN -- hanya untuk akun ber-unit "semua" dan hanya dibuka di
 // tampilan "Semua Unit". Halaman lain adalah halaman unit (butuh unit aktif).
-export const HALAMAN_YAYASAN = ['dashboard-yayasan', 'profil-yayasan', 'keluarga', 'master-siswa', 'manajemen-user', 'hakakses', 'log-histori', 'koneksi-sheets'];
+export const HALAMAN_YAYASAN = ['dashboard-yayasan', 'dashboard-pengurus', 'profil-yayasan', 'keluarga', 'master-siswa', 'manajemen-user', 'hakakses', 'log-histori', 'koneksi-sheets'];
 const HALAMAN_UMUM = ['profil-saya', 'changelog'];
 
 // Setelah login: akun unit dikunci ke unitnya; akun yayasan mulai dari "Semua Unit".
 // Kalau unit aktif berubah, aplikasi dimuat ulang supaya data unit yg benar yg dipakai.
 function arahkanUnitSetelahLogin(user) {
-  const target = isUnitSekolah(user.unit) ? user.unit : SEMUA_UNIT;
+  const target = isUnitSekolah(user.unit) && !isPengurus(user) ? user.unit : SEMUA_UNIT;
   if (getUnitAktif() !== target) {
     // Simpan sesi LANGSUNG sebelum reload (state React belum tentu sempat tersimpan).
     try { localStorage.setItem('currentUser_v1', JSON.stringify(user)); } catch { /* abaikan */ }
@@ -52,7 +53,8 @@ function normalizeSheetUser(u, idx) {
     // (semua user yg sudah ada tetap bisa login) tetap jalan persis sama.
     status: String(u['Status'] ?? '').trim() || 'Aktif',
     // Multi-unit: kosong/"semua" = akun tingkat yayasan; tk/sd/smp/sma = admin unit.
-    unit: (() => { const v = String(u['Unit'] ?? '').trim().toLowerCase(); return isUnitSekolah(v) ? v : SEMUA_UNIT; })(),
+    // Pengurus Yayasan selalu tingkat yayasan (v1.40.0), apa pun isi kolom Unit-nya.
+    unit: (() => { const v = String(u['Unit'] ?? '').trim().toLowerCase(); return isUnitSekolah(v) && !isPengurus({ role: u['Role'] }) ? v : SEMUA_UNIT; })(),
   };
 }
 
@@ -137,10 +139,11 @@ export function AuthProvider({ children }) {
   // di browser sempat diubah manual).
   useEffect(() => {
     if (currentUser && isUnitSekolah(currentUser.unit) && getUnitAktif() !== currentUser.unit) pindahUnit(currentUser.unit);
+    else if (currentUser && isPengurus(currentUser) && getUnitAktif() !== SEMUA_UNIT) pindahUnit(SEMUA_UNIT);
   }, [currentUser]);
 
   // v1.38.0: titipkan koneksi Keuangan ke Data Induk utk layanan halaman orang tua.
-  useEffect(() => { if (currentUser) sinkronKoneksiOrtu(); }, [currentUser]);
+  useEffect(() => { if (currentUser && !isPengurus(currentUser)) sinkronKoneksiOrtu(); }, [currentUser]);
 
   const logout = useCallback(() => { hapusCacheMulti(); setCurrentUser(null); }, []);
 
@@ -177,6 +180,8 @@ export function AuthProvider({ children }) {
   // mundur -- role lama yg belum pernah atur level tab tidak tiba2 kehilangan akses).
   const canAccess = useCallback((pageId, tabId) => {
     if (!currentUser) return false;
+    // ---- Pengurus Yayasan: lihat saja, halaman tetap (v1.40.0) ----
+    if (isPengurus(currentUser)) return HALAMAN_PENGURUS.includes(pageId) && (pageId !== 'dashboard-pengurus' || isModeYayasan());
     // ---- Lapisan unit (multi-unit yayasan) ----
     const akunYayasan = !isUnitSekolah(currentUser.unit);
     if (HALAMAN_UMUM.includes(pageId)) return true;

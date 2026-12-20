@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { UNITS, SEMUA_UNIT, getUnit, isUnitSekolah } from '../../config/units';
 import { getUnitAktif, pindahUnit } from '../../services/unitAktif';
+import { isPengurus } from '../../config/pengurus';
 
 // Pemilih unit di header. Akun yayasan bisa berpindah unit; akun unit terkunci.
 export default function UnitSwitcher() {
@@ -22,6 +23,9 @@ export default function UnitSwitcher() {
   const label = u ? `Unit ${u.label}` : 'Semua Unit';
   const style = u ? { background: u.warna, borderColor: u.warna, color: '#fff' } : undefined;
 
+  if (isPengurus(currentUser)) {
+    return <div className="unit-pill" data-tour="unit" title="Tampilan pengurus: rekap semua unit, hanya melihat">Semua Unit · Pengurus <span aria-hidden>👁️</span></div>;
+  }
   if (terkunci) {
     return <div className="unit-pill" style={style} data-tour="unit" title="Akun Anda khusus unit ini">{label} <span aria-hidden>🔒</span></div>;
   }

@@ -34,6 +34,8 @@ import ProfilYayasan from './pages/yayasan/ProfilYayasan';
 import PilihUnit from './pages/yayasan/PilihUnit';
 import { isModeYayasan } from './services/unitAktif';
 import { BrandSync } from './components/brand/SchoolBrand';
+import DashboardPengurus from './pages/yayasan/DashboardPengurus';
+import { isPengurus, ALAMAT_PENGURUS } from './config/pengurus';
 
 const PLACEHOLDER_PAGES = [];
 
@@ -43,11 +45,14 @@ function Gate() {
   // Halaman orang tua (v1.34.0) dibuka tanpa login, terpisah dari tampilan petugas.
   if (pathname.startsWith('/orang-tua')) return <PortalOrangTua />;
   if (!currentUser) return <LoginScreen />;
+  // Pengurus Yayasan (v1.40.0) hanya punya Dashboard Pengurus + profil sendiri.
+  if (isPengurus(currentUser) && !ALAMAT_PENGURUS.includes(pathname)) return <Navigate to="/dashboard-pengurus" replace />;
 
   return (
     <Routes>
       <Route element={<AppShell />}>
         <Route path="/dashboard-yayasan" element={<DashboardYayasan />} />
+        <Route path="/dashboard-pengurus" element={<DashboardPengurus />} />
         <Route path="/profil-yayasan" element={<ProfilYayasan />} />
         <Route path="/keluarga" element={<DataKeluarga />} />
         <Route path="/master-siswa" element={<MasterSiswa />} />

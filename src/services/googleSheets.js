@@ -1,3 +1,4 @@
+import { sesiPengurus, PESAN_LIHAT_SAJA } from '../config/pengurus';
 import { DEFAULT_SHEETS_CONFIG } from '../config/sheetsDefaults';
 import { getUnitAktif } from './unitAktif';
 
@@ -93,6 +94,7 @@ async function postToSheet(body, target = 'master') {
   // Kalau POST gagal, biarkan gagal & user yg putuskan mau coba lagi manual atau tidak.
   // Content-Type: text/plain sengaja dipakai (bukan application/json) supaya browser
   // tidak mengirim preflight OPTIONS -- Google Apps Script Web App tidak menanganinya dgn baik.
+  if (sesiPengurus()) throw new Error(PESAN_LIHAT_SAJA); // v1.40.0: pengurus hanya melihat
   hapusCacheMulti(); // ada perubahan data -> rekap yayasan yg tersimpan sudah basi
   const res = await fetch(url, {
     method: 'POST',

@@ -7,6 +7,7 @@ import StoredUsersTable from './StoredUsersTable';
 import SaveProgressModal from '../../components/common/SaveProgressModal';
 import Modal from '../../components/common/Modal';
 import useTabAccess from '../../hooks/useTabAccess';
+import { PERAN_PENGURUS } from '../../config/pengurus';
 
 function TambahRoleModal({ onClose }) {
   const { addRole, toast } = useAppData();
@@ -53,7 +54,7 @@ function TambahUserForm({ onSaved }) {
 
   // Opsi Role field dibangun DINAMIS dari permissionRoles (4 bawaan + role tambahan
   // yg dibuat lewat "+ Tambah Role") -- bukan lagi daftar statis dari userFields.js.
-  const fieldsDenganRole = useMemo(() => USER_FIELDS.map(f => f.key === 'Role' ? { ...f, options: permissionRoles } : f), [permissionRoles]);
+  const fieldsDenganRole = useMemo(() => USER_FIELDS.map(f => f.key === 'Role' ? { ...f, options: [...permissionRoles, PERAN_PENGURUS] } : f), [permissionRoles]);
 
   function setField(key, value) { setForm(f => ({ ...f, [key]: value })); }
 

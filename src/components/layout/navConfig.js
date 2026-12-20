@@ -63,7 +63,9 @@ const NAV_UNIT = [
 // untuk sembunyikan icon/tombol grup yang seluruh isinya tidak bisa diakses).
 export function groupHasAccess(node, canAccess) {
   if (node.type === 'link') return canAccess(node.pageId);
-  if (node.items) return node.items.some((it) => canAccess(it.pageId));
+  // 'changelog' (Daftar Tanda BARU) tidak dihitung: grup yg isinya cuma itu (mis. akun
+  // Pengurus Yayasan, v1.40.0) tidak perlu ditampilkan.
+  if (node.items) return node.items.some((it) => it.pageId !== 'changelog' && canAccess(it.pageId));
   if (node.subgroups) return node.subgroups.some((sg) => sg.items.some((it) => canAccess(it.pageId)));
   return false;
 }
@@ -71,6 +73,7 @@ export function groupHasAccess(node, canAccess) {
 // ---- Multi-unit yayasan ----
 const NAV_YAYASAN = [
   { id: 'dashboard', type: 'link', to: '/dashboard-yayasan', pageId: 'dashboard-yayasan', label: 'Yayasan', icon: '🏛️' },
+  { id: 'pengurus', type: 'link', to: '/dashboard-pengurus', pageId: 'dashboard-pengurus', label: 'Pengurus', icon: '📊' },
   {
     id: 'unit', type: 'group', label: 'Unit', groupLabel: '🏫 UNIT SEKOLAH', icon: '🏫',
     items: UNITS.map(u => ({ to: `/pilih-unit/${u.id}`, pageId: 'dashboard-yayasan', label: `Unit ${u.label}` })),

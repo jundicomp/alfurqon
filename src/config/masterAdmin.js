@@ -29,6 +29,7 @@ export const MASTER_ADMIN = {
  * di Google Sheets). Kredensial ini sengaja dipublikasikan di halaman demo.
  *   demo      -> Admin Yayasan (bisa membuka semua unit + Dashboard Yayasan)
  *   demo-tk / demo-sd / demo-smp / demo-sma -> Admin unit, terkunci di unitnya
+ *   demo-pengurus -> Pengurus Yayasan (ketua/pengurus): hanya melihat Dashboard Pengurus
  */
 export const DEMO_PASSWORD = '123456';
 export const DEMO_USERS = [
@@ -37,4 +38,5 @@ export const DEMO_USERS = [
   { username: 'demo-sd', nama: 'Admin SD (Demo)', role: 'Admin', unit: 'sd' },
   { username: 'demo-smp', nama: 'Admin SMP (Demo)', role: 'Admin', unit: 'smp' },
   { username: 'demo-sma', nama: 'Admin SMA (Demo)', role: 'Admin', unit: 'sma' },
+  { username: 'demo-pengurus', nama: 'Ketua Yayasan (Demo)', role: 'Pengurus Yayasan', unit: 'semua' },
 ];

@@ -57,6 +57,7 @@ export default function LoginScreen() {
           <b>Akun demo</b> · password <code>123456</code>
           <div><code>demo</code> Admin Yayasan (semua unit)</div>
           <div><code>demo-tk</code> <code>demo-sd</code> <code>demo-smp</code> <code>demo-sma</code> Admin per unit</div>
+          <div><code>demo-pengurus</code> Ketua / Pengurus Yayasan (hanya melihat)<BadgeBaru id="login.pengurus" /></div>
         </div>
       </div>
     </div>

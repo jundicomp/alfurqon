@@ -1,4 +1,5 @@
 import { isModeYayasan } from '../../services/unitAktif';
+import { sesiPengurus } from '../../config/pengurus';
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
@@ -54,7 +55,13 @@ const STEPS_YAYASAN = [
   { target: 'user', judul: 'Akun Anda', isi: 'Akun tingkat yayasan — bisa membuka semua unit.' },
   { judul: '🚀 Langkah Awal Yayasan', langkah: LANGKAH_YAYASAN, isi: 'Kerjakan berurutan. Klik salah satu untuk langsung menuju halamannya.' },
 ];
-const getSteps = () => (isModeYayasan() ? STEPS_YAYASAN : STEPS_UNIT);
+const STEPS_PENGURUS = [
+  { judul: '👋 Selamat datang, Bapak/Ibu Pengurus!', isi: 'Tampilan ini khusus jajaran pengurus yayasan: ringkasan seluruh unit dalam satu halaman, hanya untuk dilihat (tidak ada data yang bisa berubah dari akun ini).' },
+  { target: 'nav-dashboard', judul: 'Dashboard Pengurus', isi: 'Angka utama, peringatan, hal yang perlu keputusan, perbandingan unit, tren 12 bulan, umur tunggakan, anggaran, beasiswa, dan arah jangka panjang.' },
+  { target: 'cetak-rapat', judul: 'Laporan Rapat Pengurus', isi: 'Cetak atau simpan sebagai PDF untuk bahan rapat bulanan.' },
+  { target: 'user', judul: 'Akun Anda', isi: 'Klik nama untuk melihat profil dan mengganti password.' },
+];
+const getSteps = () => (sesiPengurus() ? STEPS_PENGURUS : isModeYayasan() ? STEPS_YAYASAN : STEPS_UNIT);
 
 const TourContext = createContext({ start: () => {} });
 export const useTour = () => useContext(TourContext);
