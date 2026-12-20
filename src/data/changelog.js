@@ -4,6 +4,13 @@
 // rilis baru, tambahkan 1 entri baru di PALING ATAS array ini.
 export const CHANGELOG = [
   {
+    versi: '1.40.3',
+    tanggal: '2026-12-20',
+    poin: [
+      'Judul kolom semua tabel kini seragam: huruf kapital dan rata tengah, baik kiri-kanan maupun atas-bawah',
+    ],
+  },
+  {
     versi: '1.40.2',
     tanggal: '2026-12-20',
     poin: [
