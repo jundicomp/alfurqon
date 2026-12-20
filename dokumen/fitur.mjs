@@ -105,7 +105,7 @@ export function catatanDemo(u) {
     lulus: u.lanjut
       ? ['a', `Master Siswa > Lanjut Jenjang: lulusan ${u.akhir} didaftarkan ke ${u.lanjut} yayasan tanpa isi data ulang.`]
       : ['a', 'Kenaikan Kelas > proses lulus: siswa kelas 12 ditandai lulus, datanya tetap tersimpan.'],
-    saudara: ['a', 'Master Siswa > Diskon Saudara: potongan persen untuk anak ke-2 dan ke-3 dst. berdasarkan ID Keluarga.'],
+    saudara: ['a', 'Beasiswa > Diskon Saudara: potongan persen (sama seyayasan) untuk anak ke-2 dan ke-3 dst.; urutan anak dihitung lintas unit dari ID Keluarga, yang terisi sendiri dari NIK orang tua.'],
     ikut: ['a', 'Beasiswa yang masih berlaku ikut tersalin saat siswa didaftarkan ke jenjang berikutnya.'],
     setuju: ['a', 'Pengajuan oleh TU atau orang tua, disetujui atau ditolak Kepala Sekolah.'],
     potongan: ['a', 'Potongan bisa dalam rupiah atau persen, untuk SPP maupun biaya lain.'],

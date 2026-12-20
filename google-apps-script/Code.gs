@@ -150,7 +150,9 @@ const SHEETS = {
   },
   yayasan: {
     name: 'Profil Yayasan',
-    headers: ['No', 'Nama Yayasan', 'Alamat', 'Ketua Yayasan', 'Telepon', 'Email', 'Logo'],
+    headers: ['No', 'Nama Yayasan', 'Alamat', 'Ketua Yayasan', 'Telepon', 'Email', 'Logo',
+      // v1.42.0: persen Diskon Saudara berlaku sama di semua unit (diatur di menu Beasiswa).
+      'Diskon Saudara Anak ke-2 (%)', 'Diskon Saudara Anak ke-3 dst (%)'],
   },
   log: {
     name: 'LogAktivitas',

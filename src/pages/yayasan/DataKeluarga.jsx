@@ -6,7 +6,7 @@ import { postKeUnit } from '../../services/googleSheets';
 import useDataYayasan, { labelWaktuData } from '../../hooks/useDataYayasan';
 import { normalizeSheetSiswa } from '../../db/siswaFields';
 import { normalizeSheetProfil } from '../../db/profilFields';
-import { formatRupiah, todayWIB } from '../../db/helpers';
+import { formatRupiah, todayWIB, parseTanggalFleksibel } from '../../db/helpers';
 import { siapkanKeuangan, tagihanSiswa, pesanPengingat, linkWa, normalisasiWa, urlPortalOrangTua } from '../../db/orangTuaHelpers';
 import { SHEETS_KEUANGAN } from './rekapYayasan';
 import { lengkapiDataKeluargaContoh } from './dataContoh';
@@ -25,6 +25,40 @@ const PERMINTAAN = { master: ['siswa', 'profil'], keuangan: SHEETS_KEUANGAN };
 const KUNCI_WA_KELUARGA = 'pengingatWaKeluarga_v1';
 const bacaTerkirim = () => { try { return JSON.parse(localStorage.getItem(KUNCI_WA_KELUARGA) || '{}'); } catch { return {}; } };
 const kunciOrtu = (s) => `${s.namaAyah}|${s.namaIbu}`.toLowerCase().replace(/\s+/g, ' ').trim();
+const tglMs = (t) => { const d = parseTanggalFleksibel(t); return d ? d.getTime() : Infinity; };
+
+// v1.42.0: kelompokkan siswa yg TAMPAKNYA satu keluarga (lintas unit): NIK ayah/ibu/wali sama,
+// atau nama ayah + ibu sama. Dipakai tombol "Buat ID Keluarga Otomatis" dan kotak
+// "Kemungkinan bersaudara". Tiap kelompok: anggota, alasan, ID tujuan (ID yg sudah ada di
+// kelompok itu, atau baru), dan tanda konflik kalau di dalamnya ada 2+ ID berbeda.
+function kelompokKeluarga(semua) {
+  const induk = semua.map((_, i) => i);
+  const akar = (i) => (induk[i] === i ? i : (induk[i] = akar(induk[i])));
+  const pemilik = new Map(), punyaKunci = new Set(), lewatNik = new Set();
+  semua.forEach((s, i) => {
+    const kunci = [s.namaAyah && s.namaIbu && 'O:' + kunciOrtu(s), ...[s.nikAyah, s.nikIbu, s.nikWali].filter(Boolean).map(n => 'N:' + n)].filter(Boolean);
+    if (kunci.length) punyaKunci.add(i);
+    kunci.forEach(k => {
+      if (pemilik.has(k)) {
+        if (k.startsWith('N:')) { lewatNik.add(i); lewatNik.add(pemilik.get(k)); }
+        induk[akar(i)] = akar(pemilik.get(k));
+      } else pemilik.set(k, i);
+    });
+  });
+  const grup = new Map();
+  semua.forEach((s, i) => { if (punyaKunci.has(i)) { const g = akar(i); if (!grup.has(g)) grup.set(g, []); grup.get(g).push(i); } });
+  let terbesar = semua.reduce((mx, s) => { const m = s.idKeluarga.match(/^KEL-(\d+)$/); return m ? Math.max(mx, Number(m[1])) : mx; }, 0);
+  return [...grup.values()].map(idx => {
+    const anggota = idx.map(i => semua[i]);
+    const ids = [...new Set(anggota.map(a => a.idKeluarga).filter(Boolean))];
+    return {
+      anggota, ids, konflik: ids.length > 1,
+      alasan: idx.some(i => lewatNik.has(i)) ? 'NIK orang tua sama' : 'Nama ayah & ibu sama',
+      perlu: anggota.filter(a => !a.idKeluarga),
+      idTujuan: ids.length === 1 ? ids[0] : null,
+    };
+  }).map(g => (g.konflik || g.idTujuan || !g.perlu.length ? g : { ...g, idTujuan: 'KEL-' + String(++terbesar).padStart(4, '0') }));
+}
 
 export default function DataKeluarga() {
   const { toast, profilYayasan } = useAppData();
@@ -71,7 +105,8 @@ export default function DataKeluarga() {
       if (!map.has(s.idKeluarga)) map.set(s.idKeluarga, []);
       map.get(s.idKeluarga).push(s);
     });
-    const keluarga = [...map.entries()].map(([id, anak]) => {
+    const keluarga = [...map.entries()].map(([id, tanpaUrut]) => {
+      const anak = [...tanpaUrut].sort((a, b) => tglMs(a.tanggalLahir) - tglMs(b.tanggalLahir) || a.nama.localeCompare(b.nama));
       const wa = anak.map(a => a.noWaOrtu).find(normalisasiWa) || anak.find(a => a.noWaOrtu)?.noWaOrtu || '';
       return {
         id, anak, wa,
@@ -81,7 +116,9 @@ export default function DataKeluarga() {
         belumJatuhTempo: anak.reduce((x, a) => x + a.belumJatuhTempo, 0),
       };
     }).sort((a, b) => b.anak.length - a.anak.length || a.id.localeCompare(b.id));
-    return { semua, keluarga, namaSekolah, tanpaId: semua.filter(s => !s.idKeluarga) };
+    // Kemungkinan bersaudara: kelompok 2+ anak yg masih ada anggota tanpa ID (atau ID-nya bentrok).
+    const kandidat = kelompokKeluarga(semua).filter(g => g.anggota.length > 1 && (g.perlu.length || g.konflik));
+    return { semua, keluarga, namaSekolah, tanpaId: semua.filter(s => !s.idKeluarga), kandidat };
   }, [data, nowMs]);
 
   const tampil = useMemo(() => {
@@ -102,39 +139,32 @@ export default function DataKeluarga() {
     });
   }
 
-  // Kelompokkan siswa tanpa ID Keluarga (lintas unit): satu keluarga bila NIK ayah/ibu/wali sama
-  // (v1.39.0) ATAU nama ayah + ibu sama. Kalau anggota keluarga itu sudah punya ID, siswa ikut
-  // ID itu; kalau belum, dibuat ID baru.
-  async function buatIdOtomatis() {
-    const semua = olah.semua;
-    const induk = semua.map((_, i) => i);
-    const akar = (i) => (induk[i] === i ? i : (induk[i] = akar(induk[i])));
-    const pemilik = new Map(), punyaKunci = new Set();
-    semua.forEach((s, i) => {
-      const kunci = [s.namaAyah && s.namaIbu && 'O:' + kunciOrtu(s), ...[s.nikAyah, s.nikIbu, s.nikWali].filter(Boolean).map(n => 'N:' + n)].filter(Boolean);
-      if (kunci.length) punyaKunci.add(i);
-      kunci.forEach(k => { if (pemilik.has(k)) induk[akar(i)] = akar(pemilik.get(k)); else pemilik.set(k, i); });
-    });
-    const idGrup = new Map();
-    semua.forEach((s, i) => { if (s.idKeluarga && !idGrup.has(akar(i))) idGrup.set(akar(i), s.idKeluarga); });
-    let terbesar = semua.reduce((mx, s) => { const m = s.idKeluarga.match(/^KEL-(\d+)$/); return m ? Math.max(mx, Number(m[1])) : mx; }, 0);
+  // Kirim ID Keluarga ke unit masing2 (satu permintaan per unit).
+  async function tulisId(daftar, pesan) {
     const perUnit = {};
-    let jumlah = 0;
-    semua.forEach((s, i) => {
-      if (s.idKeluarga || !punyaKunci.has(i)) return;
-      const g = akar(i);
-      if (!idGrup.has(g)) idGrup.set(g, 'KEL-' + String(++terbesar).padStart(4, '0'));
-      (perUnit[s.unit.id] ||= []).push({ no: s.noSheet, patch: { 'ID Keluarga': idGrup.get(g) } });
-      jumlah++;
-    });
-    if (!jumlah) { toast('Tidak ada siswa tanpa ID Keluarga yang punya NIK orang tua atau nama ayah & ibu lengkap.', 'error'); return; }
-    if (!window.confirm(`Buat ID Keluarga untuk ${jumlah} siswa? Siswa dengan NIK orang tua/wali yang sama, atau nama ayah & ibu yang sama (di unit mana pun), akan mendapat ID yang sama.`)) return;
-    setProses('Membuat ID Keluarga...');
+    daftar.forEach(({ s: x, id }) => (perUnit[x.unit.id] ||= []).push({ no: x.noSheet, patch: { 'ID Keluarga': id } }));
+    setProses('Menyimpan ID Keluarga...');
     try {
       for (const [unit, updates] of Object.entries(perUnit)) await postKeUnit(unit, { action: 'bulkUpdate', sheet: 'siswa', updates });
-      toast(`ID Keluarga dibuat untuk ${jumlah} siswa.`);
+      toast(pesan);
       await muat();
     } catch (err) { toast(err.message, 'error'); } finally { setProses(''); }
+  }
+
+  // Semua siswa tanpa ID yg punya NIK / nama ortu lengkap: ikut ID saudaranya, atau ID baru
+  // (termasuk anak tunggal, supaya adiknya kelak langsung terhubung lewat NIK).
+  async function buatIdOtomatis() {
+    const daftar = kelompokKeluarga(olah.semua).filter(g => !g.konflik).flatMap(g => g.perlu.map(x => ({ s: x, id: g.idTujuan })));
+    if (!daftar.length) { toast('Tidak ada siswa tanpa ID Keluarga yang punya NIK orang tua atau nama ayah & ibu lengkap.', 'error'); return; }
+    if (!window.confirm(`Buat ID Keluarga untuk ${daftar.length} siswa? Siswa dengan NIK orang tua/wali yang sama, atau nama ayah & ibu yang sama (di unit mana pun), akan mendapat ID yang sama.`)) return;
+    await tulisId(daftar, `ID Keluarga dibuat untuk ${daftar.length} siswa.`);
+  }
+
+  async function satukan(grupList) {
+    const daftar = grupList.filter(g => !g.konflik).flatMap(g => g.perlu.map(x => ({ s: x, id: g.idTujuan })));
+    if (!daftar.length) return;
+    if (grupList.length > 1 && !window.confirm(`Satukan ${grupList.length} keluarga (${daftar.length} siswa)? Periksa dulu yang alasannya "Nama ayah & ibu sama".`)) return;
+    await tulisId(daftar, grupList.length > 1 ? `${grupList.length} keluarga disatukan.` : `${daftar.map(d => d.s.nama).join(', ')} disatukan ke ${daftar[0].id}.`);
   }
 
   async function lengkapiContoh() {
@@ -177,14 +207,54 @@ export default function DataKeluarga() {
         <div className="card" style={{ background: 'var(--gold-soft)', marginBottom: 18 }}>
           <div className="card-body" style={{ fontSize: 12.5, color: '#8a5b00', display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
             <div style={{ flex: 1, minWidth: 260 }}>
-              Siswa dengan <b>ID Keluarga</b> yang sama dianggap satu keluarga, meskipun sekolah di unit berbeda. ID Keluarga dan
-              No. WhatsApp orang tua diisi di Data Siswa masing-masing unit, atau dibuat otomatis dari nama ayah &amp; ibu yang sama.
+              Siswa dengan <b>ID Keluarga</b> yang sama dianggap satu keluarga, meskipun sekolah di unit berbeda. ID Keluarga terisi
+              sendiri saat siswa disimpan bila NIK orang tuanya sama dengan saudaranya; sisanya lewat tombol di samping atau kotak Kemungkinan bersaudara.
             </div>
             <button className="btn btn-sm" onClick={buatIdOtomatis} disabled={!!proses}>🪄 Buat ID Keluarga Otomatis</button>
             <button className="btn btn-sm" onClick={lengkapiContoh} disabled={!!proses} title="Khusus demo: melengkapi siswa contoh">🧪 Lengkapi Data Contoh</button>
             {proses && <span style={{ fontWeight: 700 }}>{proses}</span>}
           </div>
         </div>
+
+        <details className="card" style={{ marginBottom: 18 }}>
+          <summary className="card-body" style={{ cursor: 'pointer', fontWeight: 700, fontSize: 13.5 }}>❓ Cara kerja Data Keluarga <BadgeBaru id="keluarga.cara-kerja" /></summary>
+          <div className="card-body" style={{ paddingTop: 0, fontSize: 13, lineHeight: 1.6 }}>
+            <ol style={{ margin: 0, paddingLeft: 20 }}>
+              <li><b>Isi data orang tua di Data Siswa tiap unit</b>: nama ayah &amp; ibu, NIK ayah/ibu/wali, dan No WA. NIK adalah kunci utamanya.</li>
+              <li><b>Kakak-adik disatukan dengan ID Keluarga</b> (mis. KEL-0012). Siswa baru yang NIK orang tuanya sama dengan saudaranya
+                langsung mendapat ID yang sama saat disimpan. Yang belum yakin muncul di kotak <i>Kemungkinan bersaudara</i> untuk diperiksa.</li>
+              <li><b>Satu keluarga, satu urusan</b>: tunggakan semua anak di semua unit dijumlah, pengingat WA cukup satu pesan,
+                orang tua bisa <i>Bayar Sekaligus</i> dengan satu kwitansi, dan tagihan keluarga bisa dicetak.</li>
+              <li><b>Uang tetap tercatat di sekolahnya masing-masing</b>: bagian kakak masuk kas SMP, bagian adik masuk kas SD.
+                Diskon Saudara (anak ke-2 dst.) diatur di menu Beasiswa tiap unit dan memakai urutan anak di sini.</li>
+            </ol>
+          </div>
+        </details>
+
+        {olah.kandidat.length > 0 && (
+          <div className="card" style={{ marginBottom: 18, border: '1px solid var(--gold)' }}>
+            <div className="card-head">
+              <div><h3>🔎 Kemungkinan bersaudara ({olah.kandidat.length}) <BadgeBaru id="keluarga.kandidat" /></h3>
+                <p>Siswa-siswa ini tampaknya satu keluarga tetapi belum disatukan. Periksa, lalu tekan Satukan.</p></div>
+              {olah.kandidat.filter(g => !g.konflik).length > 1 && <button className="btn btn-sm btn-primary" onClick={() => satukan(olah.kandidat)} disabled={!!proses}>Satukan semua</button>}
+            </div>
+            <div className="card-body" style={{ display: 'grid', gap: 8, fontSize: 12.5 }}>
+              {olah.kandidat.map(g => (
+                <div key={g.anggota.map(a => a.unit.id + a.nisn).join()} style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap', borderBottom: '1px dashed var(--border)', paddingBottom: 8 }}>
+                  <div style={{ flex: 1, minWidth: 260 }}>
+                    {g.anggota.map((a, i) => (
+                      <span key={a.unit.id + a.nisn}>{i > 0 && ' · '}<b>{a.nama}</b> <span style={{ background: a.unit.soft, color: a.unit.warna, fontWeight: 800, fontSize: 10.5, padding: '1px 6px', borderRadius: 999 }}>{a.unit.label}</span>{a.idKeluarga && <span style={{ color: 'var(--muted)' }}> ({a.idKeluarga})</span>}</span>
+                    ))}
+                    <div style={{ color: g.alasan.startsWith('NIK') ? 'var(--green-dark)' : '#8a5b00', fontSize: 11.5, marginTop: 2 }}>
+                      {g.alasan}{g.konflik ? ' · ID berbeda, perbaiki manual di Data Siswa' : ` → ${g.idTujuan}`}
+                    </div>
+                  </div>
+                  {!g.konflik && <button className="btn btn-sm" onClick={() => satukan([g])} disabled={!!proses}>Satukan</button>}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
 
         <PengingatManualCard keluarga={olah.keluarga} linkKeluarga={k => linkWa(k.wa, pesanKeluarga(k))} terkirim={terkirim} tandai={tandaiWa} ulangi={ulangiWa} />
 
@@ -224,10 +294,11 @@ export default function DataKeluarga() {
                     </div>
                   </div>
                   <table style={{ width: '100%', fontSize: 12.5 }}>
-                    <thead><tr><th>Anak</th><th>Unit</th><th>Kelas</th><th style={{ textAlign: 'right' }}>Tunggakan</th><th style={{ textAlign: 'right' }}>Belum jatuh tempo</th></tr></thead>
+                    <thead><tr><th>Anak ke-</th><th>Anak</th><th>Unit</th><th>Kelas</th><th style={{ textAlign: 'right' }}>Tunggakan</th><th style={{ textAlign: 'right' }}>Belum jatuh tempo</th></tr></thead>
                     <tbody>
-                      {k.anak.map(a => (
+                      {k.anak.map((a, i) => (
                         <tr key={a.unit.id + a.nisn}>
+                          <td>{i + 1}{k.anak.length > 1 && i > 0 && <span style={{ color: 'var(--muted)', fontSize: 11 }}> · diskon saudara {i === 1 ? (profilYayasan?.diskon2 ?? 10) : (profilYayasan?.diskon3 ?? 15)}%</span>}</td>
                           <td>{a.nama} <span style={{ color: 'var(--muted)', fontSize: 11.5 }}>· {a.nisn}</span></td>
                           <td><span style={{ background: a.unit.soft, color: a.unit.warna, fontWeight: 800, fontSize: 11, padding: '2px 8px', borderRadius: 999 }}>{a.unit.label}</span></td>
                           <td>{a.rombel || a.kelasTingkat || '-'}</td>

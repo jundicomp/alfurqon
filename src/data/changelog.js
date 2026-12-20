@@ -4,6 +4,17 @@
 // rilis baru, tambahkan 1 entri baru di PALING ATAS array ini.
 export const CHANGELOG = [
   {
+    versi: '1.42.0',
+    tanggal: '2026-12-20',
+    poin: [
+      'ID Keluarga kini terisi sendiri saat siswa disimpan (tambah, edit, atau unggah Excel) bila NIK ayah/ibu/wali sama dengan saudaranya yang sudah ber-ID, di unit mana pun',
+      'Data Keluarga: kotak baru "Kemungkinan bersaudara" berisi siswa yang tampaknya satu keluarga tapi belum disatukan, lengkap dengan alasannya (NIK sama / nama orang tua sama). Tinggal periksa lalu tekan Satukan',
+      'Data Keluarga: urutan anak (anak ke-1 = tertua) dan penjelasan cara kerja menu ini dalam 4 langkah',
+      'Diskon Saudara pindah dari Master Siswa ke menu Beasiswa di tiap unit (tab Diskon Saudara). Urutan anak tetap dihitung dari semua unit, jadi adik di SD tetap tahu kakaknya di SMP',
+      'Persen Diskon Saudara kini sama untuk seluruh yayasan dan hanya bisa diubah Admin Yayasan; admin sekolah tinggal menerapkannya di unitnya',
+    ],
+  },
+  {
     versi: '1.41.0',
     tanggal: '2026-12-20',
     poin: [

@@ -52,7 +52,7 @@ export default function ProfilYayasan() {
     setSaving(true);
     setPhase('saving');
     try {
-      await saveProfilYayasanToSheet(form, profilYayasanExists);
+      await saveProfilYayasanToSheet({ ...(profilYayasan?.baris || {}), ...form }, profilYayasanExists);
       setPhase('done');
       await new Promise(r => setTimeout(r, 1100));
       await refreshProfilYayasan();

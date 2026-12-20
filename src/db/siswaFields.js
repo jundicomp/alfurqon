@@ -35,7 +35,7 @@ export const SISWA_FIELDS = [
   { key: 'Nama Ibu Kandung', label: 'Nama Ibu Kandung', type: 'text' },
   { key: 'Pekerjaan', label: 'Pekerjaan (Orang Tua)', type: 'text' },
   { key: 'No WA Orang Tua', label: 'No. WhatsApp Orang Tua', type: 'text', placeholder: 'mis. 081234567890' },
-  { key: 'ID Keluarga', label: 'ID Keluarga', type: 'text', placeholder: 'sama untuk kakak-adik, mis. KEL-0012' },
+  { key: 'ID Keluarga', label: 'ID Keluarga', type: 'text', placeholder: 'kosongkan: terisi sendiri bila NIK ortu sama dgn saudaranya' },
   { key: 'NIK Ayah', label: 'NIK Ayah', type: 'text', placeholder: '16 angka, untuk masuk Cek Tagihan' },
   { key: 'NIK Ibu', label: 'NIK Ibu', type: 'text', placeholder: '16 angka, untuk masuk Cek Tagihan' },
   { key: 'Nama Wali', label: 'Nama Wali (bila diasuh wali)', type: 'text', placeholder: 'mis. kakek/nenek/paman' },

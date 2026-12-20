@@ -61,16 +61,16 @@ function bagan() {
   b += pita(YY, YH, 'YAYASAN', ['Admin Yayasan', 'melihat & mengatur', 'semua unit'], G, '#E6ECE8');
   const cx0 = X0 + LBL + 15, cw = (X1 - cx0 - 3 * 14) / 4;
   const kartuY = [
-    ['Dashboard Yayasan', ['Rekap 4 unit dalam satu layar', 'Siswa, tagihan, terbayar, tunggakan', 'Kepatuhan bayar antar unit', 'Langsung tampil dari data terakhir']],
-    ['Data Keluarga', ['Kakak-adik lintas unit (ID Keluarga)', 'Pengingat WA Bulan Ini, 1 pesan/keluarga', 'Bayar Sekaligus + kwitansi gabungan', 'Dibagi otomatis ke buku tiap unit']],
-    ['Master Siswa', ['Semua siswa yayasan per NISN', 'Lanjut Jenjang TK › SD › SMP › SMA', 'Diskon Saudara anak ke-2, ke-3 dst.', 'Beasiswa ikut saat naik jenjang']],
-    ['Pengaturan Yayasan', ['Profil Yayasan (kop & identitas)', 'Manajemen User & Hak Akses per unit', 'Log Histori semua perubahan', 'Pengaturan Koneksi ke Google Sheets']],
+    ['Dashboard', ['Rekapitulasi 4 unit, siap cetak rapat', 'Peringatan & perlu keputusan', 'Perbandingan unit & tren 12 bulan', 'Akun Pengurus: lihat saja']],
+    ['Data Keluarga', ['Kakak-adik lintas unit, ID otomatis dari NIK', 'Pengingat WA Bulan Ini, 1 pesan/keluarga', 'Bayar Sekaligus + kwitansi gabungan', 'Dibagi otomatis ke buku tiap unit']],
+    ['Master Siswa', ['Semua siswa yayasan per NISN', 'Lanjut Jenjang TK › SD › SMP › SMA', 'Diskon saudara memakai urutan anak', 'Beasiswa ikut saat naik jenjang']],
+    ['Pengaturan Yayasan', ['Profil Yayasan & persen diskon saudara', 'Akun & Hak Akses semua unit', 'Riwayat Aktivitas semua perubahan', 'Koneksi & Backup semua unit']],
   ];
   const infoY = [
-    ['y-dash', [2], 'Yayasan › Dashboard Yayasan'],
-    ['y-kel', [6], 'Yayasan › Data Keluarga (Pengingat WA Bulan Ini, Bayar Sekaligus)'],
-    ['y-master', [1, 3], 'Yayasan › Master Siswa (Semua Siswa, Lanjut Jenjang, Diskon Saudara)'],
-    ['y-atur', [1, 12], 'Yayasan › Profil Yayasan, Manajemen User, Hak Akses, Log Histori, Pengaturan Koneksi'],
+    ['y-dash', [2], 'Yayasan › Dashboard (Rekapitulasi)'],
+    ['y-kel', [6], 'Data Yayasan › Data Keluarga (Kemungkinan bersaudara, Pengingat WA, Bayar Sekaligus)'],
+    ['y-master', [1, 3], 'Data Yayasan › Master Siswa (Semua Siswa, Lanjut Jenjang)'],
+    ['y-atur', [1, 12], 'Pengaturan Yayasan › Profil, Akun & Hak Akses, Koneksi & Backup, Riwayat Aktivitas'],
   ];
   kartuY.forEach(([j, bs], i) => { const [id, k, menu] = infoY[i]; b += node(id, { judul: j, baris: bs, menu, k, pelaku: 'Admin Yayasan' }, kartu(cx0 + i * (cw + 14), YY + 14, cw, YH - 28, j, bs, G, { by: 50, step: 19.5 })); });
 
@@ -79,12 +79,12 @@ function bagan() {
   const KODE = ['tk', 'sd', 'smp', 'sma'], unit = KODE.map(k => PROFIL[k]);
   const K_LANGKAH = [[1, 12], [4], [5, 7, 8], [4, 9], [10], [3]];
   const MENU_LANGKAH = [
-    'Pengaturan › Profil Sekolah & Tahun Ajaran, Data Kelas & Rombel, Data Guru & Staff, Data Siswa; Keuangan › Tagihan & Biaya › Tarif; Keuangan › Beasiswa',
+    'Pengaturan Sekolah › Profil & Tahun Ajaran; Data Sekolah › Kelas & Rombel, Guru & Staff, Data Siswa; Keuangan › Tagihan & Biaya › Tarif; Keuangan › Beasiswa',
     'Keuangan › Tagihan & Biaya › Penerbitan SPP, Penerbitan Lain, Kegiatan & Layanan',
     'SPP › Pembayaran (Data Siswa, Pembayaran, Invoice, Konfirmasi Transfer)',
     'Keuangan › Rekap Tunggakan (Daftar Tunggakan, Wajib Lunas, Wali Kelas, Pengingat WA)',
     'Keuangan › Tabungan Siswa, Pemasukan & Pengeluaran Lain, Laporan Keuangan (Buku Besar, Cashflow, Rekapitulasi, Laba Rugi, Neraca, Anggaran)',
-    'Pengaturan › Data Siswa › Kenaikan Kelas; Profil Sekolah & Tahun Ajaran › Arsip; Yayasan › Master Siswa › Lanjut Jenjang',
+    'Data Sekolah › Data Siswa › Kenaikan Kelas; Pengaturan Sekolah › Tahun Ajaran › Arsip; Data Yayasan › Master Siswa › Lanjut Jenjang',
   ];
   const PELAKU_LANGKAH = ['Admin Unit', 'Admin Unit', 'Bendahara / TU', 'Bendahara / TU, Wali Kelas', 'Bendahara / TU, Kepala Sekolah', 'Admin Unit, Admin Yayasan'];
   const ux = (i) => X0 + i * (UW + UG);
@@ -162,7 +162,7 @@ function bagan() {
   kartuT.forEach(([j, bs], i) => { const [id, k, menu] = infoT[i]; b += node(id, { judul: j, baris: bs, menu, k, warna: ABU }, kartu(kx(i), TY + 14, kw, TH - 28, j, bs, ABU, { ts: 12.8, s: 10.6, step: 16.5, by: 45 })); });
   const sx = kx(4), sw = X1 - sx;
   const kolS = [['Apps Script: penghubung aplikasi', 'Layanan aman halaman orang tua', 'Dikunci 15 menit bila 8x salah'], ['Sheets: Data Induk & Keuangan', 'Tab per unit, mis. "SD - Data Siswa"', 'Excel: impor siswa & unduh laporan']];
-  b += node('t-sheets', { judul: 'Google Sheets + Apps Script', baris: [...kolS[0], ...kolS[1]], menu: 'Pengaturan Koneksi (Admin Yayasan)', k: [11, 12], warna: G2 }, kartu(sx, TY + 14, sw, TH - 28, 'Google Sheets + Apps Script (penyimpan data sekolah)', [], G2, {
+  b += node('t-sheets', { judul: 'Google Sheets + Apps Script', baris: [...kolS[0], ...kolS[1]], menu: 'Pengaturan Yayasan › Koneksi & Backup', k: [11, 12], warna: G2 }, kartu(sx, TY + 14, sw, TH - 28, 'Google Sheets + Apps Script (penyimpan data sekolah)', [], G2, {
     ts: 12.8, s: 10.6, step: 16.5, by: 45,
     kolom: kolS,
   }));
@@ -195,8 +195,8 @@ function bagan() {
 
 // ---------------------------------------------------------------- halaman 2: keterangan
 const KONEKSI = [
-  ['Yayasan → Unit', 'Akun petugas tiap unit dan menu yang boleh dibuka; potongan Diskon Saudara; siswa yang naik dari jenjang sebelumnya.', 'Manajemen User, Hak Akses; Master Siswa › Diskon Saudara, Lanjut Jenjang', 'Admin Yayasan'],
-  ['Unit → Yayasan', 'Rekap siswa, tagihan, terbayar, dan tunggakan tiap unit, tanpa perlu mengirim laporan manual.', 'Dashboard Yayasan', 'otomatis'],
+  ['Yayasan → Unit', 'Akun petugas tiap unit dan menu yang boleh dibuka; persen Diskon Saudara seyayasan; siswa yang naik dari jenjang sebelumnya.', 'Pengaturan Yayasan › Akun & Hak Akses; Beasiswa › Diskon Saudara; Master Siswa › Lanjut Jenjang', 'Admin Yayasan'],
+  ['Unit → Yayasan', 'Rekap siswa, tagihan, terbayar, dan tunggakan tiap unit, tanpa perlu mengirim laporan manual.', 'Dashboard (Rekapitulasi)', 'otomatis'],
   ['Unit → unit berikutnya', 'Lulusan TK B ke SD, kelas 6 ke SMP, kelas 9 ke SMA tanpa ketik ulang; beasiswa yang masih berlaku bisa ikut.', 'Data Siswa › Kenaikan Kelas (unit), lalu Master Siswa › Lanjut Jenjang', 'Admin Unit, Admin Yayasan'],
   ['Unit → Orang tua', 'Tagihan muncul di halaman Cek Tagihan; pengingat tunggakan; kwitansi pembayaran.', 'Tagihan & Biaya; Rekap Tunggakan › Pengingat WA; kwitansi di Pembayaran', 'Admin Unit, Bendahara / TU'],
   ['Orang tua → Unit', 'Bayar di loket, konfirmasi transfer dengan bukti, dan pengajuan beasiswa.', 'SPP › Pembayaran (+ Konfirmasi Transfer); Beasiswa › Siswa Penerima', 'Bendahara / TU, Kepala Sekolah'],
@@ -221,7 +221,7 @@ function halaman2() {
   <div class="dua"><div><h2>Yang sama dan yang berbeda antar unit</h2>
   <p>Keempat unit memakai aplikasi, menu, dan urutan kerja yang sama (langkah 1–6 di bagan). Yang berbeda hanya:</p>${beda}</div>
   <div class="catat"><h2>Catatan</h2><ul>
-  <li>Keuangan tiap unit terpisah: kas, buku besar, dan laporan sendiri. Yayasan melihat gabungannya di Dashboard Yayasan.</li>
+  <li>Keuangan tiap unit terpisah: kas, buku besar, dan laporan sendiri. Yayasan melihat gabungannya di Dashboard (Rekapitulasi).</li>
   <li>Admin unit hanya melihat data unitnya; Admin Yayasan bisa membuka semua unit.</li>
   <li>Siswa TK yang belum punya NISN bisa diisi nomor induk sekolah di kolom NISN (harus unik), karena nomor ini dipakai orang tua untuk masuk dan untuk Lanjut Jenjang.</li>
   <li>Alur rinci per unit (siapa mengerjakan apa, langkah demi langkah) ada di dokumen <i>Alur Kerja Aplikasi SPP - Unit …</i>.</li>

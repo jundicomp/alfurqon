@@ -115,10 +115,10 @@ function isi(u) {
       { k: 'i', lane: 'app', col: 6, t: 'Siap terbit\ntagihan', jenis: 'ujung' },
     ], [['a', 'b'], ['b', 'c'], ['c', 'd'], ['d', 'e'], ['e', 'f'], ['f', 'g'], ['d', 'h', '', { putus: true }], ['g', 'i']]),
     tabelLangkah([
-      [1, 'yayasan', `Membuat akun Admin ${S}, Bendahara/TU, dan Kepala Sekolah dengan Unit = ${S}; mengatur menu yang boleh dibuka tiap jabatan.`, 'Yayasan › Manajemen User, Manajemen Hak Akses', `Petugas ${S} hanya melihat data Unit ${S}.`],
-      [2, 'admin', 'Mengisi profil sekolah (nama, alamat, logo, kepala sekolah), menambah tahun ajaran baru lalu menandainya ★ aktif.', 'Pengaturan › Profil Sekolah & Tahun Ajaran', 'Kop kwitansi & laporan terisi; tahun ajaran aktif jadi acuan tagihan.'],
-      [3, 'admin', `Mendata guru & staf, lalu membuat kelas (${u.tingkat}) dan rombel (${u.rombel}, dst.) beserta wali kelasnya.`, 'Pengaturan › Data Guru & Staff, Data Kelas & Rombel', 'Struktur kelas siap dipakai untuk tarif dan tagihan.'],
-      [4, 'admin', 'Memasukkan siswa satu per satu atau sekaligus dari Excel. Lengkapi No WA Orang Tua, ID Keluarga, dan tanggal lahir.', 'Pengaturan › Data Siswa (+ Tambah Siswa / Upload Excel)', 'Siswa aktif terdaftar; orang tua bisa masuk ke halaman Cek Tagihan.'],
+      [1, 'yayasan', `Membuat akun Admin ${S}, Bendahara/TU, dan Kepala Sekolah dengan Unit = ${S}; mengatur menu yang boleh dibuka tiap jabatan.`, 'Pengaturan Yayasan › Akun & Hak Akses', `Petugas ${S} hanya melihat data Unit ${S}.`],
+      [2, 'admin', 'Mengisi profil sekolah (nama, alamat, logo, kepala sekolah), menambah tahun ajaran baru lalu menandainya ★ aktif.', 'Pengaturan Sekolah › Profil Sekolah, Tahun Ajaran', 'Kop kwitansi & laporan terisi; tahun ajaran aktif jadi acuan tagihan.'],
+      [3, 'admin', `Mendata guru & staf, lalu membuat kelas (${u.tingkat}) dan rombel (${u.rombel}, dst.) beserta wali kelasnya.`, 'Data Sekolah › Guru & Staff, Kelas & Rombel', 'Struktur kelas siap dipakai untuk tarif dan tagihan.'],
+      [4, 'admin', 'Memasukkan siswa satu per satu atau sekaligus dari Excel. Lengkapi No WA, NIK orang tua (ID Keluarga terisi sendiri), dan tanggal lahir.', 'Data Sekolah › Data Siswa (+ Tambah Siswa / Upload Excel)', 'Siswa aktif terdaftar; orang tua bisa masuk ke halaman Cek Tagihan.'],
       [5, 'admin', 'Memeriksa NISN kosong atau kembar dan data ganda setelah unggah Excel.', 'Keuangan › Cek Data dan Sistem', 'Data bersih sebelum ditagih.'],
       [6, 'admin', 'Menentukan tarif SPP per kelas, biaya lain (seragam, buku, ujian), serta kegiatan & layanan pilihan (catering, antar-jemput, study tour).', 'Keuangan › Tagihan & Biaya › Tarif', 'Nominal tagihan tiap kelas tersedia.'],
       [7, 'admin', 'Membuat kategori beasiswa (potongan persen/rupiah, sumber dana, kuota) dan mendaftarkan penerima.', 'Keuangan › Beasiswa', 'Potongan otomatis ikut saat tagihan terbit.'],
@@ -159,10 +159,10 @@ function isi(u) {
       [1, 'tu', 'Mencari siswa untuk melihat Kartu SPP dan Kartu Biaya Lain beserta tanggal bayarnya, lalu klik ➕ Catat Pembayaran.', 'SPP › Pembayaran › Data Siswa / Pembayaran', 'Tagihan yang belum lunas tampil.'],
       [2, 'tu', 'Mencentang bulan SPP atau biaya yang dibayar. Untuk cicilan, ubah nominalnya. Banyak bulan sekaligus: 🗓️ Bayar Sekaligus.', 'Form Catat Pembayaran', 'Potongan beasiswa sudah terhitung.'],
       [3, 'tu', 'Memilih metode (Tunai, Transfer Bank, QRIS, Bantuan Pihak Luar) dan akun penerima, Lanjut ke Konfirmasi, Simpan Pembayaran.', 'Form Catat Pembayaran', 'Pembayaran tersimpan.'],
-      [4, 'app', 'Mengurangi sisa tagihan, mencatat ke buku besar akun yang dipilih, dan mencatat siapa yang memasukkan.', '(otomatis)', 'Kartu SPP, tunggakan, laporan, dan Dashboard Yayasan ikut berubah.'],
+      [4, 'app', 'Mengurangi sisa tagihan, mencatat ke buku besar akun yang dipilih, dan mencatat siapa yang memasukkan.', '(otomatis)', 'Kartu SPP, tunggakan, laporan, dan Dashboard yayasan ikut berubah.'],
       [5, 'tu', 'Mencetak kwitansi atau mengirimnya sebagai gambar ke WhatsApp orang tua.', 'Kwitansi (🖨️ Cetak / 📤)', 'Orang tua memegang bukti bayar.'],
     ]),
-    catatan('Salah input? Akun Admin bisa mengedit atau menghapus pembayaran di Riwayat Pembayaran (dengan konfirmasi password); sisa tagihan dihitung ulang dan perubahan tercatat di Log Histori. Rekap harian ada di daftar "Pembayaran Hari Ini".'));
+    catatan('Salah input? Akun Admin bisa mengedit atau menghapus pembayaran di Riwayat Pembayaran (dengan konfirmasi password); sisa tagihan dihitung ulang dan perubahan tercatat di Riwayat Aktivitas. Rekap harian ada di daftar "Pembayaran Hari Ini".'));
 
   // 4. Transfer + konfirmasi online
   alur('Transfer & konfirmasi dari orang tua', `Orang tua membayar lewat transfer bank lalu mengirim bukti dari HP, tanpa datang ke sekolah.`,
@@ -231,7 +231,7 @@ function isi(u) {
       [6, 'app', 'Mengingatkan beasiswa yang hampir habis masa berlakunya.', '(otomatis)', 'Tidak ada potongan yang terlewat/kelebihan.'],
       [7, 'tu', 'Mencetak rekap nilai beasiswa per kategori & bulan, dan laporan donatur (penerima, tersalur, sisa dana).', 'Beasiswa › Laporan', 'Pertanggungjawaban ke donatur/BAZNAS.'],
     ]),
-    catatan(`Bantuan dari luar (mis. PIP) yang dibayarkan atas nama siswa dicatat sebagai pembayaran dengan metode "Bantuan Pihak Luar". Diskon saudara diterapkan Admin Yayasan dari Master Siswa › Diskon Saudara.`));
+    catatan(`Bantuan dari luar (mis. PIP) yang dibayarkan atas nama siswa dicatat sebagai pembayaran dengan metode "Bantuan Pihak Luar". Diskon saudara diterapkan di Beasiswa › Diskon Saudara; persennya sama untuk seluruh yayasan dan diatur Admin Yayasan.`));
 
   // 7. Tabungan + tutup bulan
   alur('Tabungan, kas sekolah & tutup bulan', `Kegiatan rutin bendahara di luar SPP, dan laporan yang disusun di akhir bulan.`,
@@ -252,7 +252,7 @@ function isi(u) {
       [4, 'app', 'Menyusun laba rugi dan neraca bulanan/tahunan.', 'Laporan Keuangan › Laba Rugi, Neraca', 'Siap cetak / unduh Excel.'],
       [5, 'kepsek', 'Membandingkan rencana anggaran tahun ajaran dengan realisasinya per kategori.', 'Laporan Keuangan › Anggaran', 'Pos yang melebihi anggaran terlihat.'],
       [6, 'kepsek', 'Memeriksa dan menandatangani laporan bulanan.', 'Laporan Keuangan', 'Laporan bulanan sekolah.'],
-      [7, 'yayasan', `Melihat rekap Unit ${S} bersama unit lain tanpa menunggu laporan dikirim.`, 'Yayasan › Dashboard Yayasan', 'Kepatuhan bayar & tunggakan antar unit terpantau.'],
+      [7, 'yayasan', `Melihat rekap Unit ${S} bersama unit lain tanpa menunggu laporan dikirim.`, 'Yayasan › Dashboard (Rekapitulasi)', 'Kepatuhan bayar & tunggakan antar unit terpantau.'],
     ]));
 
   // 8. Keluarga lintas unit
@@ -267,9 +267,9 @@ function isi(u) {
       { k: 'g', lane: 'app', col: 6, t: 'Tercatat di\nbuku tiap unit', no: 7 },
     ], [['a', 'b'], ['b', 'c'], ['c', 'd'], ['d', 'e'], ['e', 'f'], ['f', 'g']]),
     tabelLangkah([
-      [1, 'admin', 'Mengisi No WA Orang Tua dan ID Keluarga (sama untuk kakak-adik) di data siswa.', 'Pengaturan › Data Siswa', 'Siswa terhubung ke keluarganya.'],
-      [2, 'yayasan', 'Memberi ID yang sama untuk siswa dengan nama ayah & ibu sama di unit mana pun, lalu memeriksa hasilnya.', 'Yayasan › Data Keluarga', 'Tunggakan keluarga tergabung.'],
-      [3, 'yayasan', 'Mengatur potongan anak ke-2, ke-3 dst., lalu Terapkan.', 'Yayasan › Master Siswa › Diskon Saudara', 'Tercatat sebagai beasiswa "Diskon Saudara".'],
+      [1, 'admin', 'Mengisi No WA dan NIK ayah/ibu/wali di data siswa. ID Keluarga terisi sendiri bila NIK sama dengan saudaranya.', 'Data Sekolah › Data Siswa', 'Siswa terhubung ke keluarganya.'],
+      [2, 'yayasan', 'Memeriksa kotak Kemungkinan bersaudara (NIK atau nama orang tua sama di unit mana pun), lalu Satukan.', 'Data Yayasan › Data Keluarga', 'Tunggakan keluarga tergabung.'],
+      [3, 'admin', 'Menerapkan potongan anak ke-2, ke-3 dst. (persen seyayasan) untuk siswa unitnya.', 'Keuangan › Beasiswa › Diskon Saudara', 'Tercatat sebagai beasiswa "Diskon Saudara".'],
       [4, 'yayasan', 'Klik ▶️ Kirim berikutnya sampai semua keluarga menunggak dikirimi; status per bulan tersimpan.', 'Data Keluarga › Pengingat WA Bulan Ini', 'Satu keluarga satu pesan, tidak dobel.'],
       [5, 'ortu', 'Menerima rincian semua anak + tautan Cek Tagihan.', 'WhatsApp', '-'],
       [6, 'yayasan', 'Menerima satu pembayaran untuk semua anak; bila kurang, dibagi ke tagihan paling lama dulu.', 'Data Keluarga › Bayar Sekaligus', 'Kwitansi gabungan.'],
@@ -289,12 +289,12 @@ function isi(u) {
     ], [['a', 'b'], ['b', 'c'], ['c', 'd'], ['d', 'e'], ['e', 'f'], ['f', 'g']]),
     tabelLangkah([
       [1, 'tu', 'Mencetak daftar wajib lunas sebelum ujian akhir dan pembagian rapor.', 'Rekap Tunggakan › Wajib Lunas', 'Tunggakan ditekan sebelum tutup tahun.'],
-      [2, 'admin', `Memproses naik kelas / tinggal kelas / pindah / berhenti untuk banyak siswa sekaligus (${u.naik}).`, 'Pengaturan › Data Siswa › Kenaikan Kelas', 'Riwayat kelas tiap tahun tersimpan, tidak ditimpa.'],
+      [2, 'admin', `Memproses naik kelas / tinggal kelas / pindah / berhenti untuk banyak siswa sekaligus (${u.naik}).`, 'Data Sekolah › Data Siswa › Kenaikan Kelas', 'Riwayat kelas tiap tahun tersimpan, tidak ditimpa.'],
       [3, 'admin', `Siswa ${lulus} diproses lulus.`, 'Data Siswa › Kenaikan Kelas', 'Status Lulus; riwayat bayar tetap ada.'],
       [4, 'yayasan', lanjut ? `Mendaftarkan lulusan ${lulus} yang melanjutkan ke ${lanjut} yayasan tanpa ketik ulang; beasiswa yang masih berlaku bisa ikut dibawa.` : 'Data alumni dan riwayat pembayaran tetap tersimpan.', lanjut ? 'Yayasan › Master Siswa › Lanjut Jenjang' : 'Master Siswa', lanjut ? `Siswa langsung terdaftar di Unit ${lanjut}.` : '-'],
       [5, 'admin', 'Mencetak laporan tahunan: laba rugi, neraca, arus kas, anggaran vs realisasi, laporan beasiswa.', 'Keuangan › Laporan Keuangan, Beasiswa › Laporan', 'Laporan pertanggungjawaban tahunan.'],
-      [6, 'app', 'Menyalin tagihan, pembayaran, beasiswa, dan anggaran tahun itu ke file Google Sheets tersendiri; data aktif tidak dihapus.', 'Profil Sekolah & Tahun Ajaran › Arsip Tahun Ajaran', 'Arsip aman di Drive sekolah.'],
-      [7, 'admin', 'Menambah tahun ajaran baru, menandai ★ aktif, memperbarui tarif, lalu kembali ke alur Persiapan.', 'Profil Sekolah & Tahun Ajaran › Tahun Ajaran', 'Siap menerbitkan SPP Juli.'],
+      [6, 'app', 'Menyalin tagihan, pembayaran, beasiswa, dan anggaran tahun itu ke file Google Sheets tersendiri; data aktif tidak dihapus.', 'Pengaturan Sekolah › Tahun Ajaran › Arsip Tahun Ajaran', 'Arsip aman di Drive sekolah.'],
+      [7, 'admin', 'Menambah tahun ajaran baru, menandai ★ aktif, memperbarui tarif, lalu kembali ke alur Persiapan.', 'Pengaturan Sekolah › Tahun Ajaran', 'Siap menerbitkan SPP Juli.'],
     ]));
   return A;
 }
@@ -391,7 +391,7 @@ ${bagian}
 <section><div class="sh"><div class="num">${A.length + 2}</div><h2>Rutinitas per pelaku</h2></div>
 <p class="lead">Ringkasan pekerjaan berulang di Unit ${u.kode}, untuk ditempel di ruang TU atau dibagikan saat pelatihan.</p>
 ${rutinitas()}
-<div class="note"><b>Hak akses:</b> menu yang terlihat tiap jabatan diatur Admin di Manajemen Hak Akses, jadi pembagian tugas di atas bisa disesuaikan dengan jumlah petugas sekolah. Setiap tambah, ubah, dan hapus data tercatat di Log Histori.</div>
+<div class="note"><b>Hak akses:</b> menu yang terlihat tiap jabatan diatur Admin di Pengaturan Yayasan › Akun & Hak Akses, jadi pembagian tugas di atas bisa disesuaikan dengan jumlah petugas sekolah. Setiap tambah, ubah, dan hapus data tercatat di Log Histori.</div>
 </section>
 </body></html>`;
 }

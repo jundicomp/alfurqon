@@ -4,6 +4,7 @@ import Modal from '../../components/common/Modal';
 import PasswordConfirmModal from '../../components/common/PasswordConfirmModal';
 import { SISWA_FIELDS } from '../../db/siswaFields';
 import { updateSiswaInSheet, addLogEntry } from '../../services/googleSheets';
+import { lengkapiIdKeluarga, pesanIdKeluarga } from '../../services/idKeluargaOtomatis';
 import { useAppData } from '../../context/AppContext';
 import { useAuth } from '../../context/AuthContext';
 import { normalisasiTanggalUntukInput } from '../../db/helpers';
@@ -49,7 +50,8 @@ export default function EditSiswaModal({ row, onClose, onSaved }) {
       // otomatis jadi KOSONG kalau tidak ikut disertakan -- artinya SETIAP kali Edit lewat
       // modal ini disimpan, Rombel siswa itu diam-diam ke-reset/hilang. Sama seperti
       // perbaikan pola "spread row dulu" yg sudah dipakai di PindahRombelMassal (RombelTab.jsx).
-      await updateSiswaInSheet({ ...row, ...form, No: row['No'] });
+      const { rows: [baris], terisi } = await lengkapiIdKeluarga([{ ...row, ...form, No: row['No'] }]);
+      await updateSiswaInSheet(baris);
       await addLogEntry({
         username: currentUser.username,
         namaUser: currentUser.nama,
@@ -57,7 +59,7 @@ export default function EditSiswaModal({ row, onClose, onSaved }) {
         modul: 'Data Siswa',
         detail: `Mengubah data siswa "${form['Nama Lengkap']}" (No. ${row['No']})`,
       });
-      toast('Data siswa berhasil diperbarui.');
+      toast('Data siswa berhasil diperbarui.' + pesanIdKeluarga(terisi));
       refreshSiswa();
       onSaved && onSaved();
       onClose();
@@ -91,7 +93,7 @@ export default function EditSiswaModal({ row, onClose, onSaved }) {
         <div className="form-grid">
           {SISWA_FIELDS.map(f => (
             <div key={f.key} className={`field ${f.type === 'textarea' ? 'span2' : ''}`}>
-              <label>{f.label}{f.required && <span style={{ color: 'var(--red)' }}> *</span>}{f.key === 'No WA Orang Tua' && <BadgeBaru id="form-siswa.ortu" />}{f.key === 'NIK Ayah' && <BadgeBaru id="form-siswa.nik" />}</label>
+              <label>{f.label}{f.required && <span style={{ color: 'var(--red)' }}> *</span>}{f.key === 'No WA Orang Tua' && <BadgeBaru id="form-siswa.ortu" />}{f.key === 'NIK Ayah' && <BadgeBaru id="form-siswa.nik" />}{f.key === 'ID Keluarga' && <BadgeBaru id="siswa.id-keluarga-otomatis" />}</label>
               {f.type === 'select' ? (
                 <select value={form[f.key]} onChange={e => setField(f.key, e.target.value)}>
                   <option value="">— pilih —</option>

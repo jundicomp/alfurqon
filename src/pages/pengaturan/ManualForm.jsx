@@ -3,6 +3,7 @@ import { useState } from 'react';
 import Modal from '../../components/common/Modal';
 import { SISWA_FIELDS, emptySiswaRow } from '../../db/siswaFields';
 import { addSiswaToSheet, isConfigured } from '../../services/googleSheets';
+import { lengkapiIdKeluarga, pesanIdKeluarga } from '../../services/idKeluargaOtomatis';
 import { useAppData } from '../../context/AppContext';
 import SaveProgressModal from '../../components/common/SaveProgressModal';
 
@@ -28,7 +29,9 @@ export default function ManualForm({ onClose, onSaved }) {
     setSaving(true);
     setPhase('saving');
     try {
-      await addSiswaToSheet(form);
+      const { rows: [baris], terisi } = await lengkapiIdKeluarga([form]);
+      await addSiswaToSheet(baris);
+      if (terisi.length) toast(pesanIdKeluarga(terisi).trim());
       setPhase('done');
       await new Promise(r => setTimeout(r, 1100));
       onSaved && onSaved();
@@ -60,7 +63,7 @@ export default function ManualForm({ onClose, onSaved }) {
           <div className="form-grid">
             {SISWA_FIELDS.map(f => (
               <div key={f.key} className={`field ${f.type === 'textarea' ? 'span2' : ''}`}>
-                <label>{f.label}{f.required && <span style={{ color: 'var(--red)' }}> *</span>}{f.key === 'No WA Orang Tua' && <BadgeBaru id="form-siswa.ortu" />}{f.key === 'NIK Ayah' && <BadgeBaru id="form-siswa.nik" />}</label>
+                <label>{f.label}{f.required && <span style={{ color: 'var(--red)' }}> *</span>}{f.key === 'No WA Orang Tua' && <BadgeBaru id="form-siswa.ortu" />}{f.key === 'NIK Ayah' && <BadgeBaru id="form-siswa.nik" />}{f.key === 'ID Keluarga' && <BadgeBaru id="siswa.id-keluarga-otomatis" />}</label>
                 {f.type === 'select' ? (
                   <select value={form[f.key]} onChange={e => setField(f.key, e.target.value)}>
                     <option value="">— pilih —</option>

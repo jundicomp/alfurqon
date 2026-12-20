@@ -56,7 +56,7 @@ export const RILIS_BARU = [
       { id: 'tab.master.siswa', nama: 'Tab Semua Siswa: daftar lintas unit dan jejak TK sampai SMA', ke: '/master-siswa?tab=siswa' },
       { id: 'tab.master.jenjang', nama: 'Tab Lanjut Jenjang: lulusan langsung didaftarkan ke unit berikutnya', ke: '/master-siswa?tab=jenjang' },
       { id: 'master.beasiswa-ikut', nama: 'Pilihan: beasiswa ikut naik jenjang', ke: '/master-siswa?tab=jenjang' },
-      { id: 'tab.master.saudara', nama: 'Tab Diskon Saudara otomatis', ke: '/master-siswa?tab=saudara' },
+      { id: 'tab.master.saudara', nama: 'Tab Diskon Saudara otomatis (sejak v1.42.0 di menu Beasiswa tiap unit)', ke: '/beasiswa?tab=saudara', petunjuk: 'Buka di salah satu unit' },
       { id: 'master.kenaikan-info', nama: 'Petunjuk Lanjut Jenjang di Kenaikan Kelas', ke: '/siswa?tab=kenaikan', petunjuk: 'Buka di salah satu unit (TK, SD, atau SMP)' },
     ],
   },
@@ -106,6 +106,14 @@ export const RILIS_BARU = [
       { id: 'menu.pengaturan-sekolah', nama: 'Pengaturan Sekolah jadi satu halaman bertab: Profil Sekolah, Tahun Ajaran, Backup', ke: '/pengaturan-sekolah', petunjuk: 'Buka di salah satu unit' },
       { id: 'grup.data-sekolah', nama: 'Kelompok menu Data Sekolah: Data Siswa, Kelas & Rombel, Guru & Staff', ke: '/siswa', petunjuk: 'Buka di salah satu unit' },
       { id: 'pengaturan.sekolah', nama: 'Backup data sekolah kini lengkap: beasiswa, tabungan, anggaran, buku besar ikut tersimpan', ke: '/pengaturan-sekolah?tab=backup', petunjuk: 'Buka di salah satu unit' },
+    ],
+  },  {
+    versi: '1.42.0',
+    tanda: [
+      { id: 'keluarga.kandidat', nama: 'Kotak "Kemungkinan bersaudara" di Data Keluarga: kakak-adik yang belum disatukan, tinggal tekan Satukan', ke: '/keluarga' },
+      { id: 'keluarga.cara-kerja', nama: 'Penjelasan cara kerja Data Keluarga (4 langkah) di halaman itu sendiri', ke: '/keluarga' },
+      { id: 'siswa.id-keluarga-otomatis', nama: 'ID Keluarga terisi sendiri saat siswa disimpan bila NIK orang tuanya sama dengan saudaranya', ke: '/siswa', petunjuk: 'Buka di salah satu unit, tambah atau edit siswa' },
+      { id: 'beasiswa.persen-yayasan', nama: 'Persen Diskon Saudara berlaku sama di seluruh yayasan (diubah oleh Admin Yayasan)', ke: '/beasiswa?tab=saudara', petunjuk: 'Buka di salah satu unit' },
     ],
   },
 ];

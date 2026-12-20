@@ -101,12 +101,12 @@ const HAK_AKSES_TABS = {
   'master-siswa': [
     { id: 'siswa', label: 'Semua Siswa' },
     { id: 'jenjang', label: 'Lanjut Jenjang' },
-    { id: 'saudara', label: 'Diskon Saudara' },
   ],
   beasiswa: [
     { id: 'kategori', label: 'Kategori Beasiswa' },
     { id: 'siswa', label: 'Siswa Penerima' },
     { id: 'laporan', label: 'Laporan Beasiswa' },
+    { id: 'saudara', label: 'Diskon Saudara' },
   ],
   aset: [
     { id: 'tabel', label: 'Data Aset (Tabel)' },

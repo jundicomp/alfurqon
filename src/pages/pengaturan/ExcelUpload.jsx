@@ -3,6 +3,7 @@ import * as XLSX from 'xlsx';
 import Modal from '../../components/common/Modal';
 import { SISWA_HEADERS, normalizeHeaderKey } from '../../db/siswaFields';
 import { bulkAddSiswaToSheet, isConfigured } from '../../services/googleSheets';
+import { lengkapiIdKeluarga, pesanIdKeluarga } from '../../services/idKeluargaOtomatis';
 import { useAppData } from '../../context/AppContext';
 
 // Sejak v1.31.29+perbaikan: dulu tab tersendiri di menu Data Siswa, sekarang jadi
@@ -63,8 +64,9 @@ export default function ExcelUpload({ onClose, onSaved }) {
     if (rows.length === 0) return;
     setUploading(true);
     try {
-      const result = await bulkAddSiswaToSheet(rows);
-      toast(`${result.count} baris berhasil diunggah ke Google Sheets.`);
+      const { rows: lengkap, terisi } = await lengkapiIdKeluarga(rows);
+      const result = await bulkAddSiswaToSheet(lengkap);
+      toast(`${result.count} baris berhasil diunggah ke Google Sheets.` + pesanIdKeluarga(terisi));
       setRows([]);
       setFileName('');
       onSaved && onSaved();

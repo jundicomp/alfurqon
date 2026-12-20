@@ -22,12 +22,12 @@ const bab = (judul, isi, siapa = '') => BAB.push({ judul, isi, siapa });
 bab('Mengenal aplikasi', `
 <p class="lead">Aplikasi SPP Yayasan dipakai bersama oleh pengurus yayasan dan sekolah-sekolah di bawahnya (TK, SD, SMP, SMA). Setiap sekolah mengelola datanya sendiri, sedangkan yayasan melihat rekap semua sekolah.</p>
 <table class="t"><thead><tr><th>Peran</th><th>Bisa membuka</th><th>Pekerjaan utama</th></tr></thead><tbody>
-<tr><td><b>Admin Yayasan</b><small>Ketua / bendahara yayasan</small></td><td>Semua unit</td><td>Dashboard Yayasan, Data Keluarga, Master Siswa, pengingat WA keluarga, akun &amp; hak akses, serta masuk ke unit mana pun.</td></tr>
+<tr><td><b>Admin Yayasan</b><small>Ketua / bendahara yayasan</small></td><td>Semua unit</td><td>Dashboard (Rekapitulasi), Data Yayasan (Data Keluarga, Master Siswa), pengingat WA keluarga, Pengaturan Yayasan (akun, hak akses, koneksi &amp; backup), serta masuk ke unit mana pun.</td></tr>
 <tr><td><b>Admin Unit</b><small>Admin TK / SD / SMP / SMA</small></td><td>Unitnya sendiri</td><td>Data siswa &amp; kelas, tarif dan tagihan, pembayaran, tunggakan, beasiswa, tabungan, laporan keuangan unit.</td></tr>
 <tr><td><b>Kepala Sekolah</b></td><td>Unitnya sendiri</td><td>Melihat dashboard &amp; laporan, menyetujui beasiswa.</td></tr>
 <tr><td><b>Bendahara / Staf TU</b></td><td>Unitnya sendiri</td><td>Mencatat pembayaran, mencetak kwitansi, menagih tunggakan.</td></tr>
 </tbody></table>
-<p>Menu yang terlihat menyesuaikan peran. Kalau sebuah menu tidak muncul, minta Admin mencentangnya di ${menu('Manajemen Hak Akses')}.</p>
+<p>Menu yang terlihat menyesuaikan peran. Kalau sebuah menu tidak muncul, minta Admin mencentangnya di ${menu('Pengaturan Yayasan › Akun & Hak Akses')}.</p>
 <h3>Masuk ke aplikasi</h3>
 <div class="dua">${img('login', 'Halaman masuk')}
 <div>${langkah('Buka alamat aplikasi di browser (Chrome, Edge, atau browser HP).', 'Isi <b>Username</b> dan <b>Password</b> dari Admin Yayasan, lalu klik <b>Masuk</b>.', 'Dua tanda hijau "Data siswa terhubung" dan "Data keuangan terhubung" berarti aplikasi tersambung ke Google Sheets sekolah.')}
@@ -37,21 +37,21 @@ ${tips('Orang tua tidak perlu akun. Mereka memakai tautan <b>"Orang tua / wali m
 <li><b>Lampu D dan K</b>: hijau berarti sambungan ke Data Induk (D) dan Keuangan (K) baik. Kalau merah, cek internet lalu klik ${menu('Muat Ulang')}.</li>
 <li><b>Tur</b> menunjuk bagian penting di layar, <b>Panduan PDF</b> membuka dokumen ini, dan <b>Tahun Ajaran Aktif</b> menjadi acuan semua tagihan dan laporan.</li></ul>`);
 
-bab('Pindah unit & Dashboard Yayasan', `
-<p class="lead">Admin Yayasan memulai dari <b>Dashboard Yayasan</b>: ringkasan seluruh sekolah dalam satu layar.</p>
-${img('dashboard-yayasan', 'Dashboard Yayasan: kartu ringkasan, grafik per unit, tren pemasukan, dan tabel ringkasan')}
-<ul class="ul"><li><b>Kartu atas</b>: jumlah siswa aktif, pemasukan bulan ini, total tunggakan, dan tingkat kepatuhan bayar SPP bulan ini.</li>
-<li><b>Tagihan vs terbayar per unit</b>: unit yang tertinggal pembayarannya langsung terlihat.</li>
-<li><b>Ringkasan per unit</b>: klik <b>Buka →</b> untuk masuk ke unit tersebut. Tombol <b>Excel</b> mengunduh rekapnya.</li></ul>
+bab('Pindah unit & Dashboard', `
+<p class="lead">Admin Yayasan memulai dari menu <b>Dashboard</b>, berjudul <b>Rekapitulasi</b>: ringkasan seluruh sekolah dalam satu halaman.</p>
+${img('dashboard-yayasan', 'Dashboard yayasan (Rekapitulasi): angka utama, peringatan, perbandingan unit, dan tren')}
+<ul class="ul"><li><b>Angka utama</b>, <b>Peringatan</b>, dan <b>Perlu Keputusan</b>: hal yang perlu perhatian pengurus langsung terlihat.</li>
+<li><b>Perbandingan unit</b>, tren 12 bulan, umur tunggakan, anggaran, beasiswa, dan arah jangka panjang.</li>
+<li>Klik <b>Buka →</b> untuk masuk ke unit. <b>Excel</b> mengunduh rekap, <b>Cetak Rekapitulasi</b> untuk rapat pengurus. Akun Pengurus Yayasan hanya bisa melihat halaman ini.</li></ul>
 <div class="dua">${img('pilih-unit', 'Pemilih unit di bagian atas')}
 <div><h3 style="margin-top:0">Pindah ke unit lain</h3>${langkah('Klik tombol <b>Semua Unit</b> di bagian atas.', 'Pilih unit (TK, SD, SMP, atau SMA). Halaman dimuat ulang dan menu berganti menjadi menu sekolah.', 'Untuk kembali ke tampilan yayasan, pilih <b>Semua Unit</b> lagi.')}
 ${tips('Data tampil dari salinan terakhir lebih dulu supaya cepat, lalu diperbarui otomatis. Jam "Data pukul" di kanan atas menunjukkan kapan data terakhir diambil.')}</div></div>`, 'Admin Yayasan');
 
 bab('Persiapan awal tahun ajaran', `
 <p class="lead">Dikerjakan sekali setiap awal tahun ajaran, di masing-masing unit. Urutannya penting karena tagihan dibuat dari data siswa dan tarif.</p>
-${langkah(`${menu('Pengaturan › Profil Sekolah & Tahun Ajaran')}: isi profil sekolah, lalu di tab <b>Tahun Ajaran</b> tambahkan tahun ajaran baru dan tandai ★ sebagai aktif.`,
-  `${menu('Pengaturan › Data Kelas & Rombel')}: buat kelas dan rombel (mis. 1A, 1B) beserta wali kelasnya. Data guru ada di ${menu('Data Guru & Staff')}.`,
-  `${menu('Pengaturan › Data Siswa')}: tambah siswa satu per satu (<b>+ Tambah Siswa</b>) atau sekaligus dengan <b>Upload Excel</b>. Isi juga <b>No WA Orang Tua</b> dan <b>ID Keluarga</b> agar fitur keluarga &amp; pengingat WA berjalan.`,
+${langkah(`${menu('Pengaturan Sekolah')}: isi tab <b>Profil Sekolah</b>, lalu di tab <b>Tahun Ajaran</b> tambahkan tahun ajaran baru dan tandai ★ sebagai aktif.`,
+  `${menu('Data Sekolah › Kelas & Rombel')}: buat kelas dan rombel (mis. 1A, 1B) beserta wali kelasnya. Data guru ada di ${menu('Data Sekolah › Guru & Staff')}.`,
+  `${menu('Data Sekolah › Data Siswa')}: tambah siswa satu per satu (<b>+ Tambah Siswa</b>) atau sekaligus dengan <b>Upload Excel</b>. Isi juga <b>No WA</b> dan <b>NIK orang tua</b>: ID Keluarga terisi sendiri bila NIK-nya sama dengan saudaranya.`,
   `${menu('Keuangan › Tagihan & Biaya › Tarif')}: tentukan tarif SPP per kelas dan biaya lain (seragam, buku, kegiatan, layanan).`,
   `${menu('Keuangan › Beasiswa')}: daftarkan kategori beasiswa dan siswa penerimanya (lihat bab Beasiswa).`)}
 ${img('siswa', 'Data Siswa: tab Data Siswa, Rombel, Kenaikan Kelas, Riwayat Siswa, dan Portofolio')}
@@ -106,9 +106,11 @@ ${img('laporan', 'Laporan Keuangan: Buku Besar, Cashflow, Rekapitulasi, Laba Rug
 ${tips(`Pemasukan di luar tagihan siswa (sumbangan, sewa kantin) dan pengeluaran sekolah (gaji, listrik, ATK) dicatat di ${menu('Keuangan › Pemasukan & Pengeluaran Lain')}.`)}`, 'Admin Unit · Kepala Sekolah');
 
 bab('Data Keluarga & Bayar Sekaligus', `
-<p class="lead">${menu('Yayasan › Data Keluarga')} mengelompokkan kakak-adik yang bersekolah di unit mana pun, berdasarkan <b>ID Keluarga</b> yang sama.</p>
+<p class="lead">${menu('Data Yayasan › Data Keluarga')} mengelompokkan kakak-adik yang bersekolah di unit mana pun, berdasarkan <b>ID Keluarga</b> yang sama. Satu keluarga cukup satu tagihan, satu pesan WA, dan bisa sekali bayar; uangnya tetap tercatat di sekolah masing-masing.</p>
 ${img('keluarga', 'Data Keluarga: ringkasan, pengingat WA bulan ini, dan daftar keluarga dengan tunggakan gabungan')}
-<ul class="ul"><li><b>Buat ID Keluarga Otomatis</b>: memberi ID yang sama untuk siswa yang nama ayah dan ibunya sama. Periksa hasilnya di Data Siswa.</li>
+<ul class="ul"><li><b>ID Keluarga terisi sendiri</b> saat siswa disimpan bila NIK ayah/ibu/wali sama dengan saudaranya yang sudah ber-ID.</li>
+<li><b>Kemungkinan bersaudara</b>: siswa yang tampaknya satu keluarga (NIK sama, atau nama ayah &amp; ibu sama) tetapi belum disatukan. Periksa, lalu klik <b>Satukan</b>. <b>Buat ID Keluarga Otomatis</b> menyatukan semuanya sekaligus.</li>
+<li>Urutan anak (anak ke-1 = tertua) dipakai Diskon Saudara.</li>
 <li>Saring <b>Menunggak</b> atau <b>Lebih dari 1 anak</b>. <b>Tagihan Keluarga</b> mencetak rincian gabungan, <b>Kirim WA</b> mengirim tagihan ke orang tua.</li></ul>
 <div class="dua">${img('keluarga-bayar', 'Bayar Sekaligus untuk semua anak dalam satu keluarga')}
 <div><h3 style="margin-top:0">Bayar Sekaligus lintas unit</h3>${langkah('Klik <b>Bayar Sekaligus</b> pada keluarga tersebut.', 'Centang tagihan yang dibayar (yang sudah lewat jatuh tempo tercentang otomatis).', 'Bila uang yang diterima kurang dari total, isi <b>Jumlah diterima</b>. Uang dibagikan ke tagihan dengan jatuh tempo paling lama lebih dulu.', 'Pilih metode &amp; akun, klik <b>Simpan Pembayaran</b>. Pembayaran tercatat di buku keuangan masing-masing sekolah, lalu kwitansi gabungan siap dicetak.')}</div></div>`, 'Admin Yayasan');
@@ -124,10 +126,11 @@ ${langkah('Buka WhatsApp sekolah di HP, atau di komputer lewat <b>web.whatsapp.c
 ${tips('Di tiap unit, menu Rekap Tunggakan › Pengingat WA juga bisa dipakai bendahara sekolah untuk mengirim pengingat siswa di sekolahnya saja.')}`, 'Admin Yayasan');
 
 bab('Master Siswa, lanjut jenjang & diskon saudara', `
-<p class="lead">${menu('Yayasan › Master Siswa')} adalah daftar semua siswa yayasan dengan jejaknya dari TK sampai SMA (berdasarkan NISN).</p>
-${img('master-siswa', 'Master Siswa Yayasan: Semua Siswa, Lanjut Jenjang, Diskon Saudara')}
+<p class="lead">${menu('Data Yayasan › Master Siswa')} adalah daftar semua siswa yayasan dengan jejaknya dari TK sampai SMA (berdasarkan NISN).</p>
+${img('master-siswa', 'Master Siswa Yayasan: Semua Siswa dan Lanjut Jenjang')}
 <div class="dua"><div><h3 style="margin-top:0">Lanjut Jenjang</h3>${langkah('Setelah kenaikan kelas, siswa kelas akhir (TK B, kelas 6, kelas 9) berstatus lulus.', 'Di tab <b>Lanjut Jenjang</b>, pilih unit asal, centang siswa yang melanjutkan di yayasan.', 'Klik daftarkan: data siswa dan orang tua tersalin ke unit tujuan tanpa ketik ulang. Beasiswa yang masih berlaku bisa ikut dibawa.')}</div>
-<div><h3 style="margin-top:0">Diskon Saudara</h3>${langkah('Tab <b>Diskon Saudara</b> menampilkan anak ke-2, ke-3, dan seterusnya dalam satu ID Keluarga.', 'Atur besar potongan (persen) untuk anak ke-2 dan ke-3 dst.', 'Klik <b>Terapkan</b>. Potongan dicatat sebagai beasiswa kategori "Diskon Saudara" sehingga otomatis mengurangi tagihan.')}</div></div>`, 'Admin Yayasan');
+<div><h3 style="margin-top:0">Diskon Saudara</h3>${langkah('Di unit, buka ${menu(\'Keuangan › Beasiswa › Diskon Saudara\')}. Tampil anak ke-2, ke-3, dst. dari keluarga yang punya anak di unit itu; urutan dihitung dari semua unit.', 'Persen potongan berlaku sama di seluruh yayasan dan hanya bisa diubah Admin Yayasan (<b>Ubah persen</b>).', 'Klik <b>Terapkan di Unit</b>. Potongan dicatat sebagai beasiswa kategori "Diskon Saudara" sehingga otomatis mengurangi tagihan.')}</div></div>
+${img('beasiswa-saudara', 'Beasiswa › Diskon Saudara di unit: persen seyayasan dan urutan anak lintas unit')}`, 'Admin Yayasan');
 
 bab('Halaman orang tua', `
 <p class="lead">Orang tua mengecek tagihan dari HP tanpa akun. Bagikan alamat aplikasi + <b>#/orang-tua</b>, atau tautan di halaman masuk.</p>
@@ -137,20 +140,20 @@ ${tips('Data dicocokkan di server: HP orang tua hanya menerima data keluarganya 
 
 bab('Pengguna, hak akses & catatan aktivitas', `
 <p class="lead">Admin mengatur siapa boleh membuka apa.</p>
-${img('hakakses', 'Manajemen Hak Akses: centang menu dan tab yang boleh dibuka tiap jabatan')}
-${langkah(`${menu('Manajemen User')}: tambah akun, pilih jabatan (Admin, Kepala Sekolah, Bendahara/TU, Staf TU) dan <b>Unit</b> (Semua (Yayasan), TK, SD, SMP, atau SMA).`, `${menu('Manajemen Hak Akses')}: centang menu yang boleh dibuka tiap jabatan. Klik + di samping menu untuk mengatur sampai tingkat tab. Klik <b>Terapkan</b> untuk menyimpan.`, `${menu('Log Histori')}: setiap tambah, ubah, dan hapus data tercatat lengkap dengan pelaku dan waktunya.`)}`, 'Admin');
+${img('hakakses', 'Pengaturan Yayasan › Akun & Hak Akses: daftar akun dan menu yang boleh dibuka tiap jabatan')}
+${langkah(`${menu('Pengaturan Yayasan › Akun & Hak Akses')}, bagian akun: tambah akun, pilih jabatan (Admin, Kepala Sekolah, Bendahara/TU, Staf TU) dan <b>Unit</b> (Semua (Yayasan), TK, SD, SMP, atau SMA).`, `Bagian <b>Manajemen Hak Akses</b> di tab yang sama: centang menu yang boleh dibuka tiap jabatan. Klik + di samping menu untuk mengatur sampai tingkat tab. Klik <b>Terapkan</b> untuk menyimpan.`, `${menu('Pengaturan Yayasan › Riwayat Aktivitas')}: setiap tambah, ubah, dan hapus data tercatat lengkap dengan pelaku dan waktunya.`, `${menu('Pengaturan Yayasan › Koneksi & Backup')}: status sambungan Google Sheets dan <b>Backup Semua Unit</b> ke satu file Excel. Backup satu sekolah ada di ${menu('Pengaturan Sekolah › Backup')}.`)}`, 'Admin');
 
 bab('Akhir tahun ajaran & arsip', `
 <p class="lead">Di akhir tahun ajaran, naikkan kelas siswa lalu buat tahun ajaran baru. Data tahun lama bisa diarsipkan.</p>
-${img('tahun-ajaran', 'Profil Sekolah & Tahun Ajaran: daftar tahun ajaran dan Arsip Tahun Ajaran')}
-${langkah('Data Siswa › <b>Kenaikan Kelas</b>: naikkan siswa per kelas. Siswa kelas akhir menjadi lulus.', 'Master Siswa › <b>Lanjut Jenjang</b> (Admin Yayasan): daftarkan lulusan ke unit berikutnya di yayasan.', 'Profil Sekolah &amp; Tahun Ajaran › <b>Tambah Tahun Ajaran</b>, lalu tandai ★ sebagai aktif.', 'Terbitkan tagihan tahun ajaran baru (bab Tarif &amp; penerbitan tagihan).')}
+${img('tahun-ajaran', 'Pengaturan Sekolah › Tahun Ajaran: daftar tahun ajaran dan Arsip Tahun Ajaran')}
+${langkah('Data Siswa › <b>Kenaikan Kelas</b>: naikkan siswa per kelas. Siswa kelas akhir menjadi lulus.', 'Master Siswa › <b>Lanjut Jenjang</b> (Admin Yayasan): daftarkan lulusan ke unit berikutnya di yayasan.', 'Pengaturan Sekolah › Tahun Ajaran › <b>Tambah Tahun Ajaran</b>, lalu tandai ★ sebagai aktif.', 'Terbitkan tagihan tahun ajaran baru (bab Tarif &amp; penerbitan tagihan).')}
 ${tips('<b>Arsip Tahun Ajaran</b> menyalin tagihan, pembayaran, beasiswa, dan anggaran satu tahun ajaran ke file Google Sheets tersendiri di Google Drive sekolah. Data di aplikasi tidak dihapus, sehingga saldo kas dan laporan tetap utuh. Arsip yang sama bisa dibuat ulang kapan saja.', 'Arsip')}`, 'Admin Unit');
 
 bab('Tanya jawab singkat', `
 <dl class="qa">
-<dt>Lampu D atau K berwarna merah.</dt><dd>Sambungan ke Google Sheets terputus sesaat. Periksa internet, lalu klik Muat Ulang. Kalau tetap merah, hubungi admin untuk memeriksa Pengaturan Koneksi.</dd>
-<dt>Data yang baru saya simpan belum muncul di Dashboard Yayasan.</dt><dd>Klik <b>Muat Ulang</b> di Dashboard Yayasan. Ringkasan diperbarui setiap kali dibuka, dan jam "Data pukul" menunjukkan waktu pengambilannya.</dd>
-<dt>Kakak-adik tidak muncul sebagai satu keluarga.</dt><dd>Pastikan kolom <b>ID Keluarga</b> di Data Siswa sama persis untuk semua anak, atau pakai Buat ID Keluarga Otomatis di Data Keluarga.</dd>
+<dt>Lampu D atau K berwarna merah.</dt><dd>Sambungan ke Google Sheets terputus sesaat. Periksa internet, lalu klik Muat Ulang. Kalau tetap merah, hubungi admin untuk memeriksa Pengaturan Yayasan › Koneksi &amp; Backup.</dd>
+<dt>Data yang baru saya simpan belum muncul di Dashboard yayasan.</dt><dd>Klik <b>Muat Ulang</b> di Dashboard. Ringkasan diperbarui setiap kali dibuka, dan jam "Data pukul" menunjukkan waktu pengambilannya.</dd>
+<dt>Kakak-adik tidak muncul sebagai satu keluarga.</dt><dd>Lihat kotak <b>Kemungkinan bersaudara</b> di Data Keluarga lalu klik Satukan, atau samakan kolom <b>ID Keluarga</b> di Data Siswa. Paling mudah: isi NIK orang tua, ID akan terisi sendiri.</dd>
 <dt>Orang tua tidak menerima pengingat WA.</dt><dd>Periksa No WA Orang Tua di Data Siswa (format 08… atau 62…) dan pastikan pesan benar-benar sudah ditekan kirim di WhatsApp. Status di Pengingat WA Bulan Ini hanya menandai bahwa WhatsApp sudah dibuka untuk keluarga itu.</dd>
 <dt>Potongan beasiswa belum mengurangi tagihan.</dt><dd>Status penerima harus <b>Disetujui</b> dan tanggal tagihan berada di antara tanggal mulai dan tanggal berakhir beasiswa.</dd>
 <dt>Saya salah mencatat pembayaran.</dt><dd>Di tab Pembayaran, bagian <b>Riwayat Pembayaran</b>, Admin bisa menghapus transaksi yang salah (🗑️) lalu mencatatnya ulang. Penghapusan tercatat di Log Histori.</dd>
