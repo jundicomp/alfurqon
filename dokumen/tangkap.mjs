@@ -40,14 +40,14 @@ const DAFTAR = [
   ['laporan', 'demo-sd', 'sd', '#/laporan-keuangan', null, 1280, 860],
   ['tahun-ajaran', 'demo-sd', 'sd', '#/profil?tab=tahun', null, 1280, 900],
   ['orang-tua-masuk', null, null, '#/orang-tua', null, 430, 860],
-  ['orang-tua', null, null, '#/orang-tua', 'masukOrtu()', 430, 1100],
+  ['orang-tua', null, null, '#/orang-tua', 'masukOrtu()', 430, 1500],
 ];
 
 const BANTU = (ortu) => `
 window.klikTeks = (sel, re) => { const el = [...document.querySelectorAll(sel)].find(b => re.test(b.textContent.trim())); if (el) el.click(); return !!el; };
 window.isi = (el, v) => { const p = el.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype; Object.getOwnPropertyDescriptor(p, 'value').set.call(el, v); el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); };
 window.centang = (re) => { const l = [...document.querySelectorAll('label')].find(x => re.test(x.textContent)); const c = l && l.querySelector('input[type=checkbox]'); if (c && !c.checked) c.click(); return true; };
-window.masukOrtu = () => { isi(document.querySelector('input[inputmode=numeric]'), ${JSON.stringify(ortu?.nisn || '')}); isi(document.querySelector('input[type=date]'), ${JSON.stringify(ortu?.lahir || '')});
+window.masukOrtu = () => { isi(document.querySelector('input[inputmode=numeric]'), ${JSON.stringify(ortu?.nik || '')}); isi(document.querySelector('input[type=date]'), ${JSON.stringify(ortu?.lahir || '')});
   setTimeout(() => document.querySelector('form button[type=submit], form button').click(), 200); return true; };`;
 
 function cariEdge() {
@@ -91,7 +91,8 @@ async function main() {
   const ms = JSON.parse(tiruan.jawab(`${K.master.url}?sheet=MULTI&units=${units.map(u => u.id)}&sheets=siswa&unit=semua&secret=${encodeURIComponent(K.master.secret)}`, 'GET')).data;
   const semua = Object.values(ms).flatMap(d => d.siswa);
   const anak = semua.find(s => semua.filter(x => x['ID Keluarga'] === s['ID Keluarga']).length >= 3) || semua[0];
-  const ortu = { nisn: anak.NISN, lahir: String(anak['Tanggal Lahir']).slice(0, 10) };
+  // v1.39.0: orang tua masuk dgn NIK (di sini NIK ibu) + tanggal lahir salah satu anak
+  const ortu = { nik: String(anak['NIK Ibu'] || anak['NIK Ayah'] || ''), lahir: String(anak['Tanggal Lahir']).slice(0, 10) };
 
   fs.mkdirSync(OUT, { recursive: true });
   const profil = fs.mkdtempSync(path.join(os.tmpdir(), 'dok-shot-'));

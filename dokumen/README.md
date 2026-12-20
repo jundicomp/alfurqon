@@ -10,6 +10,8 @@ penjualan tingkat yayasan (Konsep & Penawaran), dan buku Panduan Pengguna.
 | `buat.mjs` | Membuat HTML (folder `html/`) lalu mencetak PDF ke `hasil/` lewat Microsoft Edge yang sudah ada di Windows. Berisi juga 3 diagram SVG (struktur yayasan → unit, alur kerja tahunan, alur pembayaran). |
 | `cetak.mjs` | Bagian bersama: cari Edge, cetak HTML ke PDF, nomor halaman, tanggal. |
 | `penawaran.mjs` | `Konsep Platform SPP Yayasan.pdf` + `Penawaran Aplikasi SPP Yayasan.pdf` (harga, WhatsApp & email sengaja dikosongkan untuk diisi tangan). |
+| `bagan.mjs` | `Bagan Alur Lengkap Aplikasi SPP Yayasan.pdf` + `.png` + `.html` (interaktif: klik kotak/angka, filter unit, putar alur): satu bagan besar A3 (yayasan, 4 unit, orang tua, pihak terkait) dengan garis bernomor + halaman keterangan. PNG untuk dibagikan lewat WA. |
+| `alur.mjs` | `Alur Kerja Aplikasi SPP - Unit X.pdf`: peta alur + kalender kerja, 9 alur proses (diagram per pelaku + tabel siapa/menu/hasil), dan rutinitas per pelaku. Default Unit SD. |
 | `panduan.mjs` | `Panduan Aplikasi SPP Yayasan.pdf` (16 bab, untuk staf sekolah) dan langsung menyalinnya ke `public/panduan-spp-sekolah.pdf` (tombol Panduan PDF di aplikasi). |
 | `tangkap.mjs` | Mengambil gambar layar aplikasi ke `gambar/` dengan data contoh fiktif. |
 | `tiruan-gas.mjs` | Tiruan Google Sheets di memori: menjalankan `Code.gs` & `Code-Keuangan.gs` asli di Node, diisi data contoh. Dipakai `tangkap.mjs`; **tidak menyentuh Sheets sungguhan**. |
@@ -25,6 +27,8 @@ cd dokumen
 node buat.mjs            # 8 PDF: Rincian Fitur + Perbandingan untuk TK, SD, SMP, SMA
 node buat.mjs sd         # unit tertentu saja
 node buat.mjs --html     # hanya HTML, tanpa PDF
+node bagan.mjs           # Bagan besar semua bagian (PDF A3 + PNG + HTML interaktif)
+node alur.mjs            # Alur Kerja Unit SD (tambah: node alur.mjs tk smp sma)
 node penawaran.mjs       # Konsep Platform + Penawaran (tingkat yayasan)
 node panduan.mjs         # Panduan Pengguna, sekaligus menimpa public/panduan-spp-sekolah.pdf
 ```

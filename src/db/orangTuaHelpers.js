@@ -112,3 +112,32 @@ export async function bacaFileUntukUnggah(file) {
   }
   return { nama: file.name, mimeType: file.type || 'application/octet-stream', dataBase64: await keBase64(file) };
 }
+
+// v1.39.0 -- cari keluarga utk halaman Cek Tagihan (cara cadangan di browser; aturannya SAMA
+// dgn cariKeluargaOrtu_ di Code.gs). kred: { nik, lahir } atau { nisn, lahir }.
+// semua: siswa ter-normalisasi + .unit. keTanggal: ubah tanggal sheet -> 'YYYY-MM-DD'.
+// Hasil: { anak, target, ortu } atau null.
+export const bersihNik = (v) => String(v ?? '').replace(/\D/g, '');
+const PERAN_NIK = [['nikAyah', 'Ayah', 'namaAyah'], ['nikIbu', 'Ibu', 'namaIbu'], ['nikWali', 'Wali', 'namaWali']];
+export function cariKeluargaOrtu(semua, kred, keTanggal) {
+  const nik = bersihNik(kred.nik), nisn = String(kred.nisn || '').trim();
+  const dasar = nik ? semua.filter(s => PERAN_NIK.some(p => s[p[0]] === nik)) : semua.filter(s => s.nisn === nisn);
+  const target = dasar.find(s => keTanggal(s.tanggalLahir) === kred.lahir);
+  if (!target) return null;
+  const inti = nik ? dasar : [target];
+  const idKel = new Set(inti.map(s => s.idKeluarga).filter(Boolean));
+  const anak = semua.filter(s => s === target || (s.status === 'Aktif' && (inti.includes(s) || idKel.has(s.idKeluarga))));
+  const ortu = { peran: '', nama: '', ayah: target.namaAyah, ibu: target.namaIbu, wali: target.namaWali, wa: target.noWaOrtu };
+  if (nik) {
+    const p = PERAN_NIK.find(p => target[p[0]] === nik) || PERAN_NIK.find(p => dasar.some(s => s[p[0]] === nik));
+    const sumber = dasar.find(s => s[p[0]] === nik && s[p[2]]) || target;
+    ortu.peran = p[1]; ortu.nama = sumber[p[2]];
+  }
+  return { anak, target, ortu };
+}
+
+// Samarkan angka panjang utk ditampilkan (NIK/No WA): 3201********0003.
+export const samarkan = (v, depan = 4, belakang = 4) => {
+  const s = String(v || '');
+  return s.length <= depan + belakang ? s : s.slice(0, depan) + '•'.repeat(s.length - depan - belakang) + s.slice(-belakang);
+};

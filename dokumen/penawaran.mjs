@@ -119,7 +119,7 @@ function konsep() {
 <tr><td><b>Admin Unit</b><small>Admin TK / SD / SMP / SMA</small></td><td>Unitnya sendiri</td><td>Data siswa, kelas &amp; guru; tarif &amp; penerbitan tagihan; pembayaran; tunggakan; beasiswa; tabungan; laporan unit; kelola user di unitnya.</td></tr>
 <tr><td><b>Kepala Sekolah</b></td><td>Unitnya sendiri</td><td>Dashboard &amp; laporan unit, persetujuan beasiswa.</td></tr>
 <tr><td><b>Bendahara / Staf TU</b></td><td>Unitnya sendiri</td><td>Mencatat pembayaran, mencetak kwitansi, memeriksa konfirmasi transfer, menagih tunggakan.</td></tr>
-<tr><td><b>Orang tua</b></td><td>Data keluarganya</td><td>Tanpa akun: masuk dengan NISN + tanggal lahir anak, melihat tagihan semua anak, konfirmasi transfer, ajukan beasiswa.</td></tr></tbody></table>
+<tr><td><b>Orang tua</b></td><td>Data keluarganya</td><td>Tanpa akun: masuk dengan NIK orang tua/wali + tanggal lahir anak, melihat tagihan semua anak, konfirmasi transfer, ajukan beasiswa.</td></tr></tbody></table>
 <h3>Tingkat kelas per unit</h3><div class="g3" style="grid-template-columns:repeat(4,1fr)">${Object.values(PROFIL).map(p => `<div class="kartu" style="background:#fff;border:2px solid ${p.warna};text-align:center"><b style="color:${p.warna};font-size:16pt">${p.kode}</b><p>${p.tingkat}</p></div>`).join('')}</div>
 <p>Setiap unit memiliki tingkat kelas, tarif, jadwal penerbitan tagihan, nomor kwitansi, dan aturan beasiswa sendiri. Tahun ajaran bisa diseragamkan dari yayasan.</p>`);
   B('Dashboard Yayasan', `${img('dashboard-yayasan', 'Dashboard Yayasan (data contoh fiktif)')}
@@ -136,7 +136,7 @@ ${img('dashboard-unit', 'Admin SD hanya melihat data Unit SD; pemilih unit terku
 <tr><td><b>Diskon saudara</b></td><td>Anak ke-2, ke-3 dst. dalam satu ID Keluarga mendapat potongan persen otomatis.</td></tr>
 <tr><td><b>Bayar sekaligus</b></td><td>Satu kali bayar untuk semua anak lintas unit; tercatat ke buku keuangan sekolah masing-masing, kwitansi gabungan.</td></tr></tbody></table>`);
   B('Sisi Orang Tua & Pengingat WhatsApp', `<div class="g2" style="grid-template-columns:62mm 1fr;align-items:start">${img('orang-tua', 'Halaman orang tua di HP', 'hp')}
-<div><ul class="cek"><li><b>Cek tagihan tanpa akun</b>: NISN + tanggal lahir anak; tagihan semua anak dalam satu keluarga tampil sekaligus.</li>
+<div><ul class="cek"><li><b>Cek tagihan tanpa akun</b>: NIK ayah/ibu/wali + tanggal lahir anak; tagihan semua anak tampil sekaligus.</li>
 <li><b>Aman</b>: dicocokkan di server, HP orang tua hanya menerima data keluarganya; salah 8 kali dikunci 15 menit.</li>
 <li><b>Konfirmasi transfer</b>: orang tua mengunggah bukti; bendahara cukup klik Terima dan pembayaran tercatat otomatis.</li>
 <li><b>Ajukan beasiswa</b>: masuk ke daftar pengajuan sekolah untuk disetujui Kepala Sekolah.</li>
@@ -191,14 +191,14 @@ ${sec('UNTUK PENGURUS YAYASAN', 'Dashboard Yayasan', `${img('dashboard-yayasan',
 ${sec('UNTUK ADMIN UNIT', 'Fitur untuk setiap sekolah', `${img('tagihan', 'Contoh tampilan Tagihan &amp; Biaya di tingkat unit (data ilustrasi)')}
 <div class="g2">${fiturUnit.map(([j, p]) => `<div class="garis"><b>${j}</b><p>${p}</p></div>`).join('')}</div>`)}
 ${sec('KELUARGA &amp; ORANG TUA', 'Satu keluarga, satu tagihan, satu pengingat', `<div class="g2" style="grid-template-columns:62mm 1fr;align-items:start">${img('orang-tua', 'Halaman orang tua di HP', 'hp')}
-<div><ul class="cek"><li><b>Cek tagihan dari HP</b> tanpa akun: cukup NISN + tanggal lahir anak; kakak-adik di unit lain ikut tampil.</li>
+<div><ul class="cek"><li><b>Cek tagihan dari HP</b> tanpa akun: cukup NIK orang tua + tanggal lahir anak; semua anak di unit mana pun tampil sekaligus.</li>
 <li><b>Konfirmasi transfer</b> dengan foto bukti; bendahara klik Terima, pembayaran tercatat otomatis.</li>
 <li><b>Ajukan beasiswa</b> langsung dari HP, disetujui Kepala Sekolah di aplikasi.</li>
 <li><b>Bayar sekaligus</b> untuk semua anak lintas unit, dengan satu kwitansi gabungan.</li>
 <li><b>Pengingat WhatsApp sekali klik</b> dari nomor sekolah sendiri: pesan tagihan sudah terisi, kakak-adik digabung satu pesan.</li></ul></div></div>`)}
 ${sec('KENAPA AMAN', 'Keamanan, kepemilikan data &amp; kemudahan', `<div class="g2"><div class="kartu"><b>Data milik yayasan</b><p>Seluruh data disimpan di Google Sheets &amp; Drive akun yayasan, bukan di server kami. Bebas diunduh, dicadangkan, atau dipindahkan.</p></div>
 <div class="kartu"><b>Hak akses berlapis</b><p>Admin unit hanya bisa membuka unitnya. Menu dan tab diatur per jabatan.</p></div>
-<div class="kartu"><b>Halaman orang tua yang aman</b><p>Pencocokan NISN + tanggal lahir dilakukan di server; HP orang tua hanya menerima data keluarganya. Percobaan salah berulang dikunci sementara.</p></div>
+<div class="kartu"><b>Halaman orang tua yang aman</b><p>Pencocokan NIK + tanggal lahir dilakukan di server; HP orang tua hanya menerima data keluarganya. Percobaan salah berulang dikunci sementara.</p></div>
 <div class="kartu"><b>Tercatat &amp; bisa ditelusuri</b><p>Log aktivitas mencatat setiap tambah, ubah, dan hapus data beserta pelakunya.</p></div>
 <div class="kartu"><b>Tanpa instalasi</b><p>Dibuka lewat browser di laptop, tablet, maupun HP. Dilengkapi tur aplikasi dan buku panduan PDF.</p></div>
 <div class="kartu"><b>Arsip tahun ajaran</b><p>Data tiap tahun ajaran bisa disalin ke file arsip terpisah tanpa mengganggu saldo dan laporan.</p></div></div>`)}

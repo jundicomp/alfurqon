@@ -8,6 +8,8 @@
     "semua": "node buat.mjs",
     "penawaran": "node penawaran.mjs",
     "panduan": "node panduan.mjs",
-    "gambar": "node tangkap.mjs"
+    "gambar": "node tangkap.mjs",
+    "alur": "node alur.mjs",
+    "bagan": "node bagan.mjs"
   }
 }

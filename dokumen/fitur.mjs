@@ -40,7 +40,7 @@ export function daftarFitur(u) {
       r('keluarga', 'Satu keluarga, banyak anak', 'Satu data orang tua terhubung ke beberapa anak, termasuk di unit lain milik yayasan.'),
       r('tagkel', 'Tagihan keluarga', 'Tagihan semua anak dijumlahkan sehingga orang tua cukup membayar sekali.'),
       r('wa', 'Pengingat lewat WhatsApp', 'Pesan pengingat lengkap dengan rincian tagihan, dikirim ke WhatsApp orang tua.'),
-      r('portal', 'Halaman khusus orang tua', 'Orang tua mengecek tagihan dan riwayat bayar sendiri dengan NISN dan tanggal lahir.')] },
+      r('portal', 'Halaman khusus orang tua', 'Orang tua mengecek tagihan dan riwayat bayar semua anaknya sekaligus dengan NIK orang tua/wali + tanggal lahir anak.')] },
   ];
   const K = [
     ['a', 'Pemasukan', [

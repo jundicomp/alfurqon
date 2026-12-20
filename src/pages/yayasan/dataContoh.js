@@ -35,6 +35,12 @@ export function dataKeluargaContoh(unitId, urut, kelasIdx, awalTA) {
     Pekerjaan: ['Wiraswasta', 'Karyawan Swasta', 'PNS', 'Pedagang', 'Petani'][f % 5],
     'No WA Orang Tua': '0812' + String(30000000 + f * 1237).padStart(8, '0'),
     'ID Keluarga': 'KEL-' + String(f + 1).padStart(4, '0'),
+    // v1.39.0: NIK fiktif (16 angka) utk masuk halaman Cek Tagihan. Sebagian keluarga
+    // diasuh wali (ayah sudah tiada): NIK Ayah kosong, ada Nama & NIK Wali.
+    'NIK Ayah': f % 9 === 4 ? '' : '327301' + String(f + 1).padStart(4, '0') + '197501',
+    'NIK Ibu': '327302' + String(f + 1).padStart(4, '0') + '197802',
+    'Nama Wali': f % 9 === 4 ? 'H. ' + AYAH[(f + 2) % AYAH.length] + ' ' + marga : '',
+    'NIK Wali': f % 9 === 4 ? '327303' + String(f + 1).padStart(4, '0') + '195503' : '',
     'Tanggal Lahir': `${tahunLahir}-${pad2(1 + (urut % 12))}-${pad2(1 + ((urut * 7) % 28))}`,
   };
 }

@@ -102,22 +102,33 @@ export default function DataKeluarga() {
     });
   }
 
-  // Kelompokkan siswa tanpa ID Keluarga berdasar nama ayah + ibu yg sama (lintas unit).
-  // Kalau orang tua yg sama sudah punya ID, siswa ikut ID itu; kalau belum, dibuat ID baru.
+  // Kelompokkan siswa tanpa ID Keluarga (lintas unit): satu keluarga bila NIK ayah/ibu/wali sama
+  // (v1.39.0) ATAU nama ayah + ibu sama. Kalau anggota keluarga itu sudah punya ID, siswa ikut
+  // ID itu; kalau belum, dibuat ID baru.
   async function buatIdOtomatis() {
-    const idPerOrtu = new Map();
-    olah.semua.filter(s => s.idKeluarga && s.namaAyah && s.namaIbu).forEach(s => idPerOrtu.set(kunciOrtu(s), s.idKeluarga));
-    let terbesar = olah.semua.reduce((mx, s) => { const m = s.idKeluarga.match(/^KEL-(\d+)$/); return m ? Math.max(mx, Number(m[1])) : mx; }, 0);
+    const semua = olah.semua;
+    const induk = semua.map((_, i) => i);
+    const akar = (i) => (induk[i] === i ? i : (induk[i] = akar(induk[i])));
+    const pemilik = new Map(), punyaKunci = new Set();
+    semua.forEach((s, i) => {
+      const kunci = [s.namaAyah && s.namaIbu && 'O:' + kunciOrtu(s), ...[s.nikAyah, s.nikIbu, s.nikWali].filter(Boolean).map(n => 'N:' + n)].filter(Boolean);
+      if (kunci.length) punyaKunci.add(i);
+      kunci.forEach(k => { if (pemilik.has(k)) induk[akar(i)] = akar(pemilik.get(k)); else pemilik.set(k, i); });
+    });
+    const idGrup = new Map();
+    semua.forEach((s, i) => { if (s.idKeluarga && !idGrup.has(akar(i))) idGrup.set(akar(i), s.idKeluarga); });
+    let terbesar = semua.reduce((mx, s) => { const m = s.idKeluarga.match(/^KEL-(\d+)$/); return m ? Math.max(mx, Number(m[1])) : mx; }, 0);
     const perUnit = {};
     let jumlah = 0;
-    olah.tanpaId.filter(s => s.namaAyah && s.namaIbu).forEach(s => {
-      const key = kunciOrtu(s);
-      if (!idPerOrtu.has(key)) idPerOrtu.set(key, 'KEL-' + String(++terbesar).padStart(4, '0'));
-      (perUnit[s.unit.id] ||= []).push({ no: s.noSheet, patch: { 'ID Keluarga': idPerOrtu.get(key) } });
+    semua.forEach((s, i) => {
+      if (s.idKeluarga || !punyaKunci.has(i)) return;
+      const g = akar(i);
+      if (!idGrup.has(g)) idGrup.set(g, 'KEL-' + String(++terbesar).padStart(4, '0'));
+      (perUnit[s.unit.id] ||= []).push({ no: s.noSheet, patch: { 'ID Keluarga': idGrup.get(g) } });
       jumlah++;
     });
-    if (!jumlah) { toast('Tidak ada siswa tanpa ID Keluarga yang nama ayah & ibunya lengkap.', 'error'); return; }
-    if (!window.confirm(`Buat ID Keluarga untuk ${jumlah} siswa? Siswa dengan nama ayah & ibu yang sama (di unit mana pun) akan mendapat ID yang sama.`)) return;
+    if (!jumlah) { toast('Tidak ada siswa tanpa ID Keluarga yang punya NIK orang tua atau nama ayah & ibu lengkap.', 'error'); return; }
+    if (!window.confirm(`Buat ID Keluarga untuk ${jumlah} siswa? Siswa dengan NIK orang tua/wali yang sama, atau nama ayah & ibu yang sama (di unit mana pun), akan mendapat ID yang sama.`)) return;
     setProses('Membuat ID Keluarga...');
     try {
       for (const [unit, updates] of Object.entries(perUnit)) await postKeUnit(unit, { action: 'bulkUpdate', sheet: 'siswa', updates });
@@ -127,7 +138,7 @@ export default function DataKeluarga() {
   }
 
   async function lengkapiContoh() {
-    if (!window.confirm('Isi nama orang tua, No WA, tanggal lahir, dan ID Keluarga untuk SISWA CONTOH (data demo) di semua unit?')) return;
+    if (!window.confirm('Isi nama & NIK orang tua, No WA, tanggal lahir, dan ID Keluarga untuk SISWA CONTOH (data demo) di semua unit?')) return;
     setProses('Melengkapi data contoh...');
     try {
       const n = await lengkapiDataKeluargaContoh(UNITS);

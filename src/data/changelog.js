@@ -4,6 +4,18 @@
 // rilis baru, tambahkan 1 entri baru di PALING ATAS array ini.
 export const CHANGELOG = [
   {
+    versi: '1.39.0',
+    tanggal: '2026-12-20',
+    poin: [
+      'Halaman Cek Tagihan orang tua sekarang cukup sekali masuk dengan NIK ayah, ibu, atau wali + tanggal lahir salah satu anak. Semua anak yang mencantumkan NIK itu, di TK, SD, SMP, maupun SMA yayasan, langsung tampil sekaligus',
+      'Setelah masuk, tampil dulu data singkat orang tua (nama, sebagai ayah/ibu/wali, No WhatsApp, jumlah anak), daftar anak beserta sisa tagihannya, dan total yang belum dibayar. Rincian per anak ada di bawahnya',
+      'BARU -- kolom NIK Ayah, NIK Ibu, Nama Wali, dan NIK Wali di Data Siswa. Anak yatim/piatu atau yang diasuh kakek-nenek tetap bisa dicek lewat NIK walinya',
+      'Orang tua yang NIK-nya belum didata sekolah tetap bisa masuk dengan NISN + tanggal lahir anak (tautan di bawah formulir). Tautan "Masuk sebagai petugas sekolah" dihapus, sehingga halaman ini khusus untuk orang tua',
+      'Tombol Buat ID Keluarga Otomatis (Data Keluarga) kini juga mengelompokkan kakak-adik yang NIK orang tuanya sama',
+      'Catatan: masuk dengan NIK aktif setelah Apps Script Data Induk diperbarui dan kolom NIK orang tua diisi',
+    ],
+  },
+  {
     versi: '1.38.1',
     tanggal: '2026-12-21',
     poin: [

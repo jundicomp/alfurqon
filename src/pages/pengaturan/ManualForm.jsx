@@ -60,7 +60,7 @@ export default function ManualForm({ onClose, onSaved }) {
           <div className="form-grid">
             {SISWA_FIELDS.map(f => (
               <div key={f.key} className={`field ${f.type === 'textarea' ? 'span2' : ''}`}>
-                <label>{f.label}{f.required && <span style={{ color: 'var(--red)' }}> *</span>}{f.key === 'No WA Orang Tua' && <BadgeBaru id="form-siswa.ortu" />}</label>
+                <label>{f.label}{f.required && <span style={{ color: 'var(--red)' }}> *</span>}{f.key === 'No WA Orang Tua' && <BadgeBaru id="form-siswa.ortu" />}{f.key === 'NIK Ayah' && <BadgeBaru id="form-siswa.nik" />}</label>
                 {f.type === 'select' ? (
                   <select value={form[f.key]} onChange={e => setField(f.key, e.target.value)}>
                     <option value="">— pilih —</option>

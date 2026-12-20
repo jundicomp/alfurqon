@@ -61,7 +61,7 @@ dipakai halaman orang tua (Data Induk mengambil tagihan dari Keuangan) dan Arsip
 
 Setelah Apps Script Data Induk & Keuangan versi terbaru di-deploy, cukup **login sekali** sebagai admin
 mana pun: aplikasi otomatis menitipkan alamat Apps Script Keuangan ke Data Induk. Sejak itu halaman
-`#/orang-tua` mencocokkan NISN + tanggal lahir di server dan hanya menerima data keluarga itu.
+`#/orang-tua` mencocokkan NIK ayah/ibu/wali (atau NISN anak sebagai cadangan) + tanggal lahir anak di server dan hanya menerima data keluarga itu. Sejak v1.39.0 Data Siswa punya kolom NIK Ayah, NIK Ibu, Nama Wali, NIK Wali (ditambahkan otomatis di akhir sheet setelah Code.gs diperbarui).
 
 ## Catatan
 

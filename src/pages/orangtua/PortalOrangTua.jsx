@@ -7,9 +7,10 @@ import { normalizeSheetProfil } from '../../db/profilFields';
 import { normalizeSheetTahunAjaran } from '../../db/tahunAjaranFields';
 import { formatRupiah, formatTanggalTampil, parseTanggalFleksibel, todayWIB } from '../../db/helpers';
 import { labelPotongan } from '../../db/beasiswaFields';
-import { siapkanKeuangan, tagihanSiswa, refTagihan, bacaFileUntukUnggah } from '../../db/orangTuaHelpers';
+import { siapkanKeuangan, tagihanSiswa, refTagihan, bacaFileUntukUnggah, cariKeluargaOrtu, bersihNik, samarkan } from '../../db/orangTuaHelpers';
 import { SHEETS_KEUANGAN } from '../yayasan/rekapYayasan';
 import Modal from '../../components/common/Modal';
+import BadgeBaru from '../../components/common/BadgeBaru';
 
 // Halaman Cek Tagihan utk orang tua (v1.34.0) -- dibuka TANPA login di #/orang-tua.
 // Masuk dgn NISN + tanggal lahir anak. Kakak-adik (ID Keluarga sama, di unit mana pun)
@@ -18,6 +19,8 @@ import Modal from '../../components/common/Modal';
 // v1.38.0: kalau Apps Script sudah versi baru, pencocokan NISN + tanggal lahir dilakukan di
 // server dan HANYA data keluarga itu yg dikirim ke HP orang tua (mode aman). Kalau belum,
 // halaman memakai cara lama (ambil semua lalu disaring di sini).
+// v1.39.0: masuk utama dgn NIK ayah/ibu/wali + tanggal lahir salah satu anak -> semua anak
+// tampil sekaligus, didahului data singkat orang tua. NISN anak tetap ada sbg cadangan.
 const keTanggal = (v) => {
   const d = parseTanggalFleksibel(v);
   if (!d) return '';
@@ -26,6 +29,8 @@ const keTanggal = (v) => {
 
 export default function PortalOrangTua() {
   const { profilYayasan } = useAppData();
+  const [mode, setMode] = useState('nik'); // 'nik' | 'nisn'
+  const [nik, setNik] = useState('');
   const [nisn, setNisn] = useState('');
   const [lahir, setLahir] = useState('');
   const [memuat, setMemuat] = useState(false);
@@ -40,19 +45,23 @@ export default function PortalOrangTua() {
   async function masuk(e, pertahankanPesan = false) {
     e?.preventDefault();
     setGalat(''); if (!pertahankanPesan) setPesanSukses('');
-    if (!nisn.trim() || !lahir) { setGalat('Isi NISN dan tanggal lahir anak.'); return; }
+    const kred = mode === 'nik' ? { nik: bersihNik(nik), lahir } : { nisn: nisn.trim(), lahir };
+    if (mode === 'nik' && (!kred.nik || !lahir)) { setGalat('Isi NIK orang tua dan tanggal lahir salah satu anak.'); return; }
+    if (mode === 'nik' && kred.nik.length !== 16) { setGalat('NIK harus 16 angka (sesuai KTP / KK).'); return; }
+    if (mode === 'nisn' && (!kred.nisn || !lahir)) { setGalat('Isi NISN dan tanggal lahir anak.'); return; }
     if (!isConfigured('master') || !isConfigured('keuangan')) { setGalat('Layanan belum siap. Hubungi sekolah.'); return; }
     setMemuat(true);
     try {
-      const aman = await layananOrtu('ortuMasuk', { nisn: nisn.trim(), lahir }).catch(() => ({ lama: true }));
-      if (!aman.lama) {
+      const aman = await layananOrtu('ortuMasuk', kred).catch(() => ({ lama: true }));
+      // Apps Script versi sebelum v1.39.0 belum mengenal NIK -> pakai cara cadangan.
+      if (!aman.lama && !(mode === 'nik' && aman.kode === 'DATA_KURANG')) {
         if (!aman.ok) { setGalat(aman.error); setHasil(null); return; }
         const unitById = Object.fromEntries(UNITS.map(u => [u.id, u]));
         const anak = aman.anak.map(r => ({ ...normalizeSheetSiswa(r), unit: unitById[r.unit] })).filter(a => a.unit);
         const info = Object.fromEntries(UNITS.map(u => [u.id, { namaSekolah: aman.info?.[u.id]?.namaSekolah || u.nama, ta: aman.info?.[u.id]?.ta || '' }]));
         const keu = {};
         Object.entries(aman.keuangan || {}).forEach(([u, d]) => { keu[u] = { ...siapkanKeuangan(d), konfirmasi: d.konfirmasiTransfer || [] }; });
-        setHasil({ anak, keu, info, target: anak.find(a => a.nisn === aman.targetNisn), kred: { nisn: nisn.trim(), lahir } });
+        setHasil({ anak, keu, info, target: anak.find(a => a.nisn === aman.targetNisn), ortu: aman.ortu || null, kred });
         return;
       }
       const ids = UNITS.map(u => u.id);
@@ -67,16 +76,19 @@ export default function PortalOrangTua() {
         };
         (m[u.id]?.siswa || []).map(normalizeSheetSiswa).forEach(s => semua.push({ ...s, unit: u }));
       });
-      const target = semua.find(s => s.nisn === nisn.trim() && keTanggal(s.tanggalLahir) === lahir);
-      if (!target) { setGalat('Data tidak ditemukan. Periksa kembali NISN dan tanggal lahir, atau hubungi tata usaha sekolah.'); setHasil(null); return; }
-      const anak = target.idKeluarga
-        ? semua.filter(s => s.idKeluarga === target.idKeluarga && (s.status === 'Aktif' || s.nisn === target.nisn))
-        : [target];
+      const kel = cariKeluargaOrtu(semua, kred, keTanggal);
+      if (!kel) {
+        setGalat(mode === 'nik'
+          ? 'Data tidak ditemukan. Periksa kembali NIK dan tanggal lahir anak. Bila NIK belum terdaftar di sekolah, masuk dengan NISN anak atau hubungi tata usaha.'
+          : 'Data tidak ditemukan. Periksa kembali NISN dan tanggal lahir, atau hubungi tata usaha sekolah.');
+        setHasil(null); return;
+      }
+      const { anak, target, ortu } = kel;
       const unitAnak = [...new Set(anak.map(a => a.unit.id))];
       const k = await fetchMultiUnit(unitAnak, [...SHEETS_KEUANGAN, 'konfirmasiTransfer'], 'keuangan');
       const keu = {};
       unitAnak.forEach(u => { keu[u] = { ...siapkanKeuangan(k[u]), konfirmasi: k[u]?.konfirmasiTransfer || [] }; });
-      setHasil({ anak, keu, info, target });
+      setHasil({ anak, keu, info, target, ortu });
     } catch (err) {
       setGalat('Gagal memuat data: ' + err.message);
     } finally { setMemuat(false); }
@@ -119,45 +131,47 @@ export default function PortalOrangTua() {
           <div className="card" style={{ maxWidth: 420, margin: '0 auto' }}>
             <div className="card-body">
               <form onSubmit={masuk}>
-                <div className="field" style={{ marginBottom: 12 }}>
-                  <label>NISN anak</label>
-                  <input type="text" inputMode="numeric" value={nisn} onChange={e => setNisn(e.target.value)} placeholder="mis. 0123456789" autoFocus />
-                </div>
+                {mode === 'nik' ? (
+                  <div className="field" style={{ marginBottom: 12 }}>
+                    <label>NIK Orang Tua / Wali<BadgeBaru id="ortu.nik" /></label>
+                    <input key="nik" type="text" inputMode="numeric" maxLength={20} value={nik} onChange={e => setNik(e.target.value)} placeholder="16 angka sesuai KTP" autoFocus />
+                    <span style={{ fontSize: 11.5, color: 'var(--muted)', marginTop: 3, display: 'block' }}>NIK ayah, ibu, atau wali yang terdaftar di sekolah.</span>
+                  </div>
+                ) : (
+                  <div className="field" style={{ marginBottom: 12 }}>
+                    <label>NISN anak</label>
+                    <input key="nisn" type="text" inputMode="numeric" value={nisn} onChange={e => setNisn(e.target.value)} placeholder="mis. 0123456789" autoFocus />
+                  </div>
+                )}
                 <div className="field" style={{ marginBottom: 14 }}>
-                  <label>Tanggal lahir anak</label>
+                  <label>{mode === 'nik' ? 'Tanggal lahir salah satu anak' : 'Tanggal lahir anak'}</label>
                   <input type="date" value={lahir} onChange={e => setLahir(e.target.value)} />
                 </div>
                 <button type="submit" className="btn btn-primary" style={{ width: '100%', justifyContent: 'center' }} disabled={memuat}>{memuat ? 'Memeriksa...' : 'Lihat Tagihan'}</button>
               </form>
               {galat && <p style={{ color: 'var(--red)', fontSize: 13, marginTop: 12 }}>{galat}</p>}
-              <p style={{ fontSize: 11.5, color: 'var(--muted)', marginTop: 14 }}>
-                Kakak/adik yang bersekolah di unit lain dalam yayasan ini ikut tampil bila sudah didaftarkan sebagai satu keluarga oleh sekolah.
+              <p style={{ fontSize: 12, color: 'var(--muted)', marginTop: 14, lineHeight: 1.5 }}>
+                {mode === 'nik'
+                  ? 'Cukup sekali masuk: semua anak Bapak/Ibu yang bersekolah di TK, SD, SMP, atau SMA yayasan ini langsung tampil.'
+                  : 'Kakak/adik di unit lain ikut tampil bila sudah didaftarkan sebagai satu keluarga oleh sekolah.'}
               </p>
-              <a href="#/" style={{ fontSize: 12, display: 'inline-block', marginTop: 6 }}>← Masuk sebagai petugas sekolah</a>
+              <button type="button" className="btn btn-sm" style={{ marginTop: 4, background: 'none', border: 0, padding: 0, color: 'var(--green)', fontWeight: 700 }}
+                onClick={() => { setMode(mode === 'nik' ? 'nisn' : 'nik'); setGalat(''); }}>
+                {mode === 'nik' ? 'NIK belum terdaftar di sekolah? Masuk dengan NISN anak →' : '← Masuk dengan NIK orang tua'}
+              </button>
             </div>
           </div>
         )}
 
         {hasil && (
           <>
-            <div className="card">
-              <div className="card-body" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-                <div>
-                  <div style={{ fontSize: 12.5, color: 'var(--muted)' }}>Orang tua / wali dari</div>
-                  <b style={{ fontSize: 15, color: 'var(--green-dark)' }}>{ringkas.map(a => a.nama).join(', ')}</b>
-                </div>
-                <div style={{ textAlign: 'right' }}>
-                  <div style={{ fontSize: 12, color: 'var(--muted)' }}>Total belum dibayar</div>
-                  <b style={{ fontSize: 18, color: totalKeluarga ? 'var(--red)' : 'var(--green)' }}>{formatRupiah(totalKeluarga)}</b>
-                </div>
-                <button className="btn btn-sm" onClick={() => { setHasil(null); setPesanSukses(''); }}>Keluar</button>
-              </div>
-            </div>
+            <KartuOrangTua hasil={hasil} ringkas={ringkas} total={totalKeluarga} onKeluar={() => { setHasil(null); setPesanSukses(''); }} />
 
             {pesanSukses && <div className="card" style={{ background: '#eaf7ee' }}><div className="card-body" style={{ fontSize: 13, color: 'var(--green-dark)' }}>✅ {pesanSukses}</div></div>}
 
+            {ringkas.length > 1 && <h3 style={{ color: '#fff', fontSize: 15, margin: '6px 4px 10px' }}>Rincian tagihan per anak</h3>}
             {ringkas.map(a => (
-              <div className="card" key={a.unit.id + a.nisn}>
+              <div className="card" key={a.unit.id + a.nisn} id={'anak-' + a.unit.id + a.nisn} style={{ scrollMarginTop: 12 }}>
                 <div className="card-head">
                   <div>
                     <h3 style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
@@ -212,6 +226,55 @@ export default function PortalOrangTua() {
 
       {konfirmasi && <KonfirmasiModal anak={konfirmasi} kred={hasil?.kred} onClose={() => setKonfirmasi(null)} onSelesai={selesai} />}
       {beasiswa && <AjukanBeasiswaModal anak={beasiswa} kred={hasil?.kred} kategori={hasil.keu[beasiswa.unit.id].bKat} ta={hasil.info[beasiswa.unit.id].ta} onClose={() => setBeasiswa(null)} onSelesai={selesai} />}
+    </div>
+  );
+}
+
+// Data singkat orang tua/wali + daftar anak (v1.39.0).
+function KartuOrangTua({ hasil, ringkas, total, onKeluar }) {
+  const t = hasil.target || {};
+  const o = hasil.ortu || { peran: '', nama: '', ayah: t.namaAyah, ibu: t.namaIbu, wali: t.namaWali, wa: t.noWaOrtu };
+  const sapaan = o.nama ? ({ Ayah: 'Bapak ', Ibu: 'Ibu ' }[o.peran] || '') + o.nama : 'Bapak/Ibu';
+  const unitAnak = [...new Set(ringkas.map(a => a.unit.label))];
+  const baris = [
+    hasil.kred?.nik && ['NIK', samarkan(hasil.kred.nik)],
+    o.peran && ['Sebagai', o.peran === 'Wali' ? 'Wali murid' : o.peran + ' kandung'],
+    !o.peran && (o.ayah || o.ibu) && ['Orang tua', [o.ayah && 'Ayah: ' + o.ayah, o.ibu && 'Ibu: ' + o.ibu].filter(Boolean).join(' · ')],
+    o.peran !== 'Wali' && o.wali && ['Wali', o.wali],
+    o.wa && ['No. WhatsApp', samarkan(o.wa, 4, 3)],
+    ['Anak terdaftar', ringkas.length + ' anak · ' + unitAnak.join(', ')],
+  ].filter(Boolean);
+  return (
+    <div className="card">
+      <div className="card-body">
+        <div style={{ display: 'flex', gap: 14, alignItems: 'center', flexWrap: 'wrap' }}>
+          <div style={{ width: 48, height: 48, borderRadius: '50%', background: 'var(--green-soft, #eaf5ed)', display: 'grid', placeItems: 'center', fontSize: 24, flex: 'none' }}>👪</div>
+          <div style={{ flex: 1, minWidth: 180 }}>
+            <div style={{ fontSize: 12.5, color: 'var(--muted)' }}>Selamat datang,</div>
+            <b style={{ fontSize: 18, color: 'var(--green-dark)' }}>{sapaan}</b>
+            {o.peran && <span style={{ marginLeft: 8, fontSize: 11, fontWeight: 800, background: 'var(--gold-soft)', color: '#8a5b00', padding: '2px 8px', borderRadius: 999 }}>{o.peran}</span>}
+          </div>
+          <button className="btn btn-sm" onClick={onKeluar}>Keluar</button>
+        </div>
+        <table style={{ width: '100%', fontSize: 13, margin: '12px 0 4px' }}>
+          <tbody>{baris.map(([k, v]) => <tr key={k}><td style={{ color: 'var(--muted)', width: 130, padding: '3px 0' }}>{k}</td><td style={{ padding: '3px 0' }}>{v}</td></tr>)}</tbody>
+        </table>
+        <div style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--muted)', margin: '12px 0 6px' }}>Anak-anak</div>
+        <div style={{ display: 'grid', gap: 6 }}>
+          {ringkas.map(a => (
+            <a key={a.unit.id + a.nisn} href={'#/orang-tua'} onClick={e => { e.preventDefault(); document.getElementById('anak-' + a.unit.id + a.nisn)?.scrollIntoView({ behavior: 'smooth' }); }}
+              style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 10px', borderRadius: 10, border: '1px solid var(--border, #e3e8e5)', color: 'inherit', textDecoration: 'none' }}>
+              <span style={{ background: a.unit.soft, color: a.unit.warna, fontWeight: 800, fontSize: 11, padding: '2px 8px', borderRadius: 999, minWidth: 40, textAlign: 'center' }}>{a.unit.label}</span>
+              <span style={{ flex: 1 }}><b style={{ fontSize: 13.5 }}>{a.nama}</b><br /><span style={{ fontSize: 11.5, color: 'var(--muted)' }}>{hasil.info[a.unit.id].namaSekolah} · Kelas {a.rombel || a.kelasTingkat || '-'}</span></span>
+              <b style={{ fontSize: 13.5, color: a.totalSisa ? 'var(--red)' : 'var(--green)', whiteSpace: 'nowrap' }}>{a.totalSisa ? formatRupiah(a.totalSisa) : 'Lunas ✓'}</b>
+            </a>
+          ))}
+        </div>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 12, paddingTop: 10, borderTop: '1px dashed var(--border, #e3e8e5)' }}>
+          <span style={{ fontSize: 13, fontWeight: 700 }}>Total belum dibayar</span>
+          <b style={{ fontSize: 19, color: total ? 'var(--red)' : 'var(--green)' }}>{formatRupiah(total)}</b>
+        </div>
+      </div>
     </div>
   );
 }

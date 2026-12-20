@@ -10,6 +10,8 @@ export const SISWA_HEADERS = [
   'Status', 'Jenis Pendaftaran',
   // Sejak v1.34.0 (sisi orang tua). 'Rombel' ada di sheet di antara keduanya, diisi lewat menu Rombel.
   'No WA Orang Tua', 'ID Keluarga',
+  // Sejak v1.39.0: NIK orang tua/wali = kunci masuk halaman Cek Tagihan orang tua.
+  'NIK Ayah', 'NIK Ibu', 'Nama Wali', 'NIK Wali',
 ];
 
 export const STATUS_SISWA_OPTIONS = ['Aktif', 'Lulus', 'Pindah', 'Berhenti'];
@@ -34,6 +36,10 @@ export const SISWA_FIELDS = [
   { key: 'Pekerjaan', label: 'Pekerjaan (Orang Tua)', type: 'text' },
   { key: 'No WA Orang Tua', label: 'No. WhatsApp Orang Tua', type: 'text', placeholder: 'mis. 081234567890' },
   { key: 'ID Keluarga', label: 'ID Keluarga', type: 'text', placeholder: 'sama untuk kakak-adik, mis. KEL-0012' },
+  { key: 'NIK Ayah', label: 'NIK Ayah', type: 'text', placeholder: '16 angka, untuk masuk Cek Tagihan' },
+  { key: 'NIK Ibu', label: 'NIK Ibu', type: 'text', placeholder: '16 angka, untuk masuk Cek Tagihan' },
+  { key: 'Nama Wali', label: 'Nama Wali (bila diasuh wali)', type: 'text', placeholder: 'mis. kakek/nenek/paman' },
+  { key: 'NIK Wali', label: 'NIK Wali', type: 'text', placeholder: '16 angka, bila ada wali' },
   { key: 'Status', label: 'Status Siswa', type: 'select', options: STATUS_SISWA_OPTIONS, required: true },
   { key: 'Jenis Pendaftaran', label: 'Jenis Pendaftaran', type: 'select', options: JENIS_PENDAFTARAN_OPTIONS, required: true },
 ];
@@ -74,6 +80,10 @@ export function normalizeSheetSiswa(row, idx) {
     jenisPendaftaran: String(row['Jenis Pendaftaran'] ?? '').trim() || 'Siswa Baru',
     noWaOrtu: String(row['No WA Orang Tua'] ?? '').trim(),
     idKeluarga: String(row['ID Keluarga'] ?? '').trim().toUpperCase(),
+    nikAyah: String(row['NIK Ayah'] ?? '').replace(/\D/g, ''),
+    nikIbu: String(row['NIK Ibu'] ?? '').replace(/\D/g, ''),
+    namaWali: String(row['Nama Wali'] ?? '').trim(),
+    nikWali: String(row['NIK Wali'] ?? '').replace(/\D/g, ''),
   };
 }
 

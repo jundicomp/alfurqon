@@ -88,6 +88,8 @@ const SHEETS = {
       'Status', 'Jenis Pendaftaran', 'Rombel',
       // Sejak v1.34.0 (sisi orang tua) -- di AKHIR, kompatibel mundur.
       'No WA Orang Tua', 'ID Keluarga',
+      // Sejak v1.39.0 -- NIK orang tua/wali utk masuk halaman Cek Tagihan. Di AKHIR, kompatibel mundur.
+      'NIK Ayah', 'NIK Ibu', 'Nama Wali', 'NIK Wali',
     ],
   },
   kelas: {
@@ -485,8 +487,13 @@ function rekapMaster_(units) {
 // lalu hanya mengirim data keluarga itu. Tagihan diambil dari Apps Script Keuangan
 // (alamat & sandinya dititipkan aplikasi lewat action 'sinkronKoneksi').
 // Salah NISN/tanggal lahir 8x dalam 15 menit -> dikunci sementara.
+// v1.39.0: masuk utama dgn NIK ayah/ibu/wali + tanggal lahir SALAH SATU anak -> semua anak
+// yg mencantumkan NIK itu (unit mana pun) + kakak-adik ber-ID Keluarga sama ikut tampil.
+// NISN + tanggal lahir anak tetap ada sbg cadangan. NIK tidak pernah dikirim balik.
 // ===================================================================
-const KOLOM_SISWA_ORTU_ = ['NISN', 'Nama Lengkap', 'Kelas/Tingkat', 'Rombel', 'Status', 'Nama Ayah Kandung', 'Nama Ibu Kandung', 'No WA Orang Tua', 'ID Keluarga'];
+const KOLOM_SISWA_ORTU_ = ['NISN', 'Nama Lengkap', 'Kelas/Tingkat', 'Rombel', 'Status', 'Nama Ayah Kandung', 'Nama Ibu Kandung', 'No WA Orang Tua', 'ID Keluarga', 'Nama Wali'];
+const bersihNik_ = (v) => str_(v).replace(/\D/g, '');
+const PERAN_NIK_ = [['NIK Ayah', 'Ayah', 'Nama Ayah Kandung'], ['NIK Ibu', 'Ibu', 'Nama Ibu Kandung'], ['NIK Wali', 'Wali', 'Nama Wali']];
 
 function tglIso_(v) {
   if (!v) return '';
@@ -516,10 +523,11 @@ function panggilKeuangan_(query, body) {
   return json;
 }
 
-// Cocokkan NISN + tanggal lahir -> { anak: [{unit, siswa}], info } atau { galat }.
-function cariKeluargaOrtu_(nisn, lahir) {
+// Cocokkan (NIK orang tua | NISN) + tanggal lahir anak -> { anak: [{unit, s}], info, target, ortu } atau { galat }.
+function cariKeluargaOrtu_(b) {
+  const nik = bersihNik_(b.nik), nisn = str_(b.nisn), lahir = str_(b.lahir);
   const cache = CacheService.getScriptCache();
-  const kc = 'ortuGagal:' + nisn;
+  const kc = 'ortuGagal:' + (nik ? 'NIK' + nik : nisn);
   const gagal = Number(cache.get(kc) || 0);
   if (gagal >= 8) return { galat: { ok: false, kode: 'TERKUNCI', error: 'Terlalu banyak percobaan yang salah. Silakan coba lagi 15 menit lagi.' } };
   const semua = [];
@@ -531,26 +539,38 @@ function cariKeluargaOrtu_(nisn, lahir) {
     info[u] = { namaSekolah: prof ? str_(prof['Nama Sekolah']) : '', ta: ta ? str_(ta['Label']) : '' };
     readSheetData_('siswa').forEach(s => semua.push({ unit: u, s }));
   });
-  const target = semua.filter(x => str_(x.s['NISN']) === nisn && tglIso_(x.s['Tanggal Lahir']) === lahir)[0];
+  const milikNik = (x) => PERAN_NIK_.some(p => bersihNik_(x.s[p[0]]) === nik);
+  const dasar = nik ? semua.filter(milikNik) : semua.filter(x => str_(x.s['NISN']) === nisn);
+  const target = dasar.filter(x => tglIso_(x.s['Tanggal Lahir']) === lahir)[0];
   if (!target) {
     cache.put(kc, String(gagal + 1), 900);
-    return { galat: { ok: false, kode: 'TIDAK_COCOK', error: 'Data tidak ditemukan. Periksa kembali NISN dan tanggal lahir, atau hubungi tata usaha sekolah.' } };
+    return { galat: { ok: false, kode: 'TIDAK_COCOK', error: nik
+      ? 'Data tidak ditemukan. Periksa kembali NIK dan tanggal lahir anak. Bila NIK belum terdaftar di sekolah, masuk dengan NISN anak atau hubungi tata usaha.'
+      : 'Data tidak ditemukan. Periksa kembali NISN dan tanggal lahir, atau hubungi tata usaha sekolah.' } };
   }
-  const idKel = str_(target.s['ID Keluarga']).toUpperCase();
-  const anak = idKel
-    ? semua.filter(x => str_(x.s['ID Keluarga']).toUpperCase() === idKel && ((str_(x.s['Status']) || 'Aktif') === 'Aktif' || x === target))
-    : [target];
-  return { anak, info, target };
+  const aktif = (x) => (str_(x.s['Status']) || 'Aktif') === 'Aktif';
+  const inti = nik ? dasar : [target];
+  const idKel = {};
+  inti.forEach(x => { const id = str_(x.s['ID Keluarga']).toUpperCase(); if (id) idKel[id] = 1; });
+  const anak = semua.filter(x => x === target || (inti.indexOf(x) !== -1 && aktif(x)) || (idKel[str_(x.s['ID Keluarga']).toUpperCase()] && aktif(x)));
+  let ortu = { peran: '', nama: '', ayah: str_(target.s['Nama Ayah Kandung']), ibu: str_(target.s['Nama Ibu Kandung']), wali: str_(target.s['Nama Wali']), wa: str_(target.s['No WA Orang Tua']) };
+  if (nik) {
+    const p = PERAN_NIK_.filter(p => bersihNik_(target.s[p[0]]) === nik)[0] || PERAN_NIK_.filter(p => dasar.some(x => bersihNik_(x.s[p[0]]) === nik))[0];
+    const sumber = dasar.filter(x => bersihNik_(x.s[p[0]]) === nik && str_(x.s[p[2]]))[0] || target;
+    ortu.peran = p[1]; ortu.nama = str_(sumber.s[p[2]]);
+  }
+  return { anak, info, target, ortu };
 }
 
 function layananOrtu_(b) {
   try {
-    const nisn = str_(b.nisn), lahir = str_(b.lahir);
-    if (!nisn || !lahir) return { ok: false, kode: 'DATA_KURANG', error: 'Isi NISN dan tanggal lahir anak.' };
+    const nisn = str_(b.nisn), nik = bersihNik_(b.nik), lahir = str_(b.lahir);
+    if (!(nik || nisn) || !lahir) return { ok: false, kode: 'DATA_KURANG', error: nik || b.nik !== undefined ? 'Isi NIK orang tua dan tanggal lahir anak.' : 'Isi NISN dan tanggal lahir anak.' };
+    if (b.nik !== undefined && nik.length !== 16) return { ok: false, kode: 'NIK_SALAH', error: 'NIK harus 16 angka.' };
     if (!PropertiesService.getScriptProperties().getProperty('keuanganUrl')) {
       return { ok: false, kode: 'BELUM_TERHUBUNG', error: 'Layanan belum terhubung ke data keuangan.' };
     }
-    const kel = cariKeluargaOrtu_(nisn, lahir);
+    const kel = cariKeluargaOrtu_(b);
     if (kel.galat) return kel.galat;
     const ringkas = (x) => { const o = { unit: x.unit }; KOLOM_SISWA_ORTU_.forEach(k => { o[k] = x.s[k]; }); return o; };
 
@@ -571,7 +591,7 @@ function layananOrtu_(b) {
           konfirmasiTransfer: (d.konfirmasiTransfer || []).filter(punya).map(r => ({ NISN: r['NISN'], Nominal: r['Nominal'], Status: r['Status'], Waktu: r['Waktu'] })),
         };
       });
-      return { ok: true, versi: 2, anak: kel.anak.map(ringkas), info: kel.info, targetNisn: str_(kel.target.s['NISN']), keuangan };
+      return { ok: true, versi: 3, anak: kel.anak.map(ringkas), info: kel.info, targetNisn: str_(kel.target.s['NISN']), ortu: kel.ortu, keuangan };
     }
 
     // Kiriman (konfirmasi transfer / pengajuan beasiswa) hanya utk anak dari keluarga ini.
@@ -580,7 +600,7 @@ function layananOrtu_(b) {
     const namaAnak = str_(anak.s['Nama Lengkap']);
     let url = '';
     if (b.file && b.file.dataBase64) {
-      const nama = (b.aksi === 'ortuKonfirmasi' ? 'Bukti ' : 'Beasiswa ') + nisn + ' ' + namaAnak;
+      const nama = (b.aksi === 'ortuKonfirmasi' ? 'Bukti ' : 'Beasiswa ') + str_(anak.s['NISN']) + ' ' + namaAnak;
       url = panggilKeuangan_(null, { action: 'uploadFile', unit: anak.unit, nama, mimeType: b.file.mimeType, dataBase64: b.file.dataBase64 }).url || '';
     }
     const waktu = Utilities.formatDate(new Date(), 'Asia/Jakarta', 'dd/MM/yyyy HH.mm');

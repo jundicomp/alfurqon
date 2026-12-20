@@ -131,9 +131,9 @@ ${img('master-siswa', 'Master Siswa Yayasan: Semua Siswa, Lanjut Jenjang, Diskon
 
 bab('Halaman orang tua', `
 <p class="lead">Orang tua mengecek tagihan dari HP tanpa akun. Bagikan alamat aplikasi + <b>#/orang-tua</b>, atau tautan di halaman masuk.</p>
-<div class="hp">${img('orang-tua-masuk', 'Masuk dengan NISN + tanggal lahir anak')}${img('orang-tua', 'Tagihan semua anak dalam satu keluarga')}</div>
-${langkah('Orang tua mengisi <b>NISN</b> dan <b>tanggal lahir</b> salah satu anak, lalu klik <b>Lihat Tagihan</b>.', 'Tagihan semua anak dengan ID Keluarga yang sama tampil, termasuk yang bersekolah di unit lain, beserta total yang belum dibayar.', '<b>Konfirmasi Transfer</b>: orang tua memilih tagihan, mengisi nominal, tanggal, bank, dan mengunggah foto bukti. Masuk ke tab Konfirmasi Transfer di sekolah untuk diperiksa.', '<b>Ajukan Beasiswa</b>: orang tua memilih kategori dan menulis alasannya. Pengajuan masuk ke Beasiswa sekolah dengan status Diajukan.')}
-${tips('Data dicocokkan di server: HP orang tua hanya menerima data keluarganya sendiri. Salah memasukkan NISN atau tanggal lahir 8 kali akan dikunci 15 menit.', 'Keamanan')}`, 'Orang tua');
+<div class="hp">${img('orang-tua-masuk', 'Masuk dengan NIK orang tua + tanggal lahir anak')}${img('orang-tua', 'Data orang tua, lalu tagihan semua anak')}</div>
+${langkah('Orang tua mengisi <b>NIK</b> ayah, ibu, atau wali dan <b>tanggal lahir</b> salah satu anak, lalu klik <b>Lihat Tagihan</b>. NIK diisi sekolah di Data Siswa (kolom NIK Ayah, NIK Ibu, NIK Wali).', 'Tampil data singkat orang tua, daftar semua anak yang mencantumkan NIK itu (juga kakak-adik ber-ID Keluarga sama) di unit mana pun, sisa tagihan tiap anak, dan totalnya. Rinciannya ada di bawah.', '<b>Konfirmasi Transfer</b>: orang tua memilih tagihan, mengisi nominal, tanggal, bank, dan mengunggah foto bukti. Masuk ke tab Konfirmasi Transfer di sekolah untuk diperiksa.', '<b>Ajukan Beasiswa</b>: orang tua memilih kategori dan menulis alasannya. Pengajuan masuk ke Beasiswa sekolah dengan status Diajukan.')}
+${tips('Data dicocokkan di server: HP orang tua hanya menerima data keluarganya sendiri. Salah memasukkan NIK/NISN atau tanggal lahir 8 kali akan dikunci 15 menit. NIK belum didata? Orang tua bisa memakai tautan <b>Masuk dengan NISN anak</b>.', 'Keamanan')}`, 'Orang tua');
 
 bab('Pengguna, hak akses & catatan aktivitas', `
 <p class="lead">Admin mengatur siapa boleh membuka apa.</p>

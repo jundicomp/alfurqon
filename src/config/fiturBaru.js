@@ -82,6 +82,13 @@ export const RILIS_BARU = [
       { id: 'ta.arsip', nama: 'Arsip Tahun Ajaran ke file Google Sheets tersendiri', ke: '/profil?tab=tahun', petunjuk: 'Buka di salah satu unit' },
     ],
   },
+  {
+    versi: '1.39.0',
+    tanda: [
+      { id: 'ortu.nik', nama: 'Cek Tagihan orang tua: masuk dengan NIK ayah/ibu/wali, semua anak tampil sekaligus didahului data orang tua', ke: '/orang-tua' },
+      { id: 'form-siswa.nik', nama: 'Kolom NIK Ayah, NIK Ibu, Nama Wali, dan NIK Wali di Data Siswa', ke: '/siswa', petunjuk: 'Buka/edit salah satu siswa' },
+    ],
+  },
 ];
 
 export const VERSI_FITUR_BARU = RILIS_BARU[RILIS_BARU.length - 1].versi;
