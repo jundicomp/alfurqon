@@ -92,10 +92,10 @@ export const RILIS_BARU = [
   {
     versi: '1.40.0',
     tanda: [
-      { id: 'menu.dashboard-pengurus', nama: 'Dashboard Pengurus: angka utama, peringatan, perlu keputusan, perbandingan unit, tren, umur tunggakan, anggaran, beasiswa, arah jangka panjang', ke: '/dashboard-pengurus' },
+      { id: 'menu.dashboard-pengurus', nama: 'Rekapitulasi di Dashboard: angka utama, peringatan, perlu keputusan, perbandingan unit, tren, umur tunggakan, anggaran, beasiswa, arah jangka panjang', ke: '/dashboard-yayasan' },
       { id: 'pengurus.dashboard', nama: 'Peran Pengurus Yayasan: akun ketua/pengurus yang hanya bisa melihat', ke: '/manajemen-user', petunjuk: 'Pilih Role "Pengurus Yayasan" saat menambah akun' },
-      { id: 'pengurus.cetak', nama: 'Cetak Laporan Rapat Pengurus (bisa disimpan sebagai PDF)', ke: '/dashboard-pengurus' },
-      { id: 'login.pengurus', nama: 'Akun demo-pengurus untuk mencoba tampilan pengurus', ke: '/dashboard-pengurus' },
+      { id: 'pengurus.cetak', nama: 'Cetak Rekapitulasi untuk rapat pengurus (bisa disimpan sebagai PDF)', ke: '/dashboard-yayasan' },
+      { id: 'login.pengurus', nama: 'Akun demo-pengurus untuk mencoba tampilan pengurus', ke: '/dashboard-yayasan' },
     ],
   },
 ];

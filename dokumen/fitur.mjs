@@ -111,7 +111,7 @@ export function catatanDemo(u) {
     potongan: ['a', 'Potongan bisa dalam rupiah atau persen, untuk SPP maupun biaya lain.'],
     berlaku: ['a', 'Tanggal mulai dan tanggal berakhir; tercatat per tahun ajaran.'],
     riwayat: ['a', 'Semua catatan beasiswa per tahun ajaran, termasuk yang sudah berhenti.'],
-    keyayasan: ['a', 'Sudah berjalan lewat Dashboard Yayasan (ringkasan dihitung di server) dan Dashboard Pengurus untuk ketua/pengurus yang hanya melihat.'],
+    keyayasan: ['a', 'Sudah berjalan lewat Rekapitulasi di Dashboard yayasan, bisa dibuka admin yayasan maupun ketua/pengurus yang hanya melihat.'],
     unduh: ['a', 'Ekspor Excel dan cetak/simpan PDF dari browser.'],
     kwitansi: ['a', 'Kwitansi bisa dicetak atau disimpan sebagai gambar.'],
     hak: ['a', 'Menu per jabatan diatur di Manajemen Hak Akses; ada juga peran Pengurus Yayasan yang hanya bisa melihat.'],

@@ -69,7 +69,7 @@ export default function ProfilYayasan() {
     <Page pageId="profil-yayasan" title="Profil Yayasan" path="Yayasan / Profil Yayasan">
     <div className="card">
       <div className="card-head">
-        <div><h3>Profil Yayasan</h3><p>Identitas yayasan — tampil di halaman login, tampilan Semua Unit, dan Dashboard Yayasan. Profil tiap sekolah diatur di dalam unit masing-masing.</p></div>
+        <div><h3>Profil Yayasan</h3><p>Identitas yayasan — tampil di halaman login, tampilan Semua Unit, dan Dashboard. Profil tiap sekolah diatur di dalam unit masing-masing.</p></div>
       </div>
       <form onSubmit={submit}>
         <div className="card-body">

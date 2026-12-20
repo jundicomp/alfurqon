@@ -27,9 +27,9 @@ export const MASTER_ADMIN = {
 /**
  * AKUN DEMO — untuk pengunjung web demo. Selalu bisa login (tidak disimpan
  * di Google Sheets). Kredensial ini sengaja dipublikasikan di halaman demo.
- *   demo      -> Admin Yayasan (bisa membuka semua unit + Dashboard Yayasan)
+ *   demo      -> Admin Yayasan (bisa membuka semua unit + Dashboard yayasan)
  *   demo-tk / demo-sd / demo-smp / demo-sma -> Admin unit, terkunci di unitnya
- *   demo-pengurus -> Pengurus Yayasan (ketua/pengurus): hanya melihat Dashboard Pengurus
+ *   demo-pengurus -> Pengurus Yayasan (ketua/pengurus): hanya melihat Dashboard (Rekapitulasi)
  */
 export const DEMO_PASSWORD = '123456';
 export const DEMO_USERS = [

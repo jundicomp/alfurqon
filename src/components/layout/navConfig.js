@@ -72,11 +72,10 @@ export function groupHasAccess(node, canAccess) {
 
 // ---- Multi-unit yayasan ----
 const NAV_YAYASAN = [
-  { id: 'dashboard', type: 'link', to: '/dashboard-yayasan', pageId: 'dashboard-yayasan', label: 'Yayasan', icon: '🏛️' },
-  { id: 'pengurus', type: 'link', to: '/dashboard-pengurus', pageId: 'dashboard-pengurus', label: 'Pengurus', icon: '📊' },
+  { id: 'dashboard', type: 'link', to: '/dashboard-yayasan', pageId: 'dashboard-yayasan', label: 'Dashboard', icon: '🏛️' },
   {
     id: 'unit', type: 'group', label: 'Unit', groupLabel: '🏫 UNIT SEKOLAH', icon: '🏫',
-    items: UNITS.map(u => ({ to: `/pilih-unit/${u.id}`, pageId: 'dashboard-yayasan', label: `Unit ${u.label}` })),
+    items: UNITS.map(u => ({ to: `/pilih-unit/${u.id}`, pageId: 'pilih-unit', label: `Unit ${u.label}` })),
   },
   {
     id: 'yayasan', type: 'group', label: 'Yayasan', mobileLabel: 'Atur', groupLabel: '⚙️ YAYASAN', icon: '⚙️',

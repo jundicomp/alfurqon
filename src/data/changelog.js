@@ -4,6 +4,16 @@
 // rilis baru, tambahkan 1 entri baru di PALING ATAS array ini.
 export const CHANGELOG = [
   {
+    versi: '1.40.1',
+    tanggal: '2026-12-20',
+    poin: [
+      'Isi Dashboard Pengurus sekarang menjadi isi utama Dashboard yayasan, dengan judul Rekapitulasi. Satu halaman untuk admin yayasan dan pengurus',
+      'Menu "Dashboard Yayasan" berganti nama menjadi "Dashboard"',
+      'Admin yayasan tetap mendapat tombol Buka per unit, unduh Excel, dan Isi Data Contoh; akun pengurus hanya melihat',
+      'Grafik pemasukan per unit tetap ada, sekarang setahun ajaran penuh',
+    ],
+  },
+  {
     versi: '1.40.0',
     tanggal: '2026-12-20',
     poin: [

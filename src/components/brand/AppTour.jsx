@@ -25,10 +25,10 @@ const LANGKAH_UNIT = [
   { to: '/pembayaran', judul: 'Catat Pembayaran', ket: 'Cari siswa, catat bayar, cetak kwitansi.' },
 ];
 const LANGKAH_YAYASAN = [
-  { to: '/profil-yayasan', judul: 'Isi Profil Yayasan', ket: 'Nama, ketua, dan logo yayasan — tampil di login & Dashboard Yayasan.' },
+  { to: '/profil-yayasan', judul: 'Isi Profil Yayasan', ket: 'Nama, ketua, dan logo yayasan — tampil di login & Dashboard.' },
   { to: '/manajemen-user', judul: 'Buat Akun Admin Unit', ket: 'Satu akun per sekolah, pilih "Akses Unit" TK / SD / SMP / SMA.' },
   { to: '/pilih-unit/sd', judul: 'Siapkan Tiap Unit', ket: 'Buka unit lewat menu "Unit" lalu isi profil sekolah, kelas, siswa, dan tarif.' },
-  { to: '/dashboard-yayasan', judul: 'Pantau Dashboard Yayasan', ket: 'Rekap pemasukan, kepatuhan bayar & tunggakan semua unit.' },
+  { to: '/dashboard-yayasan', judul: 'Pantau Dashboard', ket: 'Rekapitulasi semua unit: pemasukan, tagihan terbayar, tunggakan, peringatan & hal yang perlu diputuskan.' },
 ];
 
 const STEPS_UNIT = [
@@ -48,7 +48,7 @@ const STEPS_YAYASAN = [
   { judul: '👋 Selamat datang di Platform SPP Yayasan!', isi: 'Satu aplikasi untuk seluruh unit sekolah yayasan. Ikuti tur singkat ini — bisa dilewati, dan bisa diulang dari tombol "Tur".' },
   { target: 'brand', judul: 'Identitas Yayasan', isi: 'Nama dan logo yayasan, diatur di menu Profil Yayasan.' },
   { target: 'unit', judul: 'Pemilih Unit', isi: '"Semua Unit" menampilkan rekap yayasan. Pilih TK, SD, SMP, atau SMA untuk masuk dan mengelola SPP unit tersebut.' },
-  { target: 'nav-dashboard', judul: 'Dashboard Yayasan', isi: 'Rekap seluruh unit: siswa aktif, pemasukan, kepatuhan bayar, dan tunggakan — dengan perbandingan antar unit.' },
+  { target: 'nav-dashboard', judul: 'Dashboard', isi: 'Rekapitulasi seluruh unit: angka utama, peringatan, hal yang perlu diputuskan, perbandingan unit, tren, tunggakan, anggaran, beasiswa, dan arah jangka panjang.' },
   { target: 'nav-unit', judul: '🏫 Unit Sekolah', isi: 'Pintasan untuk membuka tiap unit. Data setiap unit tersimpan terpisah.' },
   { target: 'nav-yayasan', judul: '⚙️ Pengaturan Yayasan', isi: 'Profil yayasan, akun & hak akses semua admin (termasuk admin tiap unit), dan log aktivitas.' },
   { target: 'bantuan', judul: 'Bantuan', isi: 'Ulangi tur ini atau unduh buku panduan PDF.' },
@@ -57,8 +57,8 @@ const STEPS_YAYASAN = [
 ];
 const STEPS_PENGURUS = [
   { judul: '👋 Selamat datang, Bapak/Ibu Pengurus!', isi: 'Tampilan ini khusus jajaran pengurus yayasan: ringkasan seluruh unit dalam satu halaman, hanya untuk dilihat (tidak ada data yang bisa berubah dari akun ini).' },
-  { target: 'nav-dashboard', judul: 'Dashboard Pengurus', isi: 'Angka utama, peringatan, hal yang perlu keputusan, perbandingan unit, tren 12 bulan, umur tunggakan, anggaran, beasiswa, dan arah jangka panjang.' },
-  { target: 'cetak-rapat', judul: 'Laporan Rapat Pengurus', isi: 'Cetak atau simpan sebagai PDF untuk bahan rapat bulanan.' },
+  { target: 'nav-dashboard', judul: 'Dashboard', isi: 'Angka utama, peringatan, hal yang perlu keputusan, perbandingan unit, tren 12 bulan, umur tunggakan, anggaran, beasiswa, dan arah jangka panjang.' },
+  { target: 'cetak-rapat', judul: 'Cetak Rekapitulasi', isi: 'Cetak atau simpan sebagai PDF untuk bahan rapat pengurus.' },
   { target: 'user', judul: 'Akun Anda', isi: 'Klik nama untuk melihat profil dan mengganti password.' },
 ];
 const getSteps = () => (sesiPengurus() ? STEPS_PENGURUS : isModeYayasan() ? STEPS_YAYASAN : STEPS_UNIT);

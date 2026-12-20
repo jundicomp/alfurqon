@@ -9,7 +9,8 @@ import { isPengurus, HALAMAN_PENGURUS } from '../config/pengurus';
 
 // Halaman tingkat YAYASAN -- hanya untuk akun ber-unit "semua" dan hanya dibuka di
 // tampilan "Semua Unit". Halaman lain adalah halaman unit (butuh unit aktif).
-export const HALAMAN_YAYASAN = ['dashboard-yayasan', 'dashboard-pengurus', 'profil-yayasan', 'keluarga', 'master-siswa', 'manajemen-user', 'hakakses', 'log-histori', 'koneksi-sheets'];
+// 'pilih-unit' = pintasan masuk ke unit (menu Unit Sekolah).
+export const HALAMAN_YAYASAN = ['dashboard-yayasan', 'pilih-unit', 'profil-yayasan', 'keluarga', 'master-siswa', 'manajemen-user', 'hakakses', 'log-histori', 'koneksi-sheets'];
 const HALAMAN_UMUM = ['profil-saya', 'changelog'];
 
 // Setelah login: akun unit dikunci ke unitnya; akun yayasan mulai dari "Semua Unit".
@@ -181,7 +182,7 @@ export function AuthProvider({ children }) {
   const canAccess = useCallback((pageId, tabId) => {
     if (!currentUser) return false;
     // ---- Pengurus Yayasan: lihat saja, halaman tetap (v1.40.0) ----
-    if (isPengurus(currentUser)) return HALAMAN_PENGURUS.includes(pageId) && (pageId !== 'dashboard-pengurus' || isModeYayasan());
+    if (isPengurus(currentUser)) return HALAMAN_PENGURUS.includes(pageId) && (pageId !== 'dashboard-yayasan' || isModeYayasan());
     // ---- Lapisan unit (multi-unit yayasan) ----
     const akunYayasan = !isUnitSekolah(currentUser.unit);
     if (HALAMAN_UMUM.includes(pageId)) return true;

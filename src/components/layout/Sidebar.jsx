@@ -132,13 +132,12 @@ export default function Sidebar() {
 
       {modeYayasan ? (
       <nav className="sidebar-nav">
-        <Item ciut={ciut} to="/dashboard-yayasan" tour="nav-dashboard" icon={NavIcon.yayasan} label="Dashboard Yayasan" canAccess={canAccess('dashboard-yayasan')} />
-        <Item ciut={ciut} to="/dashboard-pengurus" tour={pengurus ? 'nav-dashboard' : undefined} icon={NavIcon.pengurus} label="Dashboard Pengurus" canAccess={canAccess('dashboard-pengurus')} />
+        <Item ciut={ciut} to="/dashboard-yayasan" tour="nav-dashboard" icon={NavIcon.yayasan} label="Dashboard" baru="menu.dashboard-pengurus" canAccess={canAccess('dashboard-yayasan')} />
         {pengurus && <Item ciut={ciut} to="/profil-saya" icon={NavIcon.user} label="Profil Saya" baru="-" canAccess />}
         {!pengurus && <>
         <NavGroup id="unit" label="🏫 UNIT SEKOLAH" open={terbuka('unit')} onToggle={toggle}>
           {UNITS.map(u => (
-            <Item ciut={ciut} key={u.id} to={`/pilih-unit/${u.id}`} icon={<UnitChip unit={u} />} label={`Unit ${u.label}`} canAccess={canAccess('dashboard-yayasan')} />
+            <Item ciut={ciut} key={u.id} to={`/pilih-unit/${u.id}`} icon={<UnitChip unit={u} />} label={`Unit ${u.label}`} canAccess={canAccess('pilih-unit')} />
           ))}
         </NavGroup>
         <NavGroup id="yayasan" label="⚙️ YAYASAN" open={terbuka('yayasan')} onToggle={toggle}>

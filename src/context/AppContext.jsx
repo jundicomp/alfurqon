@@ -33,7 +33,6 @@ const HAK_AKSES_PAGES = [
   { id: 'dashboard', label: 'Dashboard', grup: 'Umum' },
   { id: 'profil-saya', label: 'Profil Saya', grup: 'Umum' },
   { id: 'changelog', label: 'Riwayat Pembaruan (Changelog)', grup: 'Umum' },
-  { id: 'dashboard-pengurus', label: 'Dashboard Pengurus (Yayasan)', grup: 'Umum' },
   { id: 'keluarga', label: 'Data Keluarga (Yayasan)', grup: 'Umum' },
   { id: 'master-siswa', label: 'Master Siswa Yayasan', grup: 'Umum' },
   { id: 'dashboard-spp', label: 'Dashboard SPP', grup: 'SPP' },
