@@ -12,16 +12,24 @@ import { formatRupiah, BULAN_ID, todayWIB } from '../../db/helpers';
 import { exportToExcel } from '../../utils/exportTable';
 import { rekapUnit, SHEETS_MASTER, SHEETS_KEUANGAN } from './rekapYayasan';
 import { isiDataContoh } from './dataContoh';
+import { fetchRekapYayasan } from '../../services/googleSheets';
 
 const PERMINTAAN = { master: SHEETS_MASTER, keuangan: SHEETS_KEUANGAN };
+const OPSI = { ringkas: fetchRekapYayasan };
+
+// Ringkasan dari Apps Script (v1.38.0) -> bentuk yg sama dgn rekapUnit().
+function dariRingkas(r, u) {
+  const m = r.master[u.id], k = r.keuangan[u.id];
+  return { ...m, ...k, kepatuhan: k.tagihanBulanIni > 0 ? k.terbayarBulanIni / k.tagihanBulanIni : null };
+}
 
 const jt = (n) => 'Rp ' + (n / 1e6).toLocaleString('id-ID', { maximumFractionDigits: 1 }) + ' jt';
 const persen = (x) => (x === null ? '–' : Math.round(x * 100) + '%');
 
 export default function DashboardYayasan() {
   const { profilYayasan, toast } = useAppData();
-  const { data: mentah, waktu, memperbarui, error, muat } = useDataYayasan(PERMINTAAN);
-  const data = useMemo(() => mentah && UNITS.map(u => ({ unit: u, ...rekapUnit(mentah.master[u.id], mentah.keuangan[u.id]) })), [mentah]);
+  const { data: mentah, waktu, memperbarui, error, muat } = useDataYayasan(PERMINTAAN, OPSI);
+  const data = useMemo(() => mentah && UNITS.map(u => ({ unit: u, ...(mentah.ringkas ? dariRingkas(mentah.ringkas, u) : rekapUnit(mentah.master[u.id], mentah.keuangan[u.id])) })), [mentah]);
   const loading = !data && memperbarui;
   const [isi, setIsi] = useState(null); // { teks, persen } saat mengisi data contoh
 

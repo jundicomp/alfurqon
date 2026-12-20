@@ -74,6 +74,14 @@ export const RILIS_BARU = [
       { id: 'yayasan.data-cepat', nama: 'Dashboard Yayasan langsung tampil dari data terakhir (label Data pukul ... + Muat Ulang)', ke: '/dashboard-yayasan' },
     ],
   },
+  {
+    versi: '1.38.0',
+    tanda: [
+      { id: 'keluarga.bayar-sekaligus', nama: 'Bayar Sekaligus Keluarga: satu kali bayar untuk semua anak lintas unit + kwitansi gabungan', ke: '/keluarga' },
+      { id: 'yayasan.wa-otomatis', nama: 'Pengingat WA Otomatis tiap bulan (jadwal, token Fonnte, antrean & riwayat kirim)', ke: '/keluarga' },
+      { id: 'ta.arsip', nama: 'Arsip Tahun Ajaran ke file Google Sheets tersendiri', ke: '/profil?tab=tahun', petunjuk: 'Buka di salah satu unit' },
+    ],
+  },
 ];
 
 export const VERSI_FITUR_BARU = RILIS_BARU[RILIS_BARU.length - 1].versi;

@@ -382,6 +382,17 @@ export function bacaCacheMulti(units, sheets, target = 'master') {
   } catch { /* abaikan */ }
   return null;
 }
+// Cache bebas kunci (dipakai ringkasan Dashboard Yayasan v1.38.0); ikut terhapus bersama cache di atas.
+export const simpanCacheUmum = (kunci, data) => simpanCacheMulti('umum|' + kunci, data);
+export function bacaCacheUmum(kunci) {
+  const k = 'umum|' + kunci;
+  if (CACHE_MULTI.has(k)) return CACHE_MULTI.get(k);
+  try {
+    const isi = JSON.parse(sessionStorage.getItem(AWALAN_CACHE + k) || 'null');
+    if (isi?.data) { CACHE_MULTI.set(k, isi); return isi; }
+  } catch { /* abaikan */ }
+  return null;
+}
 export function hapusCacheMulti() {
   CACHE_MULTI.clear();
   try { Object.keys(sessionStorage).filter(k => k.startsWith(AWALAN_CACHE)).forEach(k => sessionStorage.removeItem(k)); } catch { /* abaikan */ }
@@ -423,4 +434,66 @@ export async function fetchSheetBaruKeuangan(key) {
   const data = await fetchMultiUnit([unit], [key], 'keuangan');
   const rows = data?.[unit]?.[key];
   return { siap: Array.isArray(rows), rows: Array.isArray(rows) ? rows : [] };
+}
+
+// =====================================================================
+// ---- v1.38.0: fitur yg memakai Apps Script versi baru ----
+// Semua fungsi di bawah AMAN dipanggil sebelum Apps Script di-deploy ulang: versi lama
+// menjawab permintaan yg tidak dikenalnya dgn daftar kosong (unit "semua" = tidak ada
+// tab yg dibaca/dibuat) atau pesan galat, dan fungsi-fungsi ini menerjemahkannya jadi
+// "belum tersedia" (null) tanpa menulis apa pun.
+// =====================================================================
+async function ambilKhusus(target, query) {
+  const { url, secret } = getSheetsConfig(target);
+  if (!url) return null;
+  const sep = url.includes('?') ? '&' : '?';
+  const res = await fetchDenganRetry(url + sep + query + '&unit=semua&secret=' + encodeURIComponent(secret || '') + '&_ts=' + Date.now(), { method: 'GET', cache: 'no-store' });
+  const json = await res.json();
+  if (!json.ok) throw new Error(json.error || 'Gagal mengambil data.');
+  return json.data && !Array.isArray(json.data) ? json.data : null; // array = Apps Script versi lama
+}
+
+// Ringkasan Dashboard Yayasan yg dihitung di Apps Script. null = versi lama (pakai cara lama).
+export async function fetchRekapYayasan(units) {
+  const q = 'sheet=REKAP&units=' + encodeURIComponent(units.join(','));
+  const [master, keuangan] = await Promise.all([ambilKhusus('master', q), ambilKhusus('keuangan', q)]);
+  if (!master || !keuangan || units.some(u => !master[u] || !keuangan[u])) return null;
+  return { master, keuangan };
+}
+
+// Pengingat WA otomatis: status (pengaturan tanpa token + antrean). null = belum tersedia.
+export const fetchStatusWa = () => ambilKhusus('keuangan', 'sheet=WA');
+
+// Aksi khusus di Apps Script Keuangan (pengingat WA, arsip tahun ajaran).
+export async function aksiKeuangan(action, body = {}) {
+  const json = await postToSheet({ action, ...body, unit: 'semua' }, 'keuangan');
+  if (!json.ok) throw new Error(json.error || 'Gagal diproses.');
+  return json;
+}
+
+// Titipkan alamat & sandi Apps Script Keuangan ke Apps Script Data Induk, dipakai layanan
+// halaman orang tua (v1.38.0). Sekali per sesi browser; versi lama menolak tanpa menulis.
+export async function sinkronKoneksiOrtu() {
+  const kunci = 'sinkronOrtu_v1';
+  try { if (sessionStorage.getItem(kunci)) return; } catch { /* abaikan */ }
+  const keu = getSheetsConfig('keuangan');
+  const master = getSheetsConfig('master');
+  if (!keu.url || !master.url) return;
+  try { sessionStorage.setItem(kunci, '1'); } catch { /* abaikan */ }
+  // Sengaja fetch langsung (bukan postToSheet) supaya cache rekap yayasan tidak ikut terhapus.
+  try {
+    await fetch(master.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'sinkronKoneksi', unit: 'semua', keuanganUrl: keu.url, keuanganSecret: keu.secret, secret: master.secret }) });
+  } catch { /* tidak penting utk petugas; dicoba lagi sesi berikutnya */ }
+}
+
+// Layanan halaman orang tua TANPA kata sandi aplikasi. aksi: ortuMasuk | ortuKonfirmasi |
+// ortuBeasiswa. Hasil: json dari Apps Script; { lama: true } kalau Apps Script Data Induk
+// belum versi baru / belum terhubung ke Keuangan (halaman lalu memakai cara lama).
+export async function layananOrtu(aksi, data) {
+  const { url } = getSheetsConfig('master');
+  if (!url) return { lama: true };
+  const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ aksi, ...data }) });
+  const json = await res.json();
+  if (!json.ok && (!json.kode || json.kode === 'BELUM_TERHUBUNG')) return { lama: true };
+  return json;
 }

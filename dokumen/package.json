@@ -2,9 +2,12 @@
   "name": "spp-yayasan-dokumen",
   "private": true,
   "type": "module",
-  "description": "Generator PDF dokumen penjualan/fitur per unit (terpisah dari aplikasi)",
+  "description": "Generator PDF dokumen penjualan, rincian fitur per unit, dan panduan pengguna (terpisah dari aplikasi)",
   "scripts": {
     "html": "node buat.mjs --html",
-    "semua": "node buat.mjs"
+    "semua": "node buat.mjs",
+    "penawaran": "node penawaran.mjs",
+    "panduan": "node panduan.mjs",
+    "gambar": "node tangkap.mjs"
   }
 }

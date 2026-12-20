@@ -170,6 +170,8 @@ function doGet(e) {
   // "tidak terhubung" akibat kuota kepenuhan). Request tunggal (utk refresh setelah
   // tambah/edit/hapus) TETAP jalan spt biasa lewat sheet=<nama>, TIDAK berubah.
   setUnit_(e.parameter.unit);
+  // Sejak v1.38.0: ringkasan ringan per unit utk Dashboard Yayasan (jumlah siswa aktif dll).
+  if (e.parameter.sheet === 'REKAP') return jsonResponse_({ ok: true, data: rekapMaster_(String(e.parameter.units || '').split(',')) });
   if (e.parameter.sheet === 'ALL') {
     const semua = {};
     Object.keys(SHEETS).forEach(key => { semua[key] = readSheetData_(key); });
@@ -221,10 +223,20 @@ function formatCellValue_(value) {
 function doPost(e) {
   try {
     const body = JSON.parse(e.postData.contents);
+    // Sejak v1.38.0: layanan halaman orang tua TANPA kata sandi aplikasi. Setiap permintaan
+    // dicek ulang dgn NISN + tanggal lahir, dan hanya data keluarga itu yg dikirim balik.
+    if (body.aksi && String(body.aksi).indexOf('ortu') === 0) return jsonResponse_(layananOrtu_(body));
     if (body.secret !== SECRET) {
       return jsonResponse_({ ok: false, error: 'Kata sandi tidak cocok. Cek pengaturan koneksi.' });
     }
     setUnit_(body.unit);
+    // Sejak v1.38.0: aplikasi (admin) menitipkan alamat & sandi Apps Script Keuangan, dipakai
+    // layanan orang tua utk mengambil tagihan 1 keluarga. Disimpan di Script Properties.
+    if (body.action === 'sinkronKoneksi') {
+      const props = PropertiesService.getScriptProperties();
+      if (body.keuanganUrl && body.keuanganSecret) props.setProperties({ keuanganUrl: String(body.keuanganUrl), keuanganSecret: String(body.keuanganSecret) });
+      return jsonResponse_({ ok: true, versi: 2 });
+    }
     const which = SHEETS[body.sheet] ? body.sheet : 'siswa';
     if (unitTidakValidUntuk_(which)) {
       return jsonResponse_({ ok: false, error: 'Pilih unit sekolah terlebih dahulu sebelum mengubah data ini.' });
@@ -444,4 +456,163 @@ function setActiveTahunAjaran_(sheet, headers, targetNo) {
 
 function jsonResponse_(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+
+// ===================================================================
+// v1.38.0 — RINGKASAN UNTUK DASHBOARD YAYASAN
+// ===================================================================
+function str_(v) { return String(v === undefined || v === null ? '' : v).trim(); }
+
+function rekapMaster_(units) {
+  const hasil = {};
+  units.filter(u => UNITS[u]).forEach(u => {
+    setUnit_(u);
+    const prof = readSheetData_('profil')[0];
+    const ta = readSheetData_('tahunAjaran').filter(t => str_(t['Aktif']).toUpperCase() === 'TRUE')[0];
+    hasil[u] = {
+      namaSekolah: prof ? str_(prof['Nama Sekolah']) : '',
+      tahunAktif: ta ? str_(ta['Label']) : '',
+      siswaAktif: readSheetData_('siswa').filter(s => (str_(s['Status']) || 'Aktif') === 'Aktif').length,
+    };
+  });
+  return hasil;
+}
+
+// ===================================================================
+// v1.38.0 — LAYANAN HALAMAN ORANG TUA (#/orang-tua)
+// Dulu halaman orang tua memakai kata sandi aplikasi dan mengambil data SEMUA siswa,
+// lalu menyaring di HP orang tua. Sekarang server yg mencocokkan NISN + tanggal lahir,
+// lalu hanya mengirim data keluarga itu. Tagihan diambil dari Apps Script Keuangan
+// (alamat & sandinya dititipkan aplikasi lewat action 'sinkronKoneksi').
+// Salah NISN/tanggal lahir 8x dalam 15 menit -> dikunci sementara.
+// ===================================================================
+const KOLOM_SISWA_ORTU_ = ['NISN', 'Nama Lengkap', 'Kelas/Tingkat', 'Rombel', 'Status', 'Nama Ayah Kandung', 'Nama Ibu Kandung', 'No WA Orang Tua', 'ID Keluarga'];
+
+function tglIso_(v) {
+  if (!v) return '';
+  if (v instanceof Date) return Utilities.formatDate(v, 'Asia/Jakarta', 'yyyy-MM-dd');
+  const s = str_(v);
+  let m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+  if (m) return m[3] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2);
+  m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (m) return m[1] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[3]).slice(-2);
+  return '';
+}
+
+function panggilKeuangan_(query, body) {
+  const props = PropertiesService.getScriptProperties();
+  const url = props.getProperty('keuanganUrl'), secret = props.getProperty('keuanganSecret');
+  const opsi = { muteHttpExceptions: true };
+  let alamat = url;
+  if (body) {
+    opsi.method = 'post';
+    opsi.contentType = 'text/plain;charset=utf-8';
+    opsi.payload = JSON.stringify(Object.assign({}, body, { secret }));
+  } else {
+    alamat = url + (url.indexOf('?') === -1 ? '?' : '&') + query + '&secret=' + encodeURIComponent(secret);
+  }
+  const json = JSON.parse(UrlFetchApp.fetch(alamat, opsi).getContentText());
+  if (!json.ok) throw new Error(json.error || 'Data keuangan tidak terbaca.');
+  return json;
+}
+
+// Cocokkan NISN + tanggal lahir -> { anak: [{unit, siswa}], info } atau { galat }.
+function cariKeluargaOrtu_(nisn, lahir) {
+  const cache = CacheService.getScriptCache();
+  const kc = 'ortuGagal:' + nisn;
+  const gagal = Number(cache.get(kc) || 0);
+  if (gagal >= 8) return { galat: { ok: false, kode: 'TERKUNCI', error: 'Terlalu banyak percobaan yang salah. Silakan coba lagi 15 menit lagi.' } };
+  const semua = [];
+  const info = {};
+  Object.keys(UNITS).forEach(u => {
+    setUnit_(u);
+    const prof = readSheetData_('profil')[0];
+    const ta = readSheetData_('tahunAjaran').filter(t => str_(t['Aktif']).toUpperCase() === 'TRUE')[0];
+    info[u] = { namaSekolah: prof ? str_(prof['Nama Sekolah']) : '', ta: ta ? str_(ta['Label']) : '' };
+    readSheetData_('siswa').forEach(s => semua.push({ unit: u, s }));
+  });
+  const target = semua.filter(x => str_(x.s['NISN']) === nisn && tglIso_(x.s['Tanggal Lahir']) === lahir)[0];
+  if (!target) {
+    cache.put(kc, String(gagal + 1), 900);
+    return { galat: { ok: false, kode: 'TIDAK_COCOK', error: 'Data tidak ditemukan. Periksa kembali NISN dan tanggal lahir, atau hubungi tata usaha sekolah.' } };
+  }
+  const idKel = str_(target.s['ID Keluarga']).toUpperCase();
+  const anak = idKel
+    ? semua.filter(x => str_(x.s['ID Keluarga']).toUpperCase() === idKel && ((str_(x.s['Status']) || 'Aktif') === 'Aktif' || x === target))
+    : [target];
+  return { anak, info, target };
+}
+
+function layananOrtu_(b) {
+  try {
+    const nisn = str_(b.nisn), lahir = str_(b.lahir);
+    if (!nisn || !lahir) return { ok: false, kode: 'DATA_KURANG', error: 'Isi NISN dan tanggal lahir anak.' };
+    if (!PropertiesService.getScriptProperties().getProperty('keuanganUrl')) {
+      return { ok: false, kode: 'BELUM_TERHUBUNG', error: 'Layanan belum terhubung ke data keuangan.' };
+    }
+    const kel = cariKeluargaOrtu_(nisn, lahir);
+    if (kel.galat) return kel.galat;
+    const ringkas = (x) => { const o = { unit: x.unit }; KOLOM_SISWA_ORTU_.forEach(k => { o[k] = x.s[k]; }); return o; };
+
+    if (b.aksi === 'ortuMasuk') {
+      const units = [];
+      kel.anak.forEach(x => { if (units.indexOf(x.unit) === -1) units.push(x.unit); });
+      const k = panggilKeuangan_('sheet=MULTI&units=' + units.join(',') + '&sheets=tagihanSpp,tagihanLain,pembayaran,beasiswaKategori,beasiswaSiswa,konfirmasiTransfer').data;
+      const keuangan = {};
+      units.forEach(u => {
+        const nisnSet = {};
+        kel.anak.filter(x => x.unit === u).forEach(x => { nisnSet[str_(x.s['NISN'])] = 1; });
+        const punya = (r) => !!nisnSet[str_(r['NISN'])];
+        const d = k[u] || {};
+        keuangan[u] = {
+          tagihanSpp: (d.tagihanSpp || []).filter(punya), tagihanLain: (d.tagihanLain || []).filter(punya),
+          pembayaran: (d.pembayaran || []).filter(punya), beasiswaSiswa: (d.beasiswaSiswa || []).filter(punya),
+          beasiswaKategori: d.beasiswaKategori || [],
+          konfirmasiTransfer: (d.konfirmasiTransfer || []).filter(punya).map(r => ({ NISN: r['NISN'], Nominal: r['Nominal'], Status: r['Status'], Waktu: r['Waktu'] })),
+        };
+      });
+      return { ok: true, versi: 2, anak: kel.anak.map(ringkas), info: kel.info, targetNisn: str_(kel.target.s['NISN']), keuangan };
+    }
+
+    // Kiriman (konfirmasi transfer / pengajuan beasiswa) hanya utk anak dari keluarga ini.
+    const anak = kel.anak.filter(x => x.unit === b.unitAnak && str_(x.s['NISN']) === str_(b.nisnAnak))[0];
+    if (!anak) return { ok: false, kode: 'BUKAN_KELUARGA', error: 'Siswa tidak termasuk keluarga ini.' };
+    const namaAnak = str_(anak.s['Nama Lengkap']);
+    let url = '';
+    if (b.file && b.file.dataBase64) {
+      const nama = (b.aksi === 'ortuKonfirmasi' ? 'Bukti ' : 'Beasiswa ') + nisn + ' ' + namaAnak;
+      url = panggilKeuangan_(null, { action: 'uploadFile', unit: anak.unit, nama, mimeType: b.file.mimeType, dataBase64: b.file.dataBase64 }).url || '';
+    }
+    const waktu = Utilities.formatDate(new Date(), 'Asia/Jakarta', 'dd/MM/yyyy HH.mm');
+    const r = b.data || {};
+    if (b.aksi === 'ortuKonfirmasi') {
+      if (!url) return { ok: false, kode: 'BUKTI_KOSONG', error: 'Lampirkan foto/berkas bukti transfer.' };
+      panggilKeuangan_(null, { action: 'add', sheet: 'konfirmasiTransfer', unit: anak.unit, row: {
+        Waktu: waktu, NISN: str_(anak.s['NISN']), 'Nama Siswa': namaAnak,
+        'Rincian Tagihan': str_(r.rincian).slice(0, 1000), 'Ref Tagihan': str_(r.ref).slice(0, 500),
+        Nominal: Number(r.nominal) || 0, 'Tanggal Transfer': str_(r.tanggal), 'Bank / Pengirim': str_(r.pengirim).slice(0, 120),
+        Bukti: url, Status: 'Menunggu', Catatan: '', 'Diproses Oleh': '', 'No WA': str_(r.wa).slice(0, 20),
+      } });
+      return { ok: true };
+    }
+    if (b.aksi === 'ortuBeasiswa') {
+      const ket = 'Diajukan orang tua: ' + str_(r.alasan).slice(0, 800) + (str_(r.wa) ? ' · WA ' + str_(r.wa).slice(0, 20) : '') + (url ? ' · Dokumen: ' + url : '');
+      panggilKeuangan_(null, { action: 'add', sheet: 'beasiswaSiswa', unit: anak.unit, row: {
+        NISN: str_(anak.s['NISN']), 'Nama Siswa': namaAnak, 'Kategori Beasiswa': str_(r.kategori).slice(0, 120),
+        'Tanggal Mulai': Utilities.formatDate(new Date(), 'Asia/Jakarta', 'yyyy-MM-dd'), Keterangan: ket,
+        'Tanggal Berakhir': '', Status: 'Diajukan', 'Tahun Ajaran': (kel.info[anak.unit] || {}).ta || '', 'Diproses Oleh': '', 'Evaluasi Terakhir': '',
+      } });
+      return { ok: true };
+    }
+    return { ok: false, kode: 'AKSI', error: 'Permintaan tidak dikenal.' };
+  } catch (err) {
+    return { ok: false, kode: 'GALAT', error: String(err.message || err) };
+  }
+}
+
+// v1.38.0: jalankan SEKALI dari editor Apps Script (pilih fungsi ini > Run) setelah menempel
+// kode, supaya Google meminta izin "terhubung ke layanan luar" yg dipakai layanan orang tua.
+function izinkanAkses() {
+  UrlFetchApp.fetch('https://www.google.com', { muteHttpExceptions: true });
+  return 'Izin sudah diberikan.';
 }

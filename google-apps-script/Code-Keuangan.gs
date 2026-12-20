@@ -47,7 +47,7 @@ const UNITS = {
   smp: { label: 'SMP', spreadsheetId: '' },
   sma: { label: 'SMA', spreadsheetId: '' },
 };
-const SHARED_SHEETS = [];
+const SHARED_SHEETS = ['antreanWa'];
 let UNIT_ = null;        // null = mode lama (permintaan tanpa parameter unit)
 let UNIT_VALID_ = true;  // false = unit tidak dikenal (mis. tampilan "Semua Unit")
 
@@ -154,6 +154,11 @@ const SHEETS = {
     name: 'Anggaran',
     headers: ['No', 'Tahun Ajaran', 'Jenis', 'Kategori', 'Nominal', 'Keterangan'],
   },
+  // Sejak v1.38.0: antrean & riwayat pengingat WhatsApp otomatis (sheet BERSAMA, 1 utk yayasan).
+  antreanWa: {
+    name: 'Antrean WA',
+    headers: ['No', 'Dibuat', 'Periode', 'Kunci', 'Nama Orang Tua', 'No WA', 'Anak', 'Total', 'Pesan', 'Status', 'Waktu Kirim', 'Catatan'],
+  },
 };
 
 function doGet(e) {
@@ -168,9 +173,14 @@ function doGet(e) {
   // "tidak terhubung" akibat kuota kepenuhan). Request tunggal (utk refresh setelah
   // tambah/edit/hapus) TETAP jalan spt biasa lewat sheet=<nama>, TIDAK berubah.
   setUnit_(e.parameter.unit);
+  // Sejak v1.38.0: ringkasan Dashboard Yayasan dihitung di sini (lihat bagian REKAP di bawah).
+  if (e.parameter.sheet === 'REKAP') return jsonResponse_({ ok: true, data: rekapMultiUnit_(String(e.parameter.units || '').split(',')) });
+  // Sejak v1.38.0: status pengingat WA otomatis (pengaturan tanpa token + antrean terbaru).
+  if (e.parameter.sheet === 'WA') return jsonResponse_({ ok: true, data: statusWa_() });
   if (e.parameter.sheet === 'ALL') {
     const semua = {};
-    Object.keys(SHEETS).forEach(key => { semua[key] = readSheetData_(key); });
+    // antreanWa (v1.38.0) sengaja tidak ikut: isinya pesan semua unit, dibaca lewat sheet=WA.
+    Object.keys(SHEETS).filter(key => key !== 'antreanWa').forEach(key => { semua[key] = readSheetData_(key); });
     return jsonResponse_({ ok: true, data: semua });
   }
   // Mode REKAP YAYASAN: sheet=MULTI&units=tk,sd,smp,sma&sheets=siswa,kelas
@@ -227,6 +237,8 @@ function doPost(e) {
     if (body.action === 'uploadFile') {
       return jsonResponse_(simpanFile_(body));
     }
+    // Sejak v1.38.0: pengingat WA otomatis & arsip tahun ajaran.
+    if (AKSI_KHUSUS_[body.action]) return jsonResponse_(AKSI_KHUSUS_[body.action](body));
     const which = SHEETS[body.sheet] ? body.sheet : 'tarif';
     if (unitTidakValidUntuk_(which)) {
       return jsonResponse_({ ok: false, error: 'Pilih unit sekolah terlebih dahulu sebelum mengubah data ini.' });
@@ -488,4 +500,447 @@ function simpanFile_(body) {
 
 function jsonResponse_(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+
+// ===================================================================
+// v1.38.0 — PERHITUNGAN TAGIHAN DI SERVER
+// Dipakai ringkasan Dashboard Yayasan (sheet=REKAP) dan pengingat WA otomatis.
+// SALINAN logika aplikasi: src/db/beasiswaFields.js (nominalEfektifTagihan,
+// hitungPotongan, barisBerlaku), src/db/tagihanHelpers.js (hitungTerbayar) dan
+// src/pages/yayasan/rekapYayasan.js (rekapUnit). Kalau aturannya berubah di
+// aplikasi, ubah juga di sini supaya angkanya tetap sama.
+// ===================================================================
+const BULAN_ID_ = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+const BULAN_SHORT_ = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+const METODE_PEMUTIHAN_ = 'Pemutihan Piutang';
+const STATUS_BEASISWA_ = ['Diajukan', 'Disetujui', 'Ditolak', 'Berhenti'];
+
+function str_(v) { return String(v === undefined || v === null ? '' : v).trim(); }
+function rupiah_(n) { return 'Rp ' + String(Math.round(n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+
+// Sama dgn parseTanggalFleksibel: dd/mm/yyyy, dd-mm-yyyy, yyyy-mm-dd.
+function tgl_(v) {
+  if (!v) return null;
+  if (v instanceof Date) return isNaN(v) ? null : new Date(v.getFullYear(), v.getMonth(), v.getDate());
+  const s = str_(v);
+  let m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+  if (m) return new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
+  m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (m) return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  const d = new Date(s);
+  return isNaN(d) ? null : d;
+}
+function hariIniWib_() {
+  const d = tgl_(Utilities.formatDate(new Date(), 'Asia/Jakarta', 'yyyy-MM-dd'));
+  d.setHours(12);
+  return d;
+}
+
+// Data keuangan unit aktif (UNIT_) yg sudah dirapikan.
+function keuUnit_() {
+  const spp = readSheetData_('tagihanSpp').map(r => ({
+    refType: 'SPP', no: r['No'], nisn: str_(r['NISN']), namaSiswa: str_(r['Nama Siswa']),
+    label: 'SPP ' + r['Bulan'] + ' ' + r['Tahun Kalender'], bulan: r['Bulan'], tahunKalender: r['Tahun Kalender'],
+    nominal: Number(r['Nominal']) || 0, jatuhTempo: r['Jatuh Tempo'], keterangan: str_(r['Keterangan']), tahunAjaran: str_(r['Tahun Ajaran']),
+  }));
+  const lain = readSheetData_('tagihanLain').map(r => ({
+    refType: 'LAIN', no: r['No'], nisn: str_(r['NISN']), namaSiswa: str_(r['Nama Siswa']), label: str_(r['Nama']),
+    nominal: Number(r['Nominal']) || 0, jatuhTempo: r['Jatuh Tempo'], keterangan: str_(r['Keterangan']), tahunAjaran: str_(r['Tahun Ajaran']),
+  }));
+  const pembayaran = readSheetData_('pembayaran').map(r => ({
+    no: r['No'], refType: str_(r['RefType']), refNo: r['RefNo'], nisn: str_(r['NISN']),
+    nominal: Number(r['Nominal']) || 0, tanggalBayar: str_(r['Tanggal Bayar']), metode: str_(r['Metode']),
+  }));
+  const bKat = readSheetData_('beasiswaKategori').map(r => ({
+    nama: str_(r['Nama Kategori']), persen: str_(r['Tipe Potongan']) === 'Persen',
+    spp: Number(r['Potongan SPP (Rp)']) || 0, lain: Number(r['Potongan Biaya Lain (Rp)']) || 0,
+  }));
+  const bSis = readSheetData_('beasiswaSiswa').map(r => {
+    const st = str_(r['Status']);
+    return { nisn: str_(r['NISN']), kategori: str_(r['Kategori Beasiswa']), mulai: tgl_(r['Tanggal Mulai']), akhir: tgl_(r['Tanggal Berakhir']), status: STATUS_BEASISWA_.indexOf(st) !== -1 ? st : 'Disetujui' };
+  });
+  const idxBayar = {};
+  pembayaran.forEach(p => { const k = p.refType + '|' + String(p.refNo); (idxBayar[k] = idxBayar[k] || []).push(p); });
+  return { tagihan: spp.concat(lain), pembayaran, bKat, bSis, idxBayar };
+}
+
+function terbayar_(keu, t) {
+  return (keu.idxBayar[t.refType + '|' + String(t.no)] || [])
+    .filter(p => !t.nisn || !p.nisn || p.nisn === t.nisn)
+    .reduce((s, p) => s + p.nominal, 0);
+}
+function kategoriBerlaku_(keu, nisn, tMs) {
+  const kand = keu.bSis.filter(b => b.nisn === nisn && b.status === 'Disetujui'
+    && !(b.mulai && tMs < b.mulai.getTime()) && !(b.akhir && tMs > b.akhir.getTime() + 86399999));
+  for (let i = kand.length - 1; i >= 0; i--) {
+    const k = keu.bKat.filter(x => x.nama === kand[i].kategori)[0];
+    if (k) return k;
+  }
+  return null;
+}
+function nominalEfektif_(keu, t, cutoff, terbayar) {
+  if (terbayar > 0) return t.nominal;
+  if (t.keterangan && t.keterangan.indexOf('Potongan Beasiswa') !== -1) return t.nominal;
+  const k = kategoriBerlaku_(keu, t.nisn, cutoff);
+  if (!k) return t.nominal;
+  const nilai = t.refType === 'SPP' ? k.spp : k.lain;
+  if (!nilai) return t.nominal;
+  const pot = k.persen ? Math.round(t.nominal * Math.min(nilai, 100) / 100) : nilai;
+  return t.nominal - Math.max(0, Math.min(pot, t.nominal));
+}
+// Semua tagihan + sisa & status lewat jatuh tempo.
+function rincianTagihan_(keu, cutoff) {
+  return keu.tagihan.map(t => {
+    const terbayar = terbayar_(keu, t);
+    const efektif = nominalEfektif_(keu, t, cutoff, terbayar);
+    const jt = tgl_(t.jatuhTempo);
+    const sisa = efektif - terbayar;
+    return { t, terbayar, efektif, sisa, jtMs: jt ? jt.getTime() : null, lewat: sisa > 0 && !!jt && jt.getTime() < cutoff };
+  });
+}
+
+function rekapKeuUnit_(keu, sekarang) {
+  const cutoff = sekarang.getTime();
+  const bulanNama = BULAN_ID_[sekarang.getMonth()];
+  const tahunNow = sekarang.getFullYear();
+  let tagihanBulanIni = 0, terbayarBulanIni = 0, tunggakan = 0;
+  const penunggak = {};
+  rincianTagihan_(keu, cutoff).forEach(x => {
+    if (x.t.refType === 'SPP' && String(x.t.bulan) === bulanNama && Number(x.t.tahunKalender) === tahunNow) {
+      tagihanBulanIni += x.efektif;
+      terbayarBulanIni += Math.min(x.terbayar, x.efektif);
+    }
+    if (x.lewat) { tunggakan += x.sisa; penunggak[x.t.nisn] = 1; }
+  });
+  const asli = keu.pembayaran.filter(p => p.metode !== METODE_PEMUTIHAN_).map(p => ({ d: tgl_(p.tanggalBayar), n: p.nominal }));
+  const tren = [];
+  for (let i = 5; i >= 0; i--) {
+    const d = new Date(tahunNow, sekarang.getMonth() - i, 1);
+    const total = asli.filter(p => p.d && p.d.getMonth() === d.getMonth() && p.d.getFullYear() === d.getFullYear()).reduce((s, p) => s + p.n, 0);
+    tren.push({ key: d.getFullYear() + '-' + d.getMonth(), label: BULAN_SHORT_[d.getMonth()] + ' ' + String(d.getFullYear()).slice(2), total });
+  }
+  return {
+    tagihanBulanIni, terbayarBulanIni, tunggakan, jumlahPenunggak: Object.keys(penunggak).length,
+    pemasukanBulanIni: tren[tren.length - 1].total, tren,
+    jumlahTagihan: keu.tagihan.length, jumlahPembayaran: keu.pembayaran.length,
+  };
+}
+
+function rekapMultiUnit_(units) {
+  const sekarang = hariIniWib_();
+  const hasil = {};
+  units.filter(u => UNITS[u]).forEach(u => { setUnit_(u); hasil[u] = rekapKeuUnit_(keuUnit_(), sekarang); });
+  return hasil;
+}
+
+// Tambah BANYAK baris sekaligus (1 kali tulis) -- dipakai antrean WA & arsip.
+function appendRows_(sheet, headers, rows) {
+  if (!rows.length) return;
+  const lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    const awal = sheet.getLastRow();
+    const nilai = rows.map((r, i) => headers.map(h => (h === 'No' ? awal + i : (r[h] !== undefined ? r[h] : ''))));
+    sheet.getRange(awal + 1, 1, nilai.length, headers.length).setValues(nilai);
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+// ===================================================================
+// v1.38.0 — PENGINGAT WHATSAPP OTOMATIS
+// Pengiriman memakai layanan WA gateway Fonnte (fonnte.com). Token Fonnte diisi
+// petugas dari aplikasi (Data Keluarga > Pengingat WA Otomatis) dan disimpan di
+// Script Properties -- tidak pernah dikirim balik ke browser.
+// Cara kerja: pemicu (trigger) berjalan tiap jam. Pada tanggal kirim tiap bulan
+// (mulai jam yg diatur) daftar penerima disusun sekali ke sheet "Antrean WA", lalu
+// dikirim bertahap (maks. 30 pesan per jam, jeda acak) antara jam 07.00-21.00.
+// Data siswa (No WA, ID Keluarga) dibaca dari Apps Script Data Induk; alamat &
+// sandinya dikirim aplikasi saat pengaturan disimpan.
+// ===================================================================
+const PROP_WA_ = 'pengaturanWa';
+const FUNGSI_PEMICU_WA_ = 'pemicuPengingatWa';
+
+function bacaPengaturanWa_() {
+  try { return JSON.parse(PropertiesService.getScriptProperties().getProperty(PROP_WA_) || '{}'); } catch (e) { return {}; }
+}
+function simpanPengaturanWa_(p) { PropertiesService.getScriptProperties().setProperty(PROP_WA_, JSON.stringify(p)); }
+function adaPemicuWa_() { return ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === FUNGSI_PEMICU_WA_); }
+
+function statusWa_() {
+  const p = bacaPengaturanWa_();
+  const antrean = readSheetData_('antreanWa');
+  return {
+    siap: true,
+    pengaturan: {
+      aktif: !!p.aktif, tanggal: p.tanggal || 5, jam: p.jam === undefined ? 8 : p.jam, minimal: p.minimal || 0,
+      adaToken: !!p.token, adaMaster: !!(p.masterUrl && p.masterSecret), linkPortal: p.linkPortal || '',
+      pemicu: adaPemicuWa_(), periodeTerakhir: p.periodeTerakhir || '',
+    },
+    antrean: antrean.slice(-300).reverse(),
+  };
+}
+
+function normalWa_(no) {
+  let d = String(no || '').replace(/\D/g, '');
+  if (!d) return '';
+  if (d.charAt(0) === '0') d = '62' + d.slice(1);
+  else if (d.charAt(0) === '8') d = '62' + d;
+  return d.length >= 10 && d.length <= 15 ? d : '';
+}
+
+function kirimWa_(no, pesan) {
+  const p = bacaPengaturanWa_();
+  if (!p.token) return { ok: false, catatan: 'Token Fonnte belum diisi.' };
+  const target = normalWa_(no);
+  if (!target) return { ok: false, catatan: 'Nomor WA tidak valid.' };
+  try {
+    const res = UrlFetchApp.fetch('https://api.fonnte.com/send', {
+      method: 'post', headers: { Authorization: p.token }, muteHttpExceptions: true,
+      payload: { target: target, message: pesan, countryCode: '62' },
+    });
+    let json = {};
+    try { json = JSON.parse(res.getContentText()); } catch (e) { /* bukan JSON */ }
+    const ok = json.status === true;
+    return { ok, catatan: ok ? 'Terkirim' : String(json.reason || json.detail || ('HTTP ' + res.getResponseCode())).slice(0, 200) };
+  } catch (err) {
+    return { ok: false, catatan: String(err).slice(0, 200) };
+  }
+}
+
+function ambilMaster_(p, query) {
+  const url = p.masterUrl + (p.masterUrl.indexOf('?') === -1 ? '?' : '&') + query + '&secret=' + encodeURIComponent(p.masterSecret);
+  const json = JSON.parse(UrlFetchApp.fetch(url, { muteHttpExceptions: true }).getContentText());
+  if (!json.ok) throw new Error('Data Induk: ' + (json.error || 'gagal dibaca'));
+  return json.data;
+}
+
+// Sama dgn pesanPengingat() di src/db/orangTuaHelpers.js.
+function pesanPengingat_(namaOrtu, namaSekolah, anak, link) {
+  const b = [];
+  b.push('Yth. ' + (namaOrtu ? 'Bapak/Ibu ' + namaOrtu : 'Bapak/Ibu orang tua/wali murid') + ',');
+  b.push('');
+  b.push('Kami dari ' + (namaSekolah || 'sekolah') + ' menginformasikan tagihan yang belum lunas:');
+  let total = 0;
+  anak.forEach(a => {
+    const sub = a.items.reduce((s, i) => s + i.sisa, 0);
+    total += sub;
+    b.push('');
+    b.push('*' + a.nama + '*' + (a.keterangan ? ' (' + a.keterangan + ')' : ''));
+    a.items.forEach(i => b.push('- ' + i.label + ': ' + rupiah_(i.sisa)));
+    if (anak.length > 1) b.push('  Subtotal: ' + rupiah_(sub));
+  });
+  b.push('');
+  b.push('*Total: ' + rupiah_(total) + '*');
+  if (link) {
+    b.push('');
+    b.push('Rincian tagihan dan konfirmasi transfer bisa dilihat di: ' + link);
+    b.push('(masuk dengan NISN dan tanggal lahir anak)');
+  }
+  b.push('');
+  b.push('Mohon abaikan pesan ini bila sudah melakukan pembayaran. Terima kasih.');
+  b.push('');
+  b.push('_Pesan otomatis_');
+  return b.join('\n');
+}
+
+// Susun daftar penerima periode ini (mis. "2026-12") ke sheet Antrean WA. Kakak-adik
+// dgn ID Keluarga sama digabung 1 pesan walaupun beda unit. Keluarga yg sudah ada di
+// antrean periode yg sama tidak dibuat dobel.
+function buatAntrean_(periode) {
+  const p = bacaPengaturanWa_();
+  if (!p.masterUrl || !p.masterSecret) throw new Error('Alamat Data Induk belum tersimpan. Simpan ulang pengaturan dari aplikasi.');
+  const ids = Object.keys(UNITS);
+  const master = ambilMaster_(p, 'sheet=MULTI&units=' + ids.join(',') + '&sheets=siswa,profil');
+  let namaYayasan = '';
+  try { namaYayasan = str_((ambilMaster_(p, 'sheet=yayasan&unit=semua')[0] || {})['Nama Yayasan']); } catch (e) { /* abaikan */ }
+  const cutoff = hariIniWib_().getTime();
+  const grup = {};
+  ids.forEach(u => {
+    const namaSekolah = str_(((master[u] || {}).profil || [])[0] ? master[u].profil[0]['Nama Sekolah'] : '') || UNITS[u].label;
+    const siswa = {};
+    ((master[u] || {}).siswa || []).forEach(s => {
+      if ((str_(s['Status']) || 'Aktif') === 'Aktif') siswa[str_(s['NISN'])] = s;
+    });
+    setUnit_(u);
+    const perNisn = {};
+    rincianTagihan_(keuUnit_(), cutoff).filter(x => x.lewat && siswa[x.t.nisn]).forEach(x => {
+      (perNisn[x.t.nisn] = perNisn[x.t.nisn] || []).push({ label: x.t.label, sisa: x.sisa, jtMs: x.jtMs || 0 });
+    });
+    Object.keys(perNisn).forEach(n => perNisn[n].sort((a, b) => a.jtMs - b.jtMs)); // urut jatuh tempo, sama dgn aplikasi
+    Object.keys(perNisn).forEach(nisn => {
+      const s = siswa[nisn];
+      const idKel = str_(s['ID Keluarga']).toUpperCase();
+      const kunci = idKel ? 'KEL:' + idKel : u + ':' + nisn;
+      const g = grup[kunci] = grup[kunci] || { kunci, anak: [], wa: '', ortu: '', unit: {} };
+      g.anak.push({ nama: str_(s['Nama Lengkap']), keterangan: UNITS[u].label + ' kelas ' + (str_(s['Rombel']) || str_(s['Kelas/Tingkat'])), items: perNisn[nisn] });
+      g.unit[u] = namaSekolah;
+      if (!g.wa && normalWa_(s['No WA Orang Tua'])) g.wa = str_(s['No WA Orang Tua']);
+      if (!g.ortu) g.ortu = str_(s['Nama Ayah Kandung']) || str_(s['Nama Ibu Kandung']);
+    });
+  });
+  const sheet = getSheet_('antreanWa');
+  const sudah = {};
+  readSheetData_('antreanWa').forEach(r => { if (str_(r['Periode']) === periode) sudah[str_(r['Kunci'])] = 1; });
+  const dibuat = Utilities.formatDate(new Date(), 'Asia/Jakarta', 'yyyy-MM-dd HH:mm');
+  const rows = [];
+  Object.keys(grup).forEach(k => {
+    const g = grup[k];
+    const total = g.anak.reduce((s, a) => s + a.items.reduce((x, i) => x + i.sisa, 0), 0);
+    if (sudah[k] || total < (Number(p.minimal) || 0)) return;
+    const unitAnak = Object.keys(g.unit);
+    const namaSekolah = unitAnak.length === 1 ? g.unit[unitAnak[0]] : (namaYayasan || 'Yayasan');
+    rows.push({
+      Dibuat: dibuat, Periode: periode, Kunci: k, 'Nama Orang Tua': g.ortu, 'No WA': g.wa,
+      Anak: g.anak.map(a => a.nama).join(', '), Total: total,
+      Pesan: pesanPengingat_(g.ortu, namaSekolah, g.anak, p.linkPortal || ''),
+      Status: g.wa ? 'Menunggu' : 'Dilewati', 'Waktu Kirim': '', Catatan: g.wa ? '' : 'No WA orang tua belum diisi',
+    });
+  });
+  appendRows_(sheet, SHEETS.antreanWa.headers, rows);
+  return rows.length;
+}
+
+// Kirim antrean berstatus Menunggu, maks. `maks` pesan, jeda acak 3-7 detik.
+function kirimAntrean_(maks) {
+  const mulai = Date.now();
+  const sheet = getSheet_('antreanWa');
+  const h = SHEETS.antreanWa.headers;
+  const data = sheet.getDataRange().getValues();
+  const kol = (nama) => h.indexOf(nama);
+  let terkirim = 0, gagal = 0;
+  for (let i = 1; i < data.length && terkirim + gagal < maks; i++) {
+    if (data[i][kol('Status')] !== 'Menunggu') continue;
+    if (Date.now() - mulai > 270000) break; // batas aman waktu eksekusi Apps Script
+    const r = kirimWa_(data[i][kol('No WA')], data[i][kol('Pesan')]);
+    sheet.getRange(i + 1, kol('Status') + 1).setValue(r.ok ? 'Terkirim' : 'Gagal');
+    sheet.getRange(i + 1, kol('Waktu Kirim') + 1).setValue(Utilities.formatDate(new Date(), 'Asia/Jakarta', 'yyyy-MM-dd HH:mm'));
+    sheet.getRange(i + 1, kol('Catatan') + 1).setValue(r.catatan);
+    if (r.ok) terkirim++; else gagal++;
+    Utilities.sleep(3000 + Math.floor(Math.random() * 4000));
+  }
+  return { terkirim, gagal };
+}
+
+// Dijalankan pemicu tiap jam (dipasang otomatis saat pengingat diaktifkan dari aplikasi).
+function pemicuPengingatWa() {
+  const p = bacaPengaturanWa_();
+  if (!p.aktif) return;
+  const now = new Date();
+  const tanggal = Utilities.formatDate(now, 'Asia/Jakarta', 'yyyy-MM-dd');
+  const jam = Number(Utilities.formatDate(now, 'Asia/Jakarta', 'H'));
+  const periode = tanggal.slice(0, 7);
+  if (p.periodeTerakhir !== periode && Number(tanggal.slice(8, 10)) >= (Number(p.tanggal) || 5) && jam >= (Number(p.jam) || 0)) {
+    buatAntrean_(periode);
+    const p2 = bacaPengaturanWa_();
+    p2.periodeTerakhir = periode;
+    simpanPengaturanWa_(p2);
+  }
+  if (jam >= 7 && jam < 21) kirimAntrean_(30);
+}
+
+function aturPemicuWa_(aktif) {
+  ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === FUNGSI_PEMICU_WA_).forEach(t => ScriptApp.deleteTrigger(t));
+  if (aktif) ScriptApp.newTrigger(FUNGSI_PEMICU_WA_).timeBased().everyHours(1).create();
+}
+
+function arsipTahunAjaran_(body) {
+  setUnit_(body.unitArsip);
+  if (!UNIT_ || !UNIT_VALID_) return { ok: false, error: 'Unit tidak dikenal.' };
+  const ta = str_(body.tahunAjaran);
+  if (!ta) return { ok: false, error: 'Tahun ajaran belum dipilih.' };
+  const spp = readSheetData_('tagihanSpp').filter(r => str_(r['Tahun Ajaran']) === ta);
+  const lain = readSheetData_('tagihanLain').filter(r => str_(r['Tahun Ajaran']) === ta);
+  const ref = {};
+  spp.forEach(r => { ref['SPP|' + r['No']] = 1; });
+  lain.forEach(r => { ref['LAIN|' + r['No']] = 1; });
+  const bayar = readSheetData_('pembayaran').filter(r => ref[str_(r['RefType']) + '|' + r['RefNo']]);
+  const beasiswa = readSheetData_('beasiswaSiswa').filter(r => str_(r['Tahun Ajaran']) === ta);
+  const anggaran = readSheetData_('anggaran').filter(r => str_(r['Tahun Ajaran']) === ta);
+  if (!spp.length && !lain.length) return { ok: false, error: 'Tidak ada tagihan untuk tahun ajaran ' + ta + '.' };
+  const label = UNITS[UNIT_].label;
+  const ss = SpreadsheetApp.create('Arsip ' + label + ' ' + ta.replace('/', '-') + ' (' + Utilities.formatDate(new Date(), 'Asia/Jakarta', 'yyyy-MM-dd') + ')');
+  const tulis = (nama, key, rows) => {
+    const sh = ss.insertSheet(nama);
+    const h = SHEETS[key].headers;
+    sh.getRange(1, 1, 1, h.length).setValues([h]).setFontWeight('bold');
+    if (rows.length) sh.getRange(2, 1, rows.length, h.length).setValues(rows.map(r => h.map(x => (r[x] === undefined ? '' : r[x]))));
+  };
+  tulis('Tagihan SPP', 'tagihanSpp', spp);
+  tulis('Tagihan Lain', 'tagihanLain', lain);
+  tulis('Pembayaran', 'pembayaran', bayar);
+  tulis('Beasiswa Siswa', 'beasiswaSiswa', beasiswa);
+  tulis('Anggaran', 'anggaran', anggaran);
+  const awal = ss.getSheets()[0];
+  if (awal.getName() !== 'Tagihan SPP') ss.deleteSheet(awal);
+  const namaFolder = 'Arsip Tahun Ajaran';
+  const it = DriveApp.getFoldersByName(namaFolder);
+  const folder = it.hasNext() ? it.next() : DriveApp.createFolder(namaFolder);
+  DriveApp.getFileById(ss.getId()).moveTo(folder);
+  const catatan = {
+    unit: UNIT_, tahunAjaran: ta, url: ss.getUrl(), waktu: Utilities.formatDate(new Date(), 'Asia/Jakarta', 'yyyy-MM-dd HH:mm'),
+    jumlah: { tagihanSpp: spp.length, tagihanLain: lain.length, pembayaran: bayar.length, beasiswa: beasiswa.length, anggaran: anggaran.length },
+  };
+  const props = PropertiesService.getScriptProperties();
+  let daftar = [];
+  try { daftar = JSON.parse(props.getProperty('daftarArsip') || '[]'); } catch (e) { daftar = []; }
+  daftar.push(catatan);
+  props.setProperty('daftarArsip', JSON.stringify(daftar.slice(-60)));
+  return { ok: true, arsip: catatan };
+}
+
+// Aksi POST khusus (dipanggil dari doPost). Semua sudah lolos cek SECRET.
+const AKSI_KHUSUS_ = {
+  aturPengingatWa: (b) => {
+    const p = bacaPengaturanWa_();
+    ['aktif', 'linkPortal', 'masterUrl', 'masterSecret'].forEach(k => { if (b[k] !== undefined) p[k] = b[k]; });
+    if (b.tanggal !== undefined) p.tanggal = Math.min(28, Math.max(1, Number(b.tanggal) || 5));
+    if (b.jam !== undefined) p.jam = Math.min(20, Math.max(7, Number(b.jam) || 8));
+    if (b.minimal !== undefined) p.minimal = Math.max(0, Number(b.minimal) || 0);
+    if (b.token) p.token = String(b.token).trim();
+    if (b.hapusToken) delete p.token;
+    if (p.aktif && !p.token) return { ok: false, error: 'Isi token Fonnte dulu sebelum mengaktifkan pengingat otomatis.' };
+    simpanPengaturanWa_(p);
+    aturPemicuWa_(!!p.aktif);
+    return { ok: true, data: statusWa_() };
+  },
+  ujiWa: (b) => {
+    const r = kirimWa_(b.nomor, 'Pesan uji dari aplikasi SPP sekolah. Jika pesan ini sampai, pengingat WhatsApp otomatis sudah siap dipakai.');
+    return r.ok ? { ok: true } : { ok: false, error: r.catatan };
+  },
+  buatAntreanWa: () => {
+    const periode = Utilities.formatDate(new Date(), 'Asia/Jakarta', 'yyyy-MM');
+    const jumlah = buatAntrean_(periode);
+    return { ok: true, jumlah, data: statusWa_() };
+  },
+  kirimAntreanWa: () => {
+    const hasil = kirimAntrean_(20);
+    return { ok: true, hasil, data: statusWa_() };
+  },
+  batalkanAntreanWa: () => {
+    const sheet = getSheet_('antreanWa');
+    const h = SHEETS.antreanWa.headers;
+    const data = sheet.getDataRange().getValues();
+    let n = 0;
+    for (let i = 1; i < data.length; i++) {
+      if (data[i][h.indexOf('Status')] === 'Menunggu') { sheet.getRange(i + 1, h.indexOf('Status') + 1).setValue('Dibatalkan'); n++; }
+    }
+    return { ok: true, jumlah: n, data: statusWa_() };
+  },
+  arsipTahunAjaran: (b) => arsipTahunAjaran_(b),
+  daftarArsip: () => {
+    let daftar = [];
+    try { daftar = JSON.parse(PropertiesService.getScriptProperties().getProperty('daftarArsip') || '[]'); } catch (e) { daftar = []; }
+    return { ok: true, daftar };
+  },
+};
+
+// v1.38.0: jalankan SEKALI dari editor Apps Script (pilih fungsi ini > Run) setelah menempel
+// kode, supaya Google meminta semua izin baru sekaligus: layanan luar (Fonnte & Data Induk),
+// pemicu terjadwal, dan Google Drive (bukti transfer & arsip tahun ajaran).
+function izinkanAkses() {
+  UrlFetchApp.fetch('https://www.google.com', { muteHttpExceptions: true });
+  ScriptApp.getProjectTriggers();
+  DriveApp.getRootFolder();
+  return 'Izin sudah diberikan.';
 }

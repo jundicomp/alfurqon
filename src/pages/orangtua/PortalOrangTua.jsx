@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useAppData } from '../../context/AppContext';
 import { UNITS } from '../../config/units';
-import { fetchMultiUnit, postKeUnit, unggahFileKeUnit, isConfigured } from '../../services/googleSheets';
+import { fetchMultiUnit, postKeUnit, unggahFileKeUnit, isConfigured, layananOrtu } from '../../services/googleSheets';
 import { normalizeSheetSiswa } from '../../db/siswaFields';
 import { normalizeSheetProfil } from '../../db/profilFields';
 import { normalizeSheetTahunAjaran } from '../../db/tahunAjaranFields';
@@ -15,6 +15,9 @@ import Modal from '../../components/common/Modal';
 // Masuk dgn NISN + tanggal lahir anak. Kakak-adik (ID Keluarga sama, di unit mana pun)
 // ikut tampil. Orang tua bisa mengirim konfirmasi transfer (dgn bukti) & mengajukan
 // beasiswa; keduanya diperiksa petugas sekolah sebelum berlaku.
+// v1.38.0: kalau Apps Script sudah versi baru, pencocokan NISN + tanggal lahir dilakukan di
+// server dan HANYA data keluarga itu yg dikirim ke HP orang tua (mode aman). Kalau belum,
+// halaman memakai cara lama (ambil semua lalu disaring di sini).
 const keTanggal = (v) => {
   const d = parseTanggalFleksibel(v);
   if (!d) return '';
@@ -34,13 +37,24 @@ export default function PortalOrangTua() {
   const [nowMs] = useState(() => new Date(todayWIB() + 'T12:00:00').getTime());
   const namaYayasan = profilYayasan?.nama || 'Yayasan';
 
-  async function masuk(e) {
+  async function masuk(e, pertahankanPesan = false) {
     e?.preventDefault();
-    setGalat(''); setPesanSukses('');
+    setGalat(''); if (!pertahankanPesan) setPesanSukses('');
     if (!nisn.trim() || !lahir) { setGalat('Isi NISN dan tanggal lahir anak.'); return; }
     if (!isConfigured('master') || !isConfigured('keuangan')) { setGalat('Layanan belum siap. Hubungi sekolah.'); return; }
     setMemuat(true);
     try {
+      const aman = await layananOrtu('ortuMasuk', { nisn: nisn.trim(), lahir }).catch(() => ({ lama: true }));
+      if (!aman.lama) {
+        if (!aman.ok) { setGalat(aman.error); setHasil(null); return; }
+        const unitById = Object.fromEntries(UNITS.map(u => [u.id, u]));
+        const anak = aman.anak.map(r => ({ ...normalizeSheetSiswa(r), unit: unitById[r.unit] })).filter(a => a.unit);
+        const info = Object.fromEntries(UNITS.map(u => [u.id, { namaSekolah: aman.info?.[u.id]?.namaSekolah || u.nama, ta: aman.info?.[u.id]?.ta || '' }]));
+        const keu = {};
+        Object.entries(aman.keuangan || {}).forEach(([u, d]) => { keu[u] = { ...siapkanKeuangan(d), konfirmasi: d.konfirmasiTransfer || [] }; });
+        setHasil({ anak, keu, info, target: anak.find(a => a.nisn === aman.targetNisn), kred: { nisn: nisn.trim(), lahir } });
+        return;
+      }
       const ids = UNITS.map(u => u.id);
       const m = await fetchMultiUnit(ids, ['siswa', 'profil', 'tahunAjaran'], 'master');
       const semua = [];
@@ -89,7 +103,7 @@ export default function PortalOrangTua() {
 
   function selesai(teks) {
     setKonfirmasi(null); setBeasiswa(null); setPesanSukses(teks);
-    masuk();
+    masuk(null, true); // muat ulang tagihan tanpa menghapus pesan sukses
   }
 
   return (
@@ -196,8 +210,8 @@ export default function PortalOrangTua() {
         )}
       </div>
 
-      {konfirmasi && <KonfirmasiModal anak={konfirmasi} onClose={() => setKonfirmasi(null)} onSelesai={selesai} />}
-      {beasiswa && <AjukanBeasiswaModal anak={beasiswa} kategori={hasil.keu[beasiswa.unit.id].bKat} ta={hasil.info[beasiswa.unit.id].ta} onClose={() => setBeasiswa(null)} onSelesai={selesai} />}
+      {konfirmasi && <KonfirmasiModal anak={konfirmasi} kred={hasil?.kred} onClose={() => setKonfirmasi(null)} onSelesai={selesai} />}
+      {beasiswa && <AjukanBeasiswaModal anak={beasiswa} kred={hasil?.kred} kategori={hasil.keu[beasiswa.unit.id].bKat} ta={hasil.info[beasiswa.unit.id].ta} onClose={() => setBeasiswa(null)} onSelesai={selesai} />}
     </div>
   );
 }
@@ -212,7 +226,13 @@ function InputFile({ file, setFile, label }) {
   );
 }
 
-function KonfirmasiModal({ anak, onClose, onSelesai }) {
+// Kirim lewat layanan aman (v1.38.0). Galat dari server dilempar sbg Error.
+async function kirimAman(aksi, kred, anak, file, data) {
+  const json = await layananOrtu(aksi, { ...kred, unitAnak: anak.unit.id, nisnAnak: anak.nisn, file, data });
+  if (json.lama || !json.ok) throw new Error(json.error || 'Layanan sekolah sedang tidak dapat dihubungi. Coba lagi nanti.');
+}
+
+function KonfirmasiModal({ anak, kred, onClose, onSelesai }) {
   const [dipilih, setDipilih] = useState(() => new Set(anak.bersisa.filter(i => i.lewatTempo).map(i => i.refType + ':' + i.no)));
   const [tanggal, setTanggal] = useState(todayWIB());
   const [pengirim, setPengirim] = useState('');
@@ -237,6 +257,15 @@ function KonfirmasiModal({ anak, onClose, onSelesai }) {
     if (!pengirim.trim()) { setGalat('Isi bank dan nama pengirim.'); return; }
     if (!file) { setGalat('Lampirkan foto/berkas bukti transfer.'); return; }
     try {
+      if (kred) {
+        setKirim('Mengirim konfirmasi...');
+        await kirimAman('ortuKonfirmasi', kred, anak, await bacaFileUntukUnggah(file), {
+          rincian: items.map(i => i.label).join(', '), ref: refTagihan(items), nominal: Number(nominal) || total,
+          tanggal, pengirim: pengirim.trim(), wa: wa.trim(),
+        });
+        onSelesai('Konfirmasi transfer terkirim. Sekolah akan memeriksa dan mencatat pembayarannya; status tagihan berubah setelah diterima.');
+        return;
+      }
       setKirim('Mengunggah bukti...');
       const url = await unggahFileKeUnit(anak.unit.id, { ...(await bacaFileUntukUnggah(file)), nama: `Bukti ${anak.nisn} ${anak.nama} ${tanggal}` });
       setKirim('Menyimpan konfirmasi...');
@@ -284,7 +313,7 @@ function KonfirmasiModal({ anak, onClose, onSelesai }) {
   );
 }
 
-function AjukanBeasiswaModal({ anak, kategori, ta, onClose, onSelesai }) {
+function AjukanBeasiswaModal({ anak, kred, kategori, ta, onClose, onSelesai }) {
   const [kat, setKat] = useState('');
   const [alasan, setAlasan] = useState('');
   const [wa, setWa] = useState(anak.noWaOrtu || '');
@@ -299,6 +328,12 @@ function AjukanBeasiswaModal({ anak, kategori, ta, onClose, onSelesai }) {
     if (!kat) { setGalat('Pilih jenis beasiswa.'); return; }
     if (!alasan.trim()) { setGalat('Tuliskan alasan pengajuan.'); return; }
     try {
+      if (kred) {
+        setKirim('Mengirim pengajuan...');
+        await kirimAman('ortuBeasiswa', kred, anak, file ? await bacaFileUntukUnggah(file) : null, { kategori: kat, alasan: alasan.trim(), wa: wa.trim() });
+        onSelesai('Pengajuan beasiswa terkirim. Sekolah akan memeriksa dan menghubungi Bapak/Ibu.');
+        return;
+      }
       let url = '';
       if (file) {
         setKirim('Mengunggah dokumen...');

@@ -76,14 +76,19 @@ Python tidak diperlukan lagi. Data 60 fitur + profil unit ada di `dokumen/fitur.
 fitur aplikasi bertambah, perbarui `daftarFitur` dan `catatanDemo` di sana supaya dokumen
 tidak bertentangan dengan demo.
 `dokumen/hasil/` tidak di-commit (di-.gitignore) karena berisi dokumen penawaran.
+Juga di sana: `penawaran.mjs` (Konsep Platform + Penawaran, harga & kontak sengaja kosong; jangan
+mengarang harga), `panduan.mjs` (Panduan Pengguna, otomatis menimpa `public/panduan-spp-sekolah.pdf`),
+`tangkap.mjs` (gambar layar ke `dokumen/gambar/`, butuh `npm run dev`) yang memakai `tiruan-gas.mjs`:
+Code.gs + Code-Keuangan.gs asli dijalankan di Node dengan Sheets tiruan berisi data contoh, sehingga
+Sheets J tidak tersentuh. Kalau tampilan halaman berubah, ambil ulang gambar lalu cetak ulang panduan.
 
 ## Status & pekerjaan berikutnya
 
 Sudah jalan: multi-unit tahap 1+2 (unit switcher, akun per unit, Dashboard Yayasan, Profil
 Yayasan, data contoh), v1.32.0 (Rekap Tunggakan: tab Wajib Lunas & Wali Kelas, Kartu SPP
-dengan tanggal bayar + cetak, penanda BARU), v1.32.1 (ikon menu + sidebar bisa diciutkan), v1.33.0 (Beasiswa lanjutan: potongan persen/rupiah, tanggal berakhir, riwayat per tahun ajaran, persetujuan, kuota, sumber dana, evaluasi, pengingat, tab Laporan, metode bayar "Bantuan Pihak Luar"), penanda BARU bernomor + halaman Daftar Tanda BARU, dan v1.34.0 (Sisi orang tua: kolom No WA & ID Keluarga, halaman #/orang-tua tanpa login, konfirmasi transfer + unggah bukti ke Drive, pengajuan beasiswa oleh ortu, tab Pengingat WA, menu Data Keluarga di yayasan), dan v1.35.0 (Master Siswa Yayasan: daftar lintas unit per NISN, Lanjut Jenjang TK>SD>SMP>SMA + beasiswa ikut, Diskon Saudara otomatis sebagai kategori beasiswa "Diskon Saudara (anak ke-2/ke-3 dst.)", tingkat kelas mengikuti unit), v1.37.0 (Dashboard Yayasan, Data Keluarga & Master Siswa langsung tampil dari data terakhir lewat cache sessionStorage `multiCache_v1:` di `fetchMultiUnit` + hook `src/hooks/useDataYayasan.js`; cache dibuang tiap POST & logout; halaman orang tua tidak di-cache; generator dokumen pindah ke Node + versi TK/SMP/SMA), dan v1.36.0 (Keuangan tambahan: tab Kegiatan & Layanan di Tagihan & Biaya dgn tarif tipe "Layanan Bulanan"/"Opsional" ditagih per peserta lewat sheet Tagihan Lain, menu Tabungan Siswa, tab Anggaran di Laporan Keuangan).
-Dari 60 fitur rancangan Unit SD: **58 ada, 2 sebagian, 0 baru** (data di `dokumen/fitur.mjs`;
-PDF 4 unit di `dokumen/hasil/` sudah dibuat ulang di v1.37.0).
+dengan tanggal bayar + cetak, penanda BARU), v1.32.1 (ikon menu + sidebar bisa diciutkan), v1.33.0 (Beasiswa lanjutan: potongan persen/rupiah, tanggal berakhir, riwayat per tahun ajaran, persetujuan, kuota, sumber dana, evaluasi, pengingat, tab Laporan, metode bayar "Bantuan Pihak Luar"), penanda BARU bernomor + halaman Daftar Tanda BARU, dan v1.34.0 (Sisi orang tua: kolom No WA & ID Keluarga, halaman #/orang-tua tanpa login, konfirmasi transfer + unggah bukti ke Drive, pengajuan beasiswa oleh ortu, tab Pengingat WA, menu Data Keluarga di yayasan), dan v1.35.0 (Master Siswa Yayasan: daftar lintas unit per NISN, Lanjut Jenjang TK>SD>SMP>SMA + beasiswa ikut, Diskon Saudara otomatis sebagai kategori beasiswa "Diskon Saudara (anak ke-2/ke-3 dst.)", tingkat kelas mengikuti unit), v1.37.0 (Dashboard Yayasan, Data Keluarga & Master Siswa langsung tampil dari data terakhir lewat cache sessionStorage `multiCache_v1:` di `fetchMultiUnit` + hook `src/hooks/useDataYayasan.js`; cache dibuang tiap POST & logout; halaman orang tua tidak di-cache; generator dokumen pindah ke Node + versi TK/SMP/SMA), dan v1.36.0 (Keuangan tambahan: tab Kegiatan & Layanan di Tagihan & Biaya dgn tarif tipe "Layanan Bulanan"/"Opsional" ditagih per peserta lewat sheet Tagihan Lain, menu Tabungan Siswa, tab Anggaran di Laporan Keuangan), dan v1.38.0 (Bayar Sekaligus Keluarga lintas unit di Data Keluarga + kwitansi gabungan, tanpa .gs baru; Pengingat WA otomatis lewat Fonnte: pemicu tiap jam di Code-Keuangan.gs + sheet bersama Antrean WA, panel di Data Keluarga; layanan aman halaman orang tua `aksi: ortu*` di Code.gs tanpa SECRET, ambil tagihan dari Keuangan lewat UrlFetch; ringkasan Dashboard Yayasan `sheet=REKAP` di kedua .gs; Arsip Tahun Ajaran = salinan ke file Sheets terpisah, data aktif tidak dihapus).
+Dari 60 fitur rancangan Unit SD: **60 ada, 0 sebagian, 0 baru** (data di `dokumen/fitur.mjs`;
+PDF 4 unit di `dokumen/hasil/` sudah dibuat ulang di v1.38.0).
 
 ### Cara kerja yang disepakati J (Des 2026)
 
@@ -113,6 +118,14 @@ Tempel ulang kedua file lalu Deploy > Manage deployments > edit > New version:
   action uploadFile ke Drive (v1.34.0; setujui izin Drive saat pertama dipakai).
 - `Code-Keuangan.gs` v1.36.0: sheet baru Tabungan Siswa & Anggaran (sebelum deploy, simpan ditahan:
   versi lama mengalihkan sheet tak dikenal ke Tarif!).
+- v1.38.0, KEDUA file: REKAP (ringkasan Dashboard Yayasan), layanan aman orang tua (Code.gs, UrlFetch ke
+  Keuangan), pengingat WA otomatis + sheet Antrean WA + arsip tahun ajaran (Code-Keuangan.gs). Setelah tempel,
+  jalankan fungsi `izinkanAkses` SEKALI di editor tiap file (izin UrlFetch, pemicu, Drive), baru New version.
+  Lalu login admin mana pun sekali (aplikasi mengirim `sinkronKoneksi` ke Data Induk; tanpa ini halaman ortu
+  tetap pakai cara lama). Token Fonnte diisi J sendiri di Data Keluarga > Pengingat WA Otomatis.
+- Logika tagihan di Code-Keuangan.gs (bagian "PERHITUNGAN TAGIHAN DI SERVER") adalah SALINAN dari
+  beasiswaFields.js/tagihanHelpers.js/rekapYayasan.js; kalau aturan potongan berubah, ubah keduanya.
+  Di v1.38.0 sudah diuji sama persis (4 unit + 144 pesan WA) dengan data acak lewat Node.
 - Setelah deploy: login demo > Data Keluarga > Lengkapi Data Contoh.
 - Sebelum deploy Keuangan, tombol Terapkan Diskon Saudara dan "Bawa beasiswa" di Lanjut Jenjang
   sengaja ditahan (butuh potongan persen). Cek versi: MULTI keuangan mengembalikan konfirmasiTransfer.
@@ -146,13 +159,15 @@ Tempel ulang kedua file lalu Deploy > Manage deployments > edit > New version:
 4. **Keuangan tambahan** (SELESAI di v1.36.0; bisa dicicil, masing-masing berdiri sendiri): tabungan siswa,
    biaya kegiatan per kelas, biaya layanan pilihan (catering/antar-jemput), anggaran &
    realisasi.
-5. **Lain-lain** (SEBAGIAN SELESAI di v1.37.0: cache + fetch paralel, dokumen TK/SMP/SMA, PDF dibuat ulang).
-   Sisa: ringkasan rekap di Apps Script dan arsip tahun ajaran lama (butuh .gs, ikut deploy di akhir);
-   2 fitur sebagian (pengingat WA terjadwal otomatis, bayar tagihan keluarga sekali lintas unit).
+5. **Lain-lain** (SELESAI di v1.37.0 + v1.38.0: cache, ringkasan rekap di Apps Script, arsip tahun ajaran,
+   pengingat WA otomatis, bayar keluarga sekali lintas unit, endpoint aman halaman orang tua).
+   Panduan PDF (`public/panduan-spp-sekolah.pdf`, 16 bab multi-unit) serta Konsep Platform & Penawaran sudah
+   dibuat ulang lewat generator di `dokumen/` (v1.38.0).
 
-### Catatan keamanan halaman orang tua (v1.34.0)
+### Catatan keamanan halaman orang tua (v1.34.0, diperbaiki v1.38.0)
 
-Halaman `#/orang-tua` memakai API yang sama dengan aplikasi (URL + SECRET dari
-`sheetsDefaults.js`, yang memang sudah ikut ter-bundle di JS publik) lalu menyaring di
-browser. Untuk pemakaian nyata di sekolah, sebaiknya dibuat endpoint khusus di Apps Script
-yang hanya mengembalikan data 1 keluarga setelah NISN + tanggal lahir cocok.
+Sejak v1.38.0 halaman `#/orang-tua` memanggil Code.gs `aksi: ortuMasuk/ortuKonfirmasi/ortuBeasiswa`
+(POST, tanpa SECRET; dicek ulang NISN + tanggal lahir tiap permintaan, salah 8x/15 menit dikunci) dan
+hanya menerima data 1 keluarga. Kalau Apps Script belum versi baru / belum tersinkron, halaman jatuh ke
+cara lama (SECRET + saring di browser). Catatan: SECRET aplikasi tetap ikut ter-bundle di JS publik
+(`sheetsDefaults.js`), jadi untuk sekolah sungguhan login admin juga sebaiknya pindah ke server.

@@ -4,11 +4,10 @@
 //   node buat.mjs sd smp       -> unit tertentu saja
 //   node buat.mjs --html       -> hanya HTML (tanpa PDF)
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 import { PROFIL, T, daftarFitur, catatanDemo } from './fitur.mjs';
+import { cariEdge, cetakPdf, kaki } from './cetak.mjs';
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
 const HASIL = path.join(DIR, 'hasil');
@@ -132,7 +131,6 @@ function swim() {
 }
 
 // ---------------------------------------------------------------- dokumen Rincian Fitur
-const kaki = (teks) => `@bottom-center{content:"${teks} · " counter(page) "/" counter(pages);font-size:7.5px;color:#8a978e;font-family:Arial}`;
 const CSS_FITUR = `*{box-sizing:border-box}
 body{font-family:Inter,"Segoe UI",Arial,sans-serif;color:#1f2d24;font-size:9.6pt;line-height:1.5;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .cover{height:267mm;background:#123D22;color:#fff;border-radius:6mm;padding:20mm 17mm;display:grid;grid-template-rows:auto 1fr auto;page-break-after:always;position:relative;overflow:hidden}
@@ -291,21 +289,8 @@ function htmlBanding(u) {
 <h2 class="s">Sudah ada di demo, di luar daftar 5 bagian</h2>
 <ul class="extra">${extra}</ul>
 ${secs}
-<div class="end"><b>Kesimpulan:</b> fondasi Unit ${u.kode} (data siswa, guru, keuangan, dan laporan) sudah matang di versi demo. Sisi orang tua, beasiswa lanjutan, penghubung antar-unit yayasan, dan keuangan tambahan sudah berjalan; yang tersisa adalah pengingat WhatsApp terjadwal otomatis dan pembayaran tagihan keluarga sekaligus lintas unit.</div>
+<div class="end"><b>Kesimpulan:</b> fondasi Unit ${u.kode} (data siswa, guru, keuangan, dan laporan) sudah matang di versi demo. Sisi orang tua (termasuk pengingat WhatsApp otomatis dan bayar sekaligus untuk tagihan keluarga lintas unit), beasiswa lanjutan, penghubung antar-unit yayasan, dan keuangan tambahan sudah berjalan, sehingga seluruh 60 fitur rancangan sudah dapat dicoba di demo.</div>
 </body></html>`;
-}
-
-// ---------------------------------------------------------------- cetak PDF lewat Edge
-function cariEdge() {
-  const calon = [process.env.EDGE_PATH, 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Google/Chrome/Application/chrome.exe'];
-  return calon.find(p => p && fs.existsSync(p));
-}
-function cetakPdf(browser, htmlFile, pdfFile) {
-  const profil = fs.mkdtempSync(path.join(os.tmpdir(), 'dok-pdf-'));
-  try {
-    execFileSync(browser, ['--headless', '--disable-gpu', '--no-first-run', `--user-data-dir=${profil}`, '--no-pdf-header-footer', `--print-to-pdf=${pdfFile}`, pathToFileURL(htmlFile).href], { stdio: 'ignore', timeout: 120000 });
-  } finally { fs.rmSync(profil, { recursive: true, force: true }); }
-  if (!fs.existsSync(pdfFile)) throw new Error('PDF tidak terbentuk: ' + pdfFile);
 }
 
 const args = process.argv.slice(2);

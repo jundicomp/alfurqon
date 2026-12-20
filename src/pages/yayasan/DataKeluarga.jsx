@@ -10,6 +10,9 @@ import { formatRupiah, todayWIB } from '../../db/helpers';
 import { siapkanKeuangan, tagihanSiswa, pesanPengingat, linkWa, normalisasiWa, urlPortalOrangTua } from '../../db/orangTuaHelpers';
 import { SHEETS_KEUANGAN } from './rekapYayasan';
 import { lengkapiDataKeluargaContoh } from './dataContoh';
+import BayarKeluargaModal from './BayarKeluargaModal';
+import PengingatOtomatisCard from './PengingatOtomatisCard';
+import BadgeBaru from '../../components/common/BadgeBaru';
 import { printElementById } from '../../utils/exportTable';
 import InfoCard from '../../components/common/InfoCard';
 import { IconUsers, IconMoney, IconAlertCircle } from '../../components/common/icons';
@@ -30,6 +33,7 @@ export default function DataKeluarga() {
   const [hanyaBanyakAnak, setHanyaBanyakAnak] = useState(false);
   const [proses, setProses] = useState('');
   const [cetakId, setCetakId] = useState(null);
+  const [bayarK, setBayarK] = useState(null);
   const idCetak = 'cetak-keluarga-' + useId().replace(/:/g, '');
   const [nowMs] = useState(() => new Date(todayWIB() + 'T12:00:00').getTime());
 
@@ -47,7 +51,7 @@ export default function DataKeluarga() {
         const lewat = items.filter(i => i.lewatTempo);
         semua.push({
           ...s, unit: u, noSheet: s.no,
-          tunggakan: lewat.reduce((x, i) => x + i.sisa, 0), itemsLewat: lewat,
+          tunggakan: lewat.reduce((x, i) => x + i.sisa, 0), itemsLewat: lewat, itemsSisa: items,
           belumJatuhTempo: items.filter(i => !i.lewatTempo).reduce((x, i) => x + i.sisa, 0),
         });
       });
@@ -161,6 +165,8 @@ export default function DataKeluarga() {
           </div>
         </div>
 
+        <PengingatOtomatisCard />
+
         <div className="card">
           <div className="card-head">
             <div><h3>👨‍👩‍👧‍👦 Daftar Keluarga</h3><p>Tunggakan = tagihan yang sudah lewat jatuh tempo, gabungan semua anak di semua unit.</p></div>
@@ -192,6 +198,7 @@ export default function DataKeluarga() {
                       {k.tunggakan > 0 && (wa
                         ? <a className="btn btn-sm btn-primary" href={wa} target="_blank" rel="noopener noreferrer">📲 Kirim WA</a>
                         : <button className="btn btn-sm" disabled title="No WA orang tua belum diisi / tidak valid">📲 Kirim WA</button>)}
+                      {k.tunggakan + k.belumJatuhTempo > 0 && <button className="btn btn-sm" onClick={() => setBayarK(k)} title="Satu kali bayar untuk tagihan semua anak, dicatat ke sekolah masing-masing">💳 Bayar Sekaligus <BadgeBaru id="keluarga.bayar-sekaligus" /></button>}
                       <button className="btn btn-sm" onClick={() => cetak(k)}>🖨️ Tagihan Keluarga</button>
                     </div>
                   </div>
@@ -242,6 +249,7 @@ export default function DataKeluarga() {
           )}
         </div>
       </>}
+      {bayarK && <BayarKeluargaModal keluarga={bayarK} namaSekolah={olah?.namaSekolah || {}} onClose={() => setBayarK(null)} onSelesai={() => { toast('Pembayaran keluarga ' + bayarK.id + ' tersimpan.'); muat(); }} />}
     </Page>
   );
 }

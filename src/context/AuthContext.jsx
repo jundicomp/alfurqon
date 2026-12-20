@@ -1,7 +1,7 @@
 import { hapusCacheMulti } from '../services/googleSheets';
 import { createContext, useContext, useState, useCallback, useEffect } from 'react';
 import { useAppData } from './AppContext';
-import { isConfigured, fetchUsersFromSheet, updateUserInSheet } from '../services/googleSheets';
+import { isConfigured, fetchUsersFromSheet, updateUserInSheet, sinkronKoneksiOrtu } from '../services/googleSheets';
 import { MASTER_ADMIN, DEMO_USERS, DEMO_PASSWORD } from '../config/masterAdmin';
 import { SEMUA_UNIT, isUnitSekolah } from '../config/units';
 import { getUnitAktif, isModeYayasan, pindahUnit } from '../services/unitAktif';
@@ -138,6 +138,9 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     if (currentUser && isUnitSekolah(currentUser.unit) && getUnitAktif() !== currentUser.unit) pindahUnit(currentUser.unit);
   }, [currentUser]);
+
+  // v1.38.0: titipkan koneksi Keuangan ke Data Induk utk layanan halaman orang tua.
+  useEffect(() => { if (currentUser) sinkronKoneksiOrtu(); }, [currentUser]);
 
   const logout = useCallback(() => { hapusCacheMulti(); setCurrentUser(null); }, []);
 

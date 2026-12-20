@@ -6,6 +6,7 @@ import { fetchTahunAjaranFromSheet, addTahunAjaranToSheet, updateTahunAjaranInSh
 import { useAppData } from '../../context/AppContext';
 import { useAuth } from '../../context/AuthContext';
 import useTabAccess from '../../hooks/useTabAccess';
+import ArsipTahunAjaranCard from './ArsipTahunAjaranCard';
 
 const ICON_STAR = (
   <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" stroke="none">
@@ -75,6 +76,7 @@ export default function TahunAjaranTab() {
             }}
           />
         )}
+        {tab === 'tahun.tabel' && bolehTab('tahun.tabel') && <ArsipTahunAjaranCard />}
         {tab === 'tahun.manual' && bolehTab('tahun.manual') && (
           <GenericManualForm
             fields={TAHUN_AJARAN_FIELDS}
