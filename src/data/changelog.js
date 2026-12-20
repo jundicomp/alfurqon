@@ -4,6 +4,19 @@
 // rilis baru, tambahkan 1 entri baru di PALING ATAS array ini.
 export const CHANGELOG = [
   {
+    versi: '1.41.0',
+    tanggal: '2026-12-20',
+    poin: [
+      'Menu pengaturan disederhanakan. Di yayasan, delapan menu kini menjadi satu: "Pengaturan Yayasan", berisi tab Profil Yayasan, Akun & Hak Akses, Koneksi & Backup, dan Riwayat Aktivitas',
+      'Di unit sekolah, menu pengaturan kini satu: "Pengaturan Sekolah", berisi tab Profil Sekolah, Tahun Ajaran, dan Backup',
+      'Data harian dipisah dari pengaturan: kelompok "Data Sekolah" (Data Siswa, Kelas & Rombel, Guru & Staff) dan "Data Yayasan" (Data Keluarga, Master Siswa)',
+      'Baru: backup semua unit sekaligus dari Pengaturan Yayasan, satu file Excel dengan lembar bernama unit (mis. "SD - Data Siswa")',
+      'Backup per sekolah kini lengkap: beasiswa, tabungan, anggaran, buku besar, dan konfirmasi transfer ikut tersimpan',
+      'Daftar Tanda BARU tetap bisa dibuka dari tulisan "Total tanda BARU" di bawah menu samping',
+      'Alamat lama (mis. Manajemen User, Profil Sekolah) otomatis diarahkan ke tab yang baru',
+    ],
+  },
+  {
     versi: '1.40.3',
     tanggal: '2026-12-20',
     poin: [

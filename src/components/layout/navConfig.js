@@ -28,41 +28,21 @@ const NAV_UNIT = [
     ],
   },
   {
-    id: 'pengaturan', type: 'group', label: 'Pengaturan', mobileLabel: 'Atur', groupLabel: '⚙️ PENGATURAN', icon: '⚙️',
-    subgroups: [
-      {
-        id: 'pgt-user', label: 'User', groupLabel: '👤 USER',
-        items: [
-          { to: '/manajemen-user', pageId: 'manajemen-user', label: 'Manajemen User' },
-          { to: '/hakakses', pageId: 'hakakses', label: 'Manajemen Hak Akses' },
-        ],
-      },
-      {
-        id: 'pgt-modul', label: 'Modul', groupLabel: '🧩 MODUL',
-        items: [
-          { to: '/profil', pageId: 'profil', label: 'Profil Sekolah & Tahun Ajaran' },
-          { to: '/kelas', pageId: 'kelas', label: 'Data Kelas & Rombel' },
-          { to: '/guru', pageId: 'guru', label: 'Data Guru & Staff' },
-          { to: '/siswa', pageId: 'siswa', label: 'Data Siswa' },
-        ],
-      },
-      {
-        id: 'pgt-system', label: 'System', groupLabel: '🖥️ SYSTEM',
-        items: [
-          { to: '/koneksi-sheets', pageId: 'koneksi-sheets', label: 'Pengaturan Koneksi' },
-          { to: '/pengaturan-sistem', pageId: 'pengaturan-sistem', label: 'Pengaturan Sistem' },
-          { to: '/log-histori', pageId: 'log-histori', label: 'Log Histori' },
-          { to: '/tanda-baru', pageId: 'changelog', label: 'Daftar Tanda BARU' },
-        ],
-      },
+    id: 'data-sekolah', type: 'group', label: 'Data', groupLabel: '📂 DATA SEKOLAH', icon: '📂',
+    items: [
+      { to: '/siswa', pageId: 'siswa', label: 'Data Siswa' },
+      { to: '/kelas', pageId: 'kelas', label: 'Kelas & Rombel' },
+      { to: '/guru', pageId: 'guru', label: 'Guru & Staff' },
     ],
   },
+  // v1.41.0: Pengaturan jadi satu halaman bertab; terlihat kalau salah satu tabnya boleh dibuka.
+  { id: 'pengaturan', type: 'link', to: '/pengaturan-sekolah', pageIds: ['profil', 'pengaturan-sistem'], label: 'Pengaturan', mobileLabel: 'Atur', icon: '⚙️' },
 ];
 
 // Apakah user punya akses ke setidaknya 1 halaman di dalam node ini (dipakai
 // untuk sembunyikan icon/tombol grup yang seluruh isinya tidak bisa diakses).
 export function groupHasAccess(node, canAccess) {
-  if (node.type === 'link') return canAccess(node.pageId);
+  if (node.type === 'link') return node.pageIds ? node.pageIds.some((p) => canAccess(p)) : canAccess(node.pageId);
   // 'changelog' (Daftar Tanda BARU) tidak dihitung: grup yg isinya cuma itu (mis. akun
   // Pengurus Yayasan, v1.40.0) tidak perlu ditampilkan.
   if (node.items) return node.items.some((it) => it.pageId !== 'changelog' && canAccess(it.pageId));
@@ -78,18 +58,13 @@ const NAV_YAYASAN = [
     items: UNITS.map(u => ({ to: `/pilih-unit/${u.id}`, pageId: 'pilih-unit', label: `Unit ${u.label}` })),
   },
   {
-    id: 'yayasan', type: 'group', label: 'Yayasan', mobileLabel: 'Atur', groupLabel: '⚙️ YAYASAN', icon: '⚙️',
+    id: 'yayasan', type: 'group', label: 'Data', groupLabel: '📂 DATA YAYASAN', icon: '📂',
     items: [
-      { to: '/profil-yayasan', pageId: 'profil-yayasan', label: 'Profil Yayasan' },
       { to: '/keluarga', pageId: 'keluarga', label: 'Data Keluarga' },
       { to: '/master-siswa', pageId: 'master-siswa', label: 'Master Siswa' },
-      { to: '/manajemen-user', pageId: 'manajemen-user', label: 'Manajemen User' },
-      { to: '/hakakses', pageId: 'hakakses', label: 'Manajemen Hak Akses' },
-      { to: '/log-histori', pageId: 'log-histori', label: 'Log Histori' },
-      { to: '/tanda-baru', pageId: 'changelog', label: 'Daftar Tanda BARU' },
-      { to: '/koneksi-sheets', pageId: 'koneksi-sheets', label: 'Pengaturan Koneksi' },
     ],
   },
+  { id: 'pengaturan', type: 'link', to: '/pengaturan-yayasan', pageIds: ['profil-yayasan', 'manajemen-user', 'hakakses', 'koneksi-sheets', 'log-histori'], label: 'Pengaturan', mobileLabel: 'Atur', icon: '⚙️' },
 ];
 
 export const NAV_STRUCTURE = isModeYayasan() ? NAV_YAYASAN : NAV_UNIT;

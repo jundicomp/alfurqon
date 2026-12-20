@@ -1,4 +1,12 @@
-import { HashRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { HashRouter, Routes, Route, Navigate, useLocation, useSearchParams } from 'react-router-dom';
+
+// v1.41.0: alamat lama halaman pengaturan diarahkan ke tab yg sesuai di halaman baru,
+// supaya tautan lama (Daftar Tanda BARU, tur, kebiasaan pengguna) tetap jalan.
+function Alihkan({ ke, tab, peta }) {
+  const [sp] = useSearchParams();
+  const t = (peta && peta[sp.get('tab')]) || tab;
+  return <Navigate to={`${ke}?tab=${t}`} replace />;
+}
 import { AppProvider } from './context/AppContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import LoginScreen from './components/auth/LoginScreen';
@@ -9,12 +17,8 @@ import Pembayaran from './pages/spp/Pembayaran';
 import DataSiswaSheets from './pages/pengaturan/DataSiswaSheets';
 import DataKelas from './pages/pengaturan/DataKelas';
 import DataGuru from './pages/pengaturan/DataGuru';
-import ProfilSekolahDanTahunAjaran from './pages/pengaturan/ProfilSekolahDanTahunAjaran';
-import ManajemenUser from './pages/pengaturan/ManajemenUser';
-import ManajemenHakAkses from './pages/pengaturan/ManajemenHakAkses';
-import KoneksiSheets from './pages/pengaturan/KoneksiSheets';
-import PengaturanSistem from './pages/pengaturan/PengaturanSistem';
-import LogHistori from './pages/pengaturan/LogHistori';
+import PengaturanSekolah from './pages/pengaturan/PengaturanSekolah';
+import PengaturanYayasan from './pages/yayasan/PengaturanYayasan';
 import ProfilSaya from './pages/pengaturan/ProfilSaya';
 import ChangelogPage from './pages/pengaturan/ChangelogPage';
 import TandaBaruPage from './pages/pengaturan/TandaBaruPage';
@@ -30,7 +34,6 @@ import RekapTunggakan from './pages/keuangan/RekapTunggakan';
 import LaporanKeuangan from './pages/keuangan/LaporanKeuangan';
 import ComingSoon from './pages/ComingSoon';
 import DashboardYayasan from './pages/yayasan/DashboardYayasan';
-import ProfilYayasan from './pages/yayasan/ProfilYayasan';
 import PilihUnit from './pages/yayasan/PilihUnit';
 import { isModeYayasan } from './services/unitAktif';
 import { BrandSync } from './components/brand/SchoolBrand';
@@ -52,7 +55,8 @@ function Gate() {
       <Route element={<AppShell />}>
         <Route path="/dashboard-yayasan" element={<DashboardYayasan />} />
         <Route path="/dashboard-pengurus" element={<Navigate to="/dashboard-yayasan" replace />} />
-        <Route path="/profil-yayasan" element={<ProfilYayasan />} />
+        <Route path="/pengaturan-yayasan" element={<PengaturanYayasan />} />
+        <Route path="/profil-yayasan" element={<Alihkan ke="/pengaturan-yayasan" tab="profil" />} />
         <Route path="/keluarga" element={<DataKeluarga />} />
         <Route path="/master-siswa" element={<MasterSiswa />} />
         <Route path="/pilih-unit/:unitId" element={<PilihUnit />} />
@@ -62,12 +66,13 @@ function Gate() {
         <Route path="/siswa" element={<DataSiswaSheets />} />
         <Route path="/kelas" element={<DataKelas />} />
         <Route path="/guru" element={<DataGuru />} />
-        <Route path="/profil" element={<ProfilSekolahDanTahunAjaran />} />
-        <Route path="/manajemen-user" element={<ManajemenUser />} />
-        <Route path="/hakakses" element={<ManajemenHakAkses />} />
-        <Route path="/koneksi-sheets" element={<KoneksiSheets />} />
-        <Route path="/pengaturan-sistem" element={<PengaturanSistem />} />
-        <Route path="/log-histori" element={<LogHistori />} />
+        <Route path="/pengaturan-sekolah" element={<PengaturanSekolah />} />
+        <Route path="/profil" element={<Alihkan ke="/pengaturan-sekolah" tab="profil" peta={{ tahun: 'tahun' }} />} />
+        <Route path="/pengaturan-sistem" element={<Alihkan ke="/pengaturan-sekolah" tab="backup" />} />
+        <Route path="/manajemen-user" element={<Alihkan ke="/pengaturan-yayasan" tab="akun" />} />
+        <Route path="/hakakses" element={<Alihkan ke="/pengaturan-yayasan" tab="akun" />} />
+        <Route path="/koneksi-sheets" element={<Alihkan ke="/pengaturan-yayasan" tab="koneksi" />} />
+        <Route path="/log-histori" element={<Alihkan ke="/pengaturan-yayasan" tab="riwayat" />} />
         <Route path="/profil-saya" element={<ProfilSaya />} />
         <Route path="/changelog" element={<ChangelogPage />} />
         <Route path="/tanda-baru" element={<TandaBaruPage />} />

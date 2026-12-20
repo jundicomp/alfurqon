@@ -13,7 +13,7 @@ import { PROFIL, daftarFitur, catatanDemo } from './fitur.mjs';
 const DIR = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.dirname(DIR);
 const VERSI = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version;
-const DEMO = 'jundicomp.github.io/demoyayasan';
+const DEMO = 'jundicomp.github.io/alfurqon';
 const hanyaHtml = process.argv.includes('--html');
 
 // jumlah fitur rancangan yang sudah ada di demo (sama untuk semua unit)

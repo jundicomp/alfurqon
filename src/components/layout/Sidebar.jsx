@@ -67,16 +67,16 @@ function Item({ to, icon, label, baru: baruProp, canAccess, tour, ciut }) {
 const GRUP_MENU = {
   spp: ['/dashboard-spp', '/pembayaran'],
   keuangan: ['/tagihan', '/bersihkan-duplikat', '/pemasukan-pengeluaran', '/tunggakan', '/beasiswa', '/tabungan', '/laporan-keuangan'],
-  'pgt-modul': ['/profil', '/kelas', '/guru', '/siswa'],
-  'pgt-system': ['/pengaturan-sistem', '/tanda-baru'],
-  yayasan: ['/profil-yayasan', '/keluarga', '/master-siswa', '/manajemen-user', '/hakakses', '/log-histori', '/koneksi-sheets', '/tanda-baru'],
+  'data-sekolah': ['/siswa', '/kelas', '/guru'],
+  yayasan: ['/keluarga', '/master-siswa'],
 };
-const INDUK_SUB = { 'pgt-modul': 'pengaturan', 'pgt-system': 'pengaturan' };
+// v1.41.0: sub-grup MODUL/SYSTEM dihapus; Pengaturan kini satu menu (halaman bertab).
+const INDUK_SUB = {};
 function grupDari(path, modeYayasan) {
   const cocok = (id) => GRUP_MENU[id].some(p => path === p || path.startsWith(p + '/'));
   // Di tampilan yayasan, daftar Unit Sekolah yg terbuka kalau halaman aktif bukan menu Yayasan.
-  if (modeYayasan) return { top: cocok('yayasan') ? 'yayasan' : 'unit', sub: null };
-  const id = ['spp', 'keuangan', 'pgt-modul', 'pgt-system'].find(cocok);
+  if (modeYayasan) return { top: cocok('yayasan') ? 'yayasan' : (path.startsWith('/pengaturan-yayasan') ? null : 'unit'), sub: null };
+  const id = ['spp', 'keuangan', 'data-sekolah'].find(cocok);
   return id ? { top: INDUK_SUB[id] || id, sub: INDUK_SUB[id] ? id : null } : { top: null, sub: null };
 }
 
@@ -140,16 +140,12 @@ export default function Sidebar() {
             <Item ciut={ciut} key={u.id} to={`/pilih-unit/${u.id}`} icon={<UnitChip unit={u} />} label={`Unit ${u.label}`} canAccess={canAccess('pilih-unit')} />
           ))}
         </NavGroup>
-        <NavGroup id="yayasan" label="⚙️ YAYASAN" open={terbuka('yayasan')} onToggle={toggle}>
-          <Item ciut={ciut} to="/profil-yayasan" icon={NavIcon.profilYayasan} label="Profil Yayasan" canAccess={canAccess('profil-yayasan')} />
+        <NavGroup id="yayasan" label="📂 DATA YAYASAN" open={terbuka('yayasan')} onToggle={toggle}>
           <Item ciut={ciut} to="/keluarga" icon={NavIcon.siswa} label="Data Keluarga" canAccess={canAccess('keluarga')} />
           <Item ciut={ciut} to="/master-siswa" icon={NavIcon.siswa} label="Master Siswa" canAccess={canAccess('master-siswa')} />
-          <Item ciut={ciut} to="/manajemen-user" icon={NavIcon.user} label="Manajemen User" canAccess={canAccess('manajemen-user')} />
-          <Item ciut={ciut} to="/hakakses" icon={NavIcon.akses} label="Manajemen Hak Akses" canAccess={canAccess('hakakses')} />
-          <Item ciut={ciut} to="/log-histori" icon={NavIcon.log} label="Log Histori" canAccess={canAccess('log-histori')} />
-          <Item ciut={ciut} to="/koneksi-sheets" icon={NavIcon.koneksi} label="Pengaturan Koneksi" canAccess={canAccess('koneksi-sheets')} />
-          <Item ciut={ciut} to="/tanda-baru" icon={NavIcon.check} label="Daftar Tanda BARU" canAccess={canAccess('changelog')} />
         </NavGroup>
+        <Item ciut={ciut} to="/pengaturan-yayasan" tour="nav-pengaturan" icon={NavIcon.sistem} label="Pengaturan Yayasan" baru="menu.pengaturan-yayasan"
+          canAccess={['profil-yayasan', 'manajemen-user', 'hakakses', 'koneksi-sheets', 'log-histori'].some(p => canAccess(p))} />
         </>}
       </nav>
       ) : (
@@ -172,18 +168,14 @@ export default function Sidebar() {
           <Item ciut={ciut} to="/laporan-keuangan" icon={NavIcon.laporan} label="Laporan Keuangan" canAccess={canAccess('laporan-keuangan')} />
         </NavGroup>
 
-        <NavGroup id="pengaturan" label="⚙️ PENGATURAN" open={terbuka('pengaturan')} onToggle={toggle}>
-          <NavGroup id="pgt-modul" label="🧩 MODUL" sub open={terbuka('pgt-modul')} onToggle={toggle}>
-            <Item ciut={ciut} to="/profil" icon={NavIcon.sekolah} label="Profil Sekolah & Tahun Ajaran" canAccess={canAccess('profil')} />
-            <Item ciut={ciut} to="/kelas" icon={NavIcon.kelas} label="Data Kelas & Rombel" canAccess={canAccess('kelas')} />
-            <Item ciut={ciut} to="/guru" icon={NavIcon.guru} label="Data Guru & Staff" canAccess={canAccess('guru')} />
-            <Item ciut={ciut} to="/siswa" icon={NavIcon.siswa} label="Data Siswa" canAccess={canAccess('siswa')} />
-          </NavGroup>
-          <NavGroup id="pgt-system" label="🖥️ SYSTEM" sub open={terbuka('pgt-system')} onToggle={toggle}>
-            <Item ciut={ciut} to="/pengaturan-sistem" icon={NavIcon.sistem} label="Pengaturan Sistem" canAccess={canAccess('pengaturan-sistem')} />
-            <Item ciut={ciut} to="/tanda-baru" icon={NavIcon.check} label="Daftar Tanda BARU" canAccess={canAccess('changelog')} />
-          </NavGroup>
+        <NavGroup id="data-sekolah" label="📂 DATA SEKOLAH" baru="grup.data-sekolah" open={terbuka('data-sekolah')} onToggle={toggle}>
+          <Item ciut={ciut} to="/siswa" icon={NavIcon.siswa} label="Data Siswa" canAccess={canAccess('siswa')} />
+          <Item ciut={ciut} to="/kelas" icon={NavIcon.kelas} label="Kelas & Rombel" canAccess={canAccess('kelas')} />
+          <Item ciut={ciut} to="/guru" icon={NavIcon.guru} label="Guru & Staff" canAccess={canAccess('guru')} />
         </NavGroup>
+
+        <Item ciut={ciut} to="/pengaturan-sekolah" tour="nav-pengaturan" icon={NavIcon.sistem} label="Pengaturan Sekolah" baru="menu.pengaturan-sekolah"
+          canAccess={canAccess('profil') || canAccess('pengaturan-sistem')} />
       </nav>
       )}
 

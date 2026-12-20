@@ -15,7 +15,7 @@ export default function TagihanBiaya() {
       {!isConfigured('keuangan') && (
         <div className="card"><div className="card-body" style={{ fontSize: 13, color: 'var(--muted)' }}>
           ℹ️ Belum tersambung ke Google Sheets Keuangan. Minta <strong>Admin</strong> mengatur koneksi lewat menu
-          <strong> Pengaturan &gt; System &gt; Pengaturan Koneksi</strong> — bagian "Koneksi Data Keuangan".
+          <strong> Pengaturan Yayasan &gt; Koneksi &amp; Backup</strong> — bagian "Koneksi Data Keuangan".
         </div></div>
       )}
 

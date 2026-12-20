@@ -17,7 +17,7 @@ const STORAGE_KEY = 'yayasanTourSeen_v1';
 export const PDF_PANDUAN = `${import.meta.env.BASE_URL}panduan-spp-sekolah.pdf`;
 
 const LANGKAH_UNIT = [
-  { to: '/profil', judul: 'Isi Profil Sekolah & Tahun Ajaran', ket: 'Nama & logo sekolah unit ini, lalu buat Tahun Ajaran dan jadikan aktif.' },
+  { to: '/pengaturan-sekolah', judul: 'Isi Profil Sekolah & Tahun Ajaran', ket: 'Menu Pengaturan Sekolah: nama & logo sekolah, lalu tab Tahun Ajaran, buat dan jadikan aktif.' },
   { to: '/kelas', judul: 'Buat Data Kelas & Rombel', ket: 'Tingkat kelas dan rombel (mis. 1A, 1B).' },
   { to: '/guru', judul: 'Tambah Data Guru & Staff', ket: 'Opsional, dipakai untuk wali kelas.' },
   { to: '/siswa', judul: 'Input Data Siswa', ket: 'Manual satu per satu atau upload dari Excel.' },
@@ -25,8 +25,8 @@ const LANGKAH_UNIT = [
   { to: '/pembayaran', judul: 'Catat Pembayaran', ket: 'Cari siswa, catat bayar, cetak kwitansi.' },
 ];
 const LANGKAH_YAYASAN = [
-  { to: '/profil-yayasan', judul: 'Isi Profil Yayasan', ket: 'Nama, ketua, dan logo yayasan — tampil di login & Dashboard.' },
-  { to: '/manajemen-user', judul: 'Buat Akun Admin Unit', ket: 'Satu akun per sekolah, pilih "Akses Unit" TK / SD / SMP / SMA.' },
+  { to: '/pengaturan-yayasan?tab=profil', judul: 'Isi Profil Yayasan', ket: 'Nama, ketua, dan logo yayasan — tampil di login & Dashboard.' },
+  { to: '/pengaturan-yayasan?tab=akun', judul: 'Buat Akun Admin Unit', ket: 'Pengaturan Yayasan > Akun & Hak Akses. Satu akun per sekolah, pilih "Akses Unit" TK / SD / SMP / SMA.' },
   { to: '/pilih-unit/sd', judul: 'Siapkan Tiap Unit', ket: 'Buka unit lewat menu "Unit" lalu isi profil sekolah, kelas, siswa, dan tarif.' },
   { to: '/dashboard-yayasan', judul: 'Pantau Dashboard', ket: 'Rekapitulasi semua unit: pemasukan, tagihan terbayar, tunggakan, peringatan & hal yang perlu diputuskan.' },
 ];
@@ -38,7 +38,8 @@ const STEPS_UNIT = [
   { target: 'nav-dashboard', judul: 'Dashboard', isi: 'Ringkasan cepat unit: jumlah siswa, pemasukan, pengeluaran, dan tunggakan.' },
   { target: 'nav-spp', judul: '🎓 SPP', isi: 'Dashboard SPP per kelas dan menu Pembayaran — tempat mencatat pembayaran siswa dan mencetak kwitansi.' },
   { target: 'nav-keuangan', judul: '💰 Keuangan', isi: 'Atur tarif, terbitkan tagihan SPP & biaya lain, catat pemasukan/pengeluaran lain, rekap tunggakan, beasiswa, dan laporan keuangan unit.' },
-  { target: 'nav-pengaturan', judul: '⚙️ Pengaturan', isi: 'Profil sekolah & tahun ajaran, data kelas, guru, dan siswa unit ini.' },
+  { target: 'nav-data-sekolah', judul: '📂 Data Sekolah', isi: 'Data siswa, kelas & rombel, serta guru & staff unit ini.' },
+  { target: 'nav-pengaturan', judul: '⚙️ Pengaturan Sekolah', isi: 'Satu halaman bertab: profil sekolah, tahun ajaran, dan backup data unit ini.' },
   { target: 'status', judul: 'Status Koneksi D & K', isi: 'D = database Data Induk, K = database Keuangan. Hijau berarti terhubung, merah berarti terputus.' },
   { target: 'bantuan', judul: 'Bantuan', isi: 'Klik "Tur" untuk mengulang tur ini, atau "Panduan PDF" untuk mengunduh buku panduan.' },
   { target: 'user', judul: 'Akun Anda', isi: 'Klik nama untuk melihat profil & riwayat aktivitas. Tombol di sebelahnya untuk keluar.' },
@@ -46,11 +47,12 @@ const STEPS_UNIT = [
 ];
 const STEPS_YAYASAN = [
   { judul: '👋 Selamat datang di Platform SPP Yayasan!', isi: 'Satu aplikasi untuk seluruh unit sekolah yayasan. Ikuti tur singkat ini — bisa dilewati, dan bisa diulang dari tombol "Tur".' },
-  { target: 'brand', judul: 'Identitas Yayasan', isi: 'Nama dan logo yayasan, diatur di menu Profil Yayasan.' },
+  { target: 'brand', judul: 'Identitas Yayasan', isi: 'Nama dan logo yayasan, diatur di Pengaturan Yayasan > Profil Yayasan.' },
   { target: 'unit', judul: 'Pemilih Unit', isi: '"Semua Unit" menampilkan rekap yayasan. Pilih TK, SD, SMP, atau SMA untuk masuk dan mengelola SPP unit tersebut.' },
   { target: 'nav-dashboard', judul: 'Dashboard', isi: 'Rekapitulasi seluruh unit: angka utama, peringatan, hal yang perlu diputuskan, perbandingan unit, tren, tunggakan, anggaran, beasiswa, dan arah jangka panjang.' },
   { target: 'nav-unit', judul: '🏫 Unit Sekolah', isi: 'Pintasan untuk membuka tiap unit. Data setiap unit tersimpan terpisah.' },
-  { target: 'nav-yayasan', judul: '⚙️ Pengaturan Yayasan', isi: 'Profil yayasan, akun & hak akses semua admin (termasuk admin tiap unit), dan log aktivitas.' },
+  { target: 'nav-yayasan', judul: '📂 Data Yayasan', isi: 'Data Keluarga (kakak-adik lintas unit, bayar sekaligus, pengingat WA) dan Master Siswa semua unit.' },
+  { target: 'nav-pengaturan', judul: '⚙️ Pengaturan Yayasan', isi: 'Satu halaman bertab: profil yayasan, akun & hak akses semua admin, koneksi & backup semua unit, dan riwayat aktivitas.' },
   { target: 'bantuan', judul: 'Bantuan', isi: 'Ulangi tur ini atau unduh buku panduan PDF.' },
   { target: 'user', judul: 'Akun Anda', isi: 'Akun tingkat yayasan — bisa membuka semua unit.' },
   { judul: '🚀 Langkah Awal Yayasan', langkah: LANGKAH_YAYASAN, isi: 'Kerjakan berurutan. Klik salah satu untuk langsung menuju halamannya.' },

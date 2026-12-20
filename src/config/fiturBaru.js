@@ -79,7 +79,7 @@ export const RILIS_BARU = [
     tanda: [
       { id: 'keluarga.bayar-sekaligus', nama: 'Bayar Sekaligus Keluarga: satu kali bayar untuk semua anak lintas unit + kwitansi gabungan', ke: '/keluarga' },
       { id: 'yayasan.wa-otomatis', nama: 'Pengingat WA Bulan Ini: kirim manual satu per satu ke keluarga yang menunggak, dengan tanda sudah dikirim', ke: '/keluarga' },
-      { id: 'ta.arsip', nama: 'Arsip Tahun Ajaran ke file Google Sheets tersendiri', ke: '/profil?tab=tahun', petunjuk: 'Buka di salah satu unit' },
+      { id: 'ta.arsip', nama: 'Arsip Tahun Ajaran ke file Google Sheets tersendiri', ke: '/pengaturan-sekolah?tab=tahun', petunjuk: 'Buka di salah satu unit' },
     ],
   },
   {
@@ -93,9 +93,19 @@ export const RILIS_BARU = [
     versi: '1.40.0',
     tanda: [
       { id: 'menu.dashboard-pengurus', nama: 'Rekapitulasi di Dashboard: angka utama, peringatan, perlu keputusan, perbandingan unit, tren, umur tunggakan, anggaran, beasiswa, arah jangka panjang', ke: '/dashboard-yayasan' },
-      { id: 'pengurus.dashboard', nama: 'Peran Pengurus Yayasan: akun ketua/pengurus yang hanya bisa melihat', ke: '/manajemen-user', petunjuk: 'Pilih Role "Pengurus Yayasan" saat menambah akun' },
+      { id: 'pengurus.dashboard', nama: 'Peran Pengurus Yayasan: akun ketua/pengurus yang hanya bisa melihat', ke: '/pengaturan-yayasan?tab=akun', petunjuk: 'Pilih Role "Pengurus Yayasan" saat menambah akun' },
       { id: 'pengurus.cetak', nama: 'Cetak Rekapitulasi untuk rapat pengurus (bisa disimpan sebagai PDF)', ke: '/dashboard-yayasan' },
       { id: 'login.pengurus', nama: 'Akun demo-pengurus untuk mencoba tampilan pengurus', ke: '/dashboard-yayasan' },
+    ],
+  },
+  {
+    versi: '1.41.0',
+    tanda: [
+      { id: 'menu.pengaturan-yayasan', nama: 'Pengaturan Yayasan jadi satu halaman bertab: Profil, Akun & Hak Akses, Koneksi & Backup, Riwayat Aktivitas', ke: '/pengaturan-yayasan' },
+      { id: 'pengaturan.backup-yayasan', nama: 'Backup semua unit (TK, SD, SMP, SMA) sekaligus dalam satu file Excel', ke: '/pengaturan-yayasan?tab=koneksi' },
+      { id: 'menu.pengaturan-sekolah', nama: 'Pengaturan Sekolah jadi satu halaman bertab: Profil Sekolah, Tahun Ajaran, Backup', ke: '/pengaturan-sekolah', petunjuk: 'Buka di salah satu unit' },
+      { id: 'grup.data-sekolah', nama: 'Kelompok menu Data Sekolah: Data Siswa, Kelas & Rombel, Guru & Staff', ke: '/siswa', petunjuk: 'Buka di salah satu unit' },
+      { id: 'pengaturan.sekolah', nama: 'Backup data sekolah kini lengkap: beasiswa, tabungan, anggaran, buku besar ikut tersimpan', ke: '/pengaturan-sekolah?tab=backup', petunjuk: 'Buka di salah satu unit' },
     ],
   },
 ];

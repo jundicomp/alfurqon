@@ -46,7 +46,7 @@ async function fetchDenganRetry(url, options, percobaanMaks = 2) {
 
 export async function fetchFromSheet(sheetName = 'siswa', target = 'master') {
   const { url, secret } = getSheetsConfig(target);
-  if (!url) throw new Error(`URL Apps Script (${TARGET_LABEL[target]}) belum diatur. Buka Pengaturan Koneksi dulu.`);
+  if (!url) throw new Error(`URL Apps Script (${TARGET_LABEL[target]}) belum diatur. Buka Pengaturan Yayasan > Koneksi & Backup dulu.`);
   const sep = url.includes('?') ? '&' : '?';
   // "_ts" cache-buster + cache:'no-store' -- PENTING utk kasus refresh() yg dipanggil
   // LANGSUNG setelah POST simpan (mis. Terapkan Hak Akses, tambah/edit data). Tanpa ini,
@@ -70,7 +70,7 @@ export async function fetchFromSheet(sheetName = 'siswa', target = 'master') {
 // Hasilnya objek {namaSheet: [...rows]}, sesuai kunci di SHEETS pada Code.gs.
 export async function fetchAllFromSheet(target = 'master') {
   const { url, secret } = getSheetsConfig(target);
-  if (!url) throw new Error(`URL Apps Script (${TARGET_LABEL[target]}) belum diatur. Buka Pengaturan Koneksi dulu.`);
+  if (!url) throw new Error(`URL Apps Script (${TARGET_LABEL[target]}) belum diatur. Buka Pengaturan Yayasan > Koneksi & Backup dulu.`);
   const sep = url.includes('?') ? '&' : '?';
   // Cache-buster sama spt fetchFromSheet() -- lihat catatan di sana.
   const res = await fetchDenganRetry(
@@ -84,7 +84,7 @@ export async function fetchAllFromSheet(target = 'master') {
 
 async function postToSheet(body, target = 'master') {
   const { url, secret } = getSheetsConfig(target);
-  if (!url) throw new Error(`URL Apps Script (${TARGET_LABEL[target]}) belum diatur. Buka Pengaturan Koneksi dulu.`);
+  if (!url) throw new Error(`URL Apps Script (${TARGET_LABEL[target]}) belum diatur. Buka Pengaturan Yayasan > Koneksi & Backup dulu.`);
   // PENTING -- SENGAJA TIDAK pakai fetchDenganRetry() di sini (beda dgn fetchFromSheet
   // GET yg aman diulang). Request GET aman diulang krn cuma BACA (idempotent). Request
   // POST ini MENULIS (add/update/delete) -- kalau percobaan pertama SEBENARNYA sudah

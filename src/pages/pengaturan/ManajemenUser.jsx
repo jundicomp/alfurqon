@@ -60,7 +60,7 @@ function TambahUserForm({ onSaved }) {
 
   async function submit(e) {
     e.preventDefault();
-    if (!isConfigured()) { toast('Atur koneksi Google Sheets dulu di menu Pengaturan Koneksi (khusus Admin).', 'error'); return; }
+    if (!isConfigured()) { toast('Atur koneksi Google Sheets dulu di menu Pengaturan Yayasan > Koneksi & Backup (khusus Admin).', 'error'); return; }
     const wajib = fieldsDenganRole.find(f => f.required && !String(form[f.key]).trim());
     if (wajib) { toast(`${wajib.label} wajib diisi.`, 'error'); return; }
     setSaving(true);
@@ -125,7 +125,7 @@ export default function ManajemenUser() {
     <Page pageId="manajemen-user" title="Manajemen User" path="Pengaturan / User / Manajemen User">
       {!isConfigured() && (
         <div className="card"><div className="card-body" style={{ fontSize: 13, color: 'var(--muted)' }}>
-          ℹ️ Belum tersambung ke Google Sheets. Minta Admin mengatur koneksi lewat menu <strong>Pengaturan Koneksi</strong> dulu.
+          ℹ️ Belum tersambung ke Google Sheets. Minta Admin mengatur koneksi lewat menu <strong>Pengaturan Yayasan &gt; Koneksi &amp; Backup</strong> dulu.
         </div></div>
       )}
       <div className="card">

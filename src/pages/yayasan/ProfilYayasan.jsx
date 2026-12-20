@@ -46,7 +46,7 @@ export default function ProfilYayasan() {
 
   async function submit(e) {
     e.preventDefault();
-    if (!isConfigured()) { toast('Atur koneksi Google Sheets dulu (menu Pengaturan Koneksi).', 'error'); return; }
+    if (!isConfigured()) { toast('Atur koneksi Google Sheets dulu (menu Pengaturan Yayasan > Koneksi & Backup).', 'error'); return; }
     const wajib = YAYASAN_FIELDS.find(f => f.required && !String(form[f.key]).trim());
     if (wajib) { toast(`${wajib.label} wajib diisi.`, 'error'); return; }
     setSaving(true);

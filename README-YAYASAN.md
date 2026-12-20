@@ -8,14 +8,14 @@ semua unit di **Dashboard Yayasan**.
 
 | Akun | Unit | Bisa membuka |
 |---|---|---|
-| Admin Yayasan | Semua (Yayasan) | Dashboard Yayasan, Profil Yayasan, Manajemen User & Hak Akses, Log Histori, dan **semua unit** (lewat pemilih unit di header) |
+| Admin Yayasan | Semua (Yayasan) | Dashboard, Data Yayasan (Data Keluarga, Master Siswa), Pengaturan Yayasan (profil, akun & hak akses, koneksi & backup semua unit, riwayat aktivitas), dan **semua unit** (lewat pemilih unit di header) |
 | Admin unit | TK / SD / SMP / SMA | Hanya unitnya sendiri (pemilih unit terkunci 🔒) |
 | Pengurus Yayasan (ketua, bendahara, pengurus) | otomatis Semua | Hanya **Dashboard** (Rekapitulasi) + Profil Saya. Lihat saja: tidak bisa masuk unit dan tidak bisa menyimpan apa pun |
 
 Akun demo (password `123456`): `demo` (Admin Yayasan), `demo-tk`, `demo-sd`,
 `demo-smp`, `demo-sma`, `demo-pengurus` (Ketua/Pengurus Yayasan). Daftarnya ada di `src/config/masterAdmin.js`.
 
-Akun sungguhan dibuat di **Yayasan › Manajemen User**, kolom **Akses Unit**.
+Akun sungguhan dibuat di **Pengaturan Yayasan › Akun & Hak Akses**, kolom **Akses Unit**.
 
 ## Setup Google Sheets (sekali saja)
 

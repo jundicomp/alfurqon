@@ -76,7 +76,7 @@ export default function DataSiswaSheets() {
           {!isConfigured() && (
             <div className="card"><div className="card-body" style={{ fontSize: 13, color: 'var(--muted)' }}>
               ℹ️ Belum tersambung ke Google Sheets. Minta <strong>Admin</strong> mengatur koneksi lewat menu
-              <strong> Pengaturan &gt; System &gt; Pengaturan Koneksi</strong> dulu.
+              <strong> Pengaturan Yayasan &gt; Koneksi &amp; Backup</strong> dulu.
             </div></div>
           )}
           {tab === 'tabel' && bolehTab('tabel') && <StoredDataTable />}

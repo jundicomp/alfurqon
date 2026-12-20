@@ -1,8 +1,13 @@
+import { useContext } from 'react';
 import Topbar from './Topbar';
 import { useAuth } from '../../context/AuthContext';
 
+import { DalamTabContext } from './dalamTab';
+
 export default function Page({ pageId, title, path, children }) {
   const { canAccess } = useAuth();
+  const dalamTab = useContext(DalamTabContext);
+  if (dalamTab) return canAccess(pageId) ? <>{children}</> : null;
 
   if (!canAccess(pageId)) {
     return (

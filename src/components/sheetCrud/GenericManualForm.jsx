@@ -15,7 +15,7 @@ export default function GenericManualForm({ fields, emptyRow, addFn, onSaved, ti
 
   async function submit(e) {
     e.preventDefault();
-    if (!isConfigured(target)) { toast('Atur koneksi Google Sheets dulu (menu Pengaturan Koneksi).', 'error'); return; }
+    if (!isConfigured(target)) { toast('Atur koneksi Google Sheets dulu (menu Pengaturan Yayasan > Koneksi & Backup).', 'error'); return; }
     const wajib = fields.find(f => f.required && !String(form[f.key]).trim());
     if (wajib) { toast(`${wajib.label} wajib diisi.`, 'error'); return; }
     setSaving(true);
